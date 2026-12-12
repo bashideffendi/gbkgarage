@@ -1,0 +1,106 @@
+# Backup harian database produksi (SPEC 10.6).
+# pg_dump → gzip → enkripsi AES-256 (passphrase dari secret) → bucket backups/YYYY-MM-DD.sql.gz.enc
+# Retensi: 14 hari terakhir + backup hari Minggu selama 8 minggu.
+# Cara restore: docs/RESTORE.md
+#
+# GitHub Secrets yang dibutuhkan:
+#   DATABASE_PUBLIC_URL   URL publik Postgres Railway (tab Connect → Public Network)
+#   BACKUP_PASSPHRASE     passphrase enkripsi (simpan juga di pengelola kata sandi pemilik)
+#   S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
+
+name: backup
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # 02.00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  # Samakan dengan versi mayor Postgres di Railway (pg_dump harus >= versi server).
+  PG_MAJOR: "17"
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Pasang pg_dump
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "postgresql-client-${PG_MAJOR}"
+          echo "/usr/lib/postgresql/${PG_MAJOR}/bin" >> "$GITHUB_PATH"
+
+      - name: Tunggu database bangun
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_PUBLIC_URL }}
+        run: |
+          # Database Railway bisa sedang tidur; koneksi pertama membangunkannya.
+          for i in $(seq 1 12); do
+            if pg_isready -d "$DATABASE_URL" -t 10; then exit 0; fi
+            echo "Belum siap, coba lagi ($i/12)…"
+            sleep 10
+          done
+          echo "::error::Database tidak bisa dihubungi."
+          exit 1
+
+      - name: Dump, kompres, enkripsi
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_PUBLIC_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          DATE=$(TZ=Asia/Jakarta date +%F)
+          echo "DATE=$DATE" >> "$GITHUB_ENV"
+          pg_dump --no-owner --no-privileges --format=plain "$DATABASE_URL" \
+            | gzip -9 \
+            | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE \
+            > "backup.sql.gz.enc"
+          SIZE=$(stat -c %s backup.sql.gz.enc)
+          if [ "$SIZE" -lt 1024 ]; then echo "::error::File backup terlalu kecil ($SIZE byte)."; exit 1; fi
+          echo "Ukuran backup: $SIZE byte"
+
+      - name: Unggah ke bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.S3_REGION }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          aws s3 cp backup.sql.gz.enc "s3://${S3_BUCKET}/backups/${DATE}.sql.gz.enc" --endpoint-url "$S3_ENDPOINT" --only-show-errors
+          echo "Tersimpan: backups/${DATE}.sql.gz.enc"
+
+      - name: Hapus backup lama
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.S3_REGION }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          TODAY=$(TZ=Asia/Jakarta date +%s)
+          KEYS=$(aws s3api list-objects-v2 --bucket "$S3_BUCKET" --prefix backups/ --endpoint-url "$S3_ENDPOINT" \
+            --query 'Contents[].Key' --output text)
+          for KEY in $KEYS; do
+            [ "$KEY" = "None" ] && continue
+            D=$(basename "$KEY" .sql.gz.enc)
+            [[ "$D" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || continue
+            AGE=$(( (TODAY - $(date -d "$D" +%s)) / 86400 ))
+            DOW=$(date -d "$D" +%u) # 7 = Minggu
+            if [ "$AGE" -le 14 ]; then continue; fi
+            if [ "$DOW" = "7" ] && [ "$AGE" -le 56 ]; then continue; fi
+            echo "Hapus $KEY (umur $AGE hari)"
+            aws s3 rm "s3://${S3_BUCKET}/${KEY}" --endpoint-url "$S3_ENDPOINT" --only-show-errors
+          done

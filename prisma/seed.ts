@@ -1,0 +1,115 @@
+import "./load-env";
+import { hashPassword } from "better-auth/crypto";
+import { db } from "@/lib/db";
+import { generateToken } from "@/lib/token";
+import { SETTING_KEYS } from "@/modules/settings/schema";
+import type { Role } from "@/lib/rbac";
+import { buildSampleCustomers } from "./seed/sample/people";
+import * as sample from "./seed/sample/settings";
+
+// pnpm db:seed               → lokal: data contoh lengkap
+// pnpm db:seed -- --sample    → produksi prototipe: data contoh lengkap
+// pnpm db:seed -- --owner-only → akun OWNER + Setting saja
+// Semua baris contoh ber-ID "smp_" supaya bisa dihapus tepat dengan `pnpm db:clear-sample`.
+
+const args = new Set(process.argv.slice(2));
+const isProduction = process.env.NODE_ENV === "production";
+const mode = args.has("--owner-only") ? "owner-only" : args.has("--sample") || !isProduction ? "sample" : null;
+
+if (!mode) {
+  console.error("Di produksi, seed butuh flag eksplisit: --sample atau --owner-only.");
+  process.exit(1);
+}
+
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} belum diatur di environment.`);
+  return value;
+}
+
+async function ensureUser(input: { id: string; name: string; email: string; password: string; role: Role }) {
+  const existing = await db.user.findUnique({ where: { email: input.email }, select: { id: true } });
+  if (existing) return "ada";
+  const password = await hashPassword(input.password);
+  await db.user.create({
+    data: {
+      id: input.id,
+      name: input.name,
+      email: input.email,
+      emailVerified: true,
+      role: input.role,
+      active: true,
+      mustChangePassword: false,
+      accounts: { create: { id: `${input.id}_cred`, accountId: input.id, providerId: "credential", password } },
+    },
+  });
+  return "dibuat";
+}
+
+/** Setting hanya dibuat kalau belum ada, supaya isian pemilik tidak tertimpa. */
+async function ensureSetting(key: string, value: unknown) {
+  const existing = await db.setting.findUnique({ where: { key }, select: { key: true } });
+  if (existing) return;
+  await db.setting.create({ data: { key, value: value as object } });
+}
+
+async function main() {
+  console.log(`Seed mode: ${mode}`);
+
+  const owner = await ensureUser({
+    id: "usr_owner",
+    name: "Pemilik GBK",
+    email: required("SEED_OWNER_EMAIL"),
+    password: required("SEED_OWNER_PASSWORD"),
+    role: "OWNER",
+  });
+  console.log(`OWNER: ${owner}`);
+
+  await ensureSetting(SETTING_KEYS.sampleFlags, sample.sampleFlags);
+  await ensureSetting(SETTING_KEYS.business, sample.businessProfile);
+  await ensureSetting(SETTING_KEYS.schedule, sample.schedule);
+  await ensureSetting(SETTING_KEYS.bank, sample.bank);
+  await ensureSetting(SETTING_KEYS.brand, sample.brand);
+  await ensureSetting(SETTING_KEYS.generations, sample.generations);
+
+  if (mode === "owner-only") return;
+
+  for (const [role, envPrefix, name] of [
+    ["ADMIN", "SEED_ADMIN", "Admin Contoh"],
+    ["MEKANIK", "SEED_MEKANIK", "Mekanik Contoh"],
+  ] as const) {
+    const status = await ensureUser({
+      id: `smp_usr_${role.toLowerCase()}`,
+      name,
+      email: required(`${envPrefix}_EMAIL`),
+      password: required(`${envPrefix}_PASSWORD`),
+      role,
+    });
+    console.log(`${role}: ${status}`);
+  }
+
+  const customers = buildSampleCustomers();
+  for (const c of customers) {
+    await db.customer.upsert({
+      where: { id: c.id },
+      update: {},
+      create: {
+        id: c.id,
+        name: c.name,
+        phone: c.phone,
+        source: c.source,
+        tags: c.tags,
+        cardToken: generateToken(),
+        vehicles: { create: c.vehicles },
+      },
+    });
+  }
+  console.log(`Pelanggan contoh: ${customers.length}, kendaraan: ${customers.reduce((n, c) => n + c.vehicles.length, 0)}`);
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());

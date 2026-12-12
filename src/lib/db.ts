@@ -1,0 +1,26 @@
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
+
+// Satu PrismaClient per proses. Pool kecil karena RAM Railway 0,5 GB.
+// Timeout koneksi longgar karena database bisa sedang tidur (SPEC 13).
+
+function createClient() {
+  const connectionString = process.env.DATABASE_URL;
+  // Tidak melempar saat import, supaya build tetap jalan; query akan gagal dengan pesan koneksi.
+  if (!connectionString) console.warn("[db] DATABASE_URL belum diatur.");
+  const adapter = new PrismaPg({
+    connectionString,
+    max: 5,
+    connectionTimeoutMillis: 20_000,
+    idleTimeoutMillis: 30_000,
+  });
+  return new PrismaClient({ adapter });
+}
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+
+export const db = globalForPrisma.prisma ?? createClient();
+globalForPrisma.prisma = db;
+
+export type Db = typeof db;
+export type Tx = Parameters<Parameters<Db["$transaction"]>[0]>[0];

@@ -1,0 +1,248 @@
+// Skema GBK Garage — lihat docs/SPEC.md bagian 5.
+// Fase 0 hanya berisi model inti. Model lain ditambahkan per fase lewat migrasi.
+// Uang selalu Int rupiah. Waktu disimpan UTC, ditampilkan Asia/Jakarta.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Enum ──
+
+enum Role {
+  OWNER
+  ADMIN
+  MEKANIK
+}
+
+enum MediaKind {
+  INSPECTION
+  PROOF
+  PRODUCT
+  CONTENT
+  RECEIPT
+}
+
+enum MediaVariant {
+  FULL
+  THUMB
+}
+
+enum CustomerSource {
+  WEBSITE
+  WALK_IN
+  REFERRAL
+  COMMUNITY
+  OTHER
+}
+
+enum Transmission {
+  MT
+  AT
+}
+
+// ── Auth (Better Auth) ──
+
+model User {
+  id                 String   @id
+  name               String
+  email              String   @unique
+  emailVerified      Boolean  @default(false)
+  image              String?
+  role               Role     @default(MEKANIK)
+  active             Boolean  @default(true)
+  mustChangePassword Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Rate limit login milik Better Auth (disimpan di DB, bukan memori).
+model AuthRateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("auth_rate_limit")
+}
+
+// ── Inti ──
+
+/// Data bisnis yang bisa diedit dari Pengaturan (jam buka, template WA, rekening, dsb.).
+model Setting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("setting")
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  at       DateTime @default(now())
+  actorId  String?
+  actor    User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action   String
+  entity   String
+  entityId String?
+  diff     Json?
+  ip       String?
+
+  @@index([entity, entityId])
+  @@index([at])
+  @@map("audit_log")
+}
+
+/// Rate limit endpoint publik (booking, checkout, unggah bukti, ulasan).
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limit")
+}
+
+/// Nomor dokumen per prefiks + bulan, mis. "N2612" → 41.
+model Counter {
+  key   String @id
+  value Int
+
+  @@map("counter")
+}
+
+model Media {
+  id          String       @id @default(cuid())
+  key         String       @unique
+  kind        MediaKind
+  variant     MediaVariant
+  contentType String
+  bytes       Int
+  width       Int?
+  height      Int?
+  ownerType   String?
+  ownerId     String?
+  createdById String?
+  confirmedAt DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([ownerType, ownerId])
+  @@index([confirmedAt, createdAt])
+  @@map("media")
+}
+
+/// Pusat notifikasi dashboard (satu baris per penerima). Web Push memakai sumber yang sama.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@map("notification")
+}
+
+// ── CRM ──
+
+model Customer {
+  id        String         @id @default(cuid())
+  name      String
+  phone     String         @unique
+  email     String?
+  address   String?
+  notes     String?
+  tags      String[]       @default([])
+  source    CustomerSource @default(OTHER)
+  waOptOut  Boolean        @default(false)
+  cardToken String         @unique
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  vehicles Vehicle[]
+
+  @@index([name])
+  @@map("customer")
+}
+
+model Vehicle {
+  id            String        @id @default(cuid())
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  plate         String        @unique
+  generation    String
+  year          Int?
+  transmission  Transmission?
+  color         String?
+  vin           String?
+  lastOdometer  Int?
+  lastServiceAt DateTime?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([customerId])
+  @@map("vehicle")
+}

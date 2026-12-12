@@ -1,0 +1,50 @@
+import { defineConfig, devices } from "@playwright/test";
+
+try {
+  process.loadEnvFile();
+} catch {
+  // CI mengisi env sendiri
+}
+
+const PORT = 3100;
+const baseURL = `http://localhost:${PORT}`;
+const testDatabaseUrl = process.env.DATABASE_URL_TEST;
+
+if (!testDatabaseUrl) throw new Error("DATABASE_URL_TEST belum diatur (lihat .env.example).");
+
+// Server e2e = build produksi + start (bukan `pnpm dev`, lihat CLAUDE.md).
+// DB test disiapkan dulu di perintah yang sama, supaya halaman statis di-build dari data seed.
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: false,
+  workers: 1,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? "github" : "list",
+  use: {
+    baseURL,
+    locale: "id-ID",
+    timezoneId: "Asia/Jakarta",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    {
+      name: "desktop",
+      // Lokal memakai Edge bawaan Windows; CI memasang Chromium sendiri.
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel: process.env.CI ? undefined : "msedge" },
+    },
+  ],
+  webServer: {
+    command: `pnpm exec tsx tests/e2e/prepare-db.ts && pnpm build && pnpm start -p ${PORT}`,
+    url: `${baseURL}/masuk`,
+    timeout: 300_000,
+    reuseExistingServer: false,
+    stdout: "ignore",
+    stderr: "pipe",
+    env: {
+      DATABASE_URL: testDatabaseUrl,
+      BETTER_AUTH_URL: baseURL,
+      NEXT_PUBLIC_SITE_URL: baseURL,
+      WA_DRY_RUN: "true",
+    },
+  },
+});
