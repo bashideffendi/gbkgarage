@@ -20,10 +20,10 @@ const ESTIMATE = [
   { job: "Ganti kampas rem depan", advice: "Bisa ditunda" },
 ];
 
-export function ServicePreview() {
+export function ServicePreview({ captionClassName }: { captionClassName?: string }) {
   return (
     <figure className="w-full">
-      <div className="overflow-hidden rounded-md border bg-card">
+      <div className="overflow-hidden rounded-md border bg-card text-foreground">
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <PlateChip plate="AD1234GB" />
@@ -81,7 +81,7 @@ export function ServicePreview() {
           </ul>
         </div>
       </div>
-      <figcaption className="mt-3 text-[13px] text-muted-foreground">Contoh tampilan halaman lacak servis.</figcaption>
+      <figcaption className={cn("mt-3 text-[13px] text-muted-foreground", captionClassName)}>Contoh tampilan halaman lacak servis.</figcaption>
     </figure>
   );
 }

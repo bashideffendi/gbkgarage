@@ -32,3 +32,39 @@ export const SAMPLE_FLAG_LABEL = {
 
 export type SampleFlag = keyof typeof SAMPLE_FLAG_LABEL;
 export const SAMPLE_FLAGS = Object.keys(SAMPLE_FLAG_LABEL) as SampleFlag[];
+
+export const ORDER_STATUS_LABEL = {
+  AWAITING_PAYMENT: "Menunggu pembayaran",
+  PAYMENT_REVIEW: "Bukti bayar diperiksa",
+  PROCESSING: "Dikemas",
+  SHIPPED: "Dikirim",
+  READY_FOR_PICKUP: "Siap diambil",
+  COMPLETED: "Selesai",
+  EXPIRED: "Kedaluwarsa",
+  CANCELLED: "Dibatalkan",
+} as const;
+
+export type OrderStatusKey = keyof typeof ORDER_STATUS_LABEL;
+
+/** Warna chip status pesanan (selalu bersama ikon + label). */
+export const ORDER_STATUS_TONE: Record<OrderStatusKey, "ok" | "attention" | "urgent" | "info" | "neutral"> = {
+  AWAITING_PAYMENT: "attention",
+  PAYMENT_REVIEW: "info",
+  PROCESSING: "info",
+  SHIPPED: "info",
+  READY_FOR_PICKUP: "ok",
+  COMPLETED: "ok",
+  EXPIRED: "neutral",
+  CANCELLED: "neutral",
+};
+
+export const FULFILLMENT_LABEL = {
+  SHIP: "Kirim ke alamat",
+  PICKUP: "Ambil di bengkel",
+} as const;
+
+export const STOCK_STATUS_LABEL = {
+  IN_STOCK: "Tersedia",
+  LOW: "Stok terbatas",
+  OUT: "Habis",
+} as const;

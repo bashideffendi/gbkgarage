@@ -50,6 +50,42 @@ enum ServiceKind {
   PACKAGE
 }
 
+enum StockMovementType {
+  PURCHASE
+  SALE
+  WORKORDER
+  ADJUSTMENT
+  OPNAME
+  RETURN
+}
+
+enum ReservationRefType {
+  ORDER
+  WORKORDER
+}
+
+enum ReservationStatus {
+  ACTIVE
+  RELEASED
+  COMMITTED
+}
+
+enum Fulfillment {
+  SHIP
+  PICKUP
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  PAYMENT_REVIEW
+  PROCESSING
+  SHIPPED
+  READY_FOR_PICKUP
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
 // ── Auth (Better Auth) ──
 
 model User {
@@ -227,6 +263,7 @@ model Customer {
   updatedAt DateTime       @updatedAt
 
   vehicles Vehicle[]
+  orders   Order[]
 
   @@index([name])
   @@map("customer")
@@ -274,4 +311,141 @@ model ServiceItem {
 
   @@index([active, showOnWebsite, sortOrder])
   @@map("service_item")
+}
+
+// ── Katalog & stok ──
+
+model ProductCategory {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  sortOrder Int       @default(0)
+  products  Product[]
+
+  @@map("product_category")
+}
+
+model Product {
+  id                    String          @id @default(cuid())
+  sku                   String          @unique
+  barcode               String?         @unique
+  name                  String
+  slug                  String          @unique
+  categoryId            String
+  category              ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand                 String?
+  /// Kode generasi dari Setting vehicle.generations. Kosong = cocok untuk semua generasi.
+  compatibleGenerations String[]        @default([])
+  unit                  String          @default("pcs")
+  /// Harga jual, rupiah.
+  price                 Int
+  /// 🔒 Harga modal rata-rata (OWNER saja). Jangan pernah ikut di query publik.
+  costAvg               Int             @default(0)
+  onHand                Int             @default(0)
+  minStock              Int             @default(0)
+  weightGram            Int             @default(0)
+  showInStore           Boolean         @default(true)
+  description           String?
+  mediaIds              String[]        @default([])
+  /// Foto contoh statis di /public untuk prototipe (DECISIONS D23). Foto asli lewat mediaIds.
+  imageUrl              String?
+  active                Boolean         @default(true)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  movements    StockMovement[]
+  reservations StockReservation[]
+  orderItems   OrderItem[]
+
+  @@index([categoryId])
+  @@index([active, showInStore])
+  @@map("product")
+}
+
+/// Setiap perubahan onHand tercatat di sini (lib/stock.ts).
+model StockMovement {
+  id        String            @id @default(cuid())
+  productId String
+  product   Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  at        DateTime          @default(now())
+  type      StockMovementType
+  qty       Int
+  /// 🔒
+  unitCost  Int?
+  refType   String?
+  refId     String?
+  note      String?
+  actorId   String?
+
+  @@index([productId, at])
+  @@map("stock_movement")
+}
+
+model StockReservation {
+  id        String             @id @default(cuid())
+  productId String
+  product   Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  qty       Int
+  refType   ReservationRefType
+  refId     String
+  status    ReservationStatus  @default(ACTIVE)
+  expiresAt DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@index([productId, status])
+  @@index([refType, refId])
+  @@map("stock_reservation")
+}
+
+// ── Penjualan ──
+
+model Order {
+  id             String      @id @default(cuid())
+  code           String      @unique
+  token          String      @unique
+  /// Nota pesanan dibuat di Fase 3 (lihat DECISIONS D24).
+  invoiceId      String?     @unique
+  customerId     String
+  customer       Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  fulfillment    Fulfillment
+  /// { recipient, address, city, postalCode? } untuk SHIP.
+  address        Json?
+  destinationId  String?
+  courier        String?
+  courierService String?
+  weightGram     Int
+  /// Jumlah harga barang (rupiah).
+  itemsTotal     Int
+  /// null = ongkir belum ditentukan (diisi admin sebelum pelanggan membayar).
+  shippingCost   Int?
+  status         OrderStatus @default(AWAITING_PAYMENT)
+  expiresAt      DateTime
+  trackingNumber String?
+  shippedAt      DateTime?
+  /// Waktu pesanan selesai/batal/kedaluwarsa. Link /o/ berlaku sampai 30 hari setelahnya.
+  closedAt       DateTime?
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@map("order")
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  nameSnapshot String
+  qty          Int
+  unitPrice    Int
+
+  @@index([orderId])
+  @@map("order_item")
 }

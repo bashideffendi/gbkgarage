@@ -1,10 +1,12 @@
 import "./load-env";
 import { hashPassword } from "better-auth/crypto";
 import { db } from "@/lib/db";
+import { adjustStock } from "@/lib/stock";
 import { generateToken } from "@/lib/token";
 import { SETTING_KEYS } from "@/modules/settings/schema";
 import type { Role } from "@/lib/rbac";
 import { buildSampleCustomers } from "./seed/sample/people";
+import { sampleProductCategories, sampleProducts } from "./seed/sample/products";
 import { sampleServices } from "./seed/sample/services";
 import * as sample from "./seed/sample/settings";
 
@@ -98,6 +100,31 @@ async function main() {
     });
   }
   console.log(`Jasa contoh: ${sampleServices.length}`);
+
+  // Toko contoh: kategori, produk, dan stok awal lewat StockMovement ADJUSTMENT (SPEC 6.5).
+  for (const [index, category] of sampleProductCategories.entries()) {
+    await db.productCategory.upsert({
+      where: { id: `smp_cat_${category.slug}` },
+      update: {},
+      create: { id: `smp_cat_${category.slug}`, ...category, sortOrder: (index + 1) * 10 },
+    });
+  }
+  let createdProducts = 0;
+  for (const { category, onHand, ...product } of sampleProducts) {
+    const id = `smp_prd_${product.slug}`;
+    const exists = await db.product.findUnique({ where: { id }, select: { id: true } });
+    if (exists) continue;
+    await db.$transaction(async (tx) => {
+      await tx.product.create({
+        data: { id, ...product, categoryId: `smp_cat_${category}`, imageUrl: `/images/products/${product.slug}.webp` },
+      });
+      if (onHand > 0) {
+        await adjustStock(tx, { productId: id, qty: onHand, type: "ADJUSTMENT", unitCost: product.costAvg, note: "Stok awal data contoh" });
+      }
+    });
+    createdProducts++;
+  }
+  console.log(`Produk contoh: ${sampleProducts.length} (baru ${createdProducts})`);
 
   const customers = buildSampleCustomers();
   for (const c of customers) {

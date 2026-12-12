@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { z } from "zod";
 import { db, isDbUnreachableAtBuild } from "@/lib/db";
 import type { SampleFlag } from "@/lib/labels";
@@ -47,7 +48,7 @@ const PUBLIC_FALLBACK: PublicSiteState = {
  * lalu diperbarui di runtime setelah masa revalidate habis.
  * Kalau DB gagal dibaca, anggap masih mode prototipe (noindex + bar uji coba), jadi gagalnya ke arah aman.
  */
-export async function getPublicSiteState(): Promise<PublicSiteState> {
+export const getPublicSiteState = cache(async (): Promise<PublicSiteState> => {
   if (isDbUnreachableAtBuild()) return PUBLIC_FALLBACK;
   try {
     const [sampleFlags, business, schedule, generations] = await Promise.all([
@@ -61,7 +62,7 @@ export async function getPublicSiteState(): Promise<PublicSiteState> {
     console.error("[settings] gagal membaca Setting publik", error);
     return PUBLIC_FALLBACK;
   }
-}
+});
 
 /** Audit log, hanya OWNER. */
 export async function listAuditLogs(user: AuthUser, limit = 100) {

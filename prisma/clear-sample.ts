@@ -13,11 +13,19 @@ const sample = { startsWith: "smp_" };
 
 async function main() {
   const result = await db.$transaction(async (tx) => {
+    // Pesanan contoh dan stok contoh dulu, karena merujuk ke produk/pelanggan contoh.
+    const sampleProducts = { productId: sample };
+    const orderItems = await tx.orderItem.deleteMany({ where: { OR: [{ productId: sample }, { order: { customerId: sample } }] } });
+    const orders = await tx.order.deleteMany({ where: { OR: [{ customerId: sample }, { items: { none: {} } }] } });
+    await tx.stockReservation.deleteMany({ where: sampleProducts });
+    await tx.stockMovement.deleteMany({ where: sampleProducts });
+    const products = await tx.product.deleteMany({ where: { id: sample } });
+    await tx.productCategory.deleteMany({ where: { id: sample, products: { none: {} } } });
     const vehicles = await tx.vehicle.deleteMany({ where: { id: sample } });
     const customers = await tx.customer.deleteMany({ where: { id: sample } });
     const users = await tx.user.deleteMany({ where: { id: sample } });
     const services = await tx.serviceItem.deleteMany({ where: { id: sample } });
-    return { vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
+    return { orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
   });
   console.log("Data contoh dihapus:", result);
 }

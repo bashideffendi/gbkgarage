@@ -2,6 +2,18 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## Toko dimajukan dari Fase 4 (13 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D22 | **Sebagian F4 dikerjakan lebih dulu untuk prototipe**: katalog `/toko` (filter generasi dan kategori), detail `/toko/p/[slug]`, keranjang `localStorage`, checkout, dan `/o/[token]`. Yang **belum** dibuat: unggah bukti bayar, halaman admin pesanan (isi ongkir, verifikasi, kirim), cek ongkir API (T5), cron kedaluwarsa, supplier, pembelian, opname. | Diminta pemilik untuk demo prototipe. Model data mengikuti SPEC 5 sehingga sisa F4 tinggal menambah layar dan aksi. |
+| D23 | **Foto produk contoh**: 12 foto Wikimedia Commons berlisensi bebas (domain publik, CC BY, CC BY-SA), dipotong persegi dan dikompres ke WebP di `public/images/products/`, ditautkan lewat `Product.imageUrl`. Kredit (penulis, lisensi, sumber, keterangan perubahan) tampil di detail produk dan `/toko/kredit-foto`. | Foto dari hasil Google Images umumnya berhak cipta. Foto asli bengkel nanti lewat `mediaIds` (bucket), lalu `imageUrl` dan kredit contoh dihapus bersama data contoh. |
+| D24 | **`Order.invoiceId` opsional, `Order.itemsTotal` dan `Order.closedAt` ditambahkan.** Nota pesanan dibuat di F3 saat modul nota ada. | Total barang perlu tampil di `/o/` sebelum ada nota; `closedAt` untuk aturan link berlaku 30 hari setelah pesanan ditutup. |
+| D25 | **Pesanan kirim dibuat dengan `shippingCost = null`** ("Menunggu ongkir"); ambil di bengkel langsung `0`. Batas bayar 24 jam dihitung sejak pesanan dibuat. | Fallback SPEC 6.7 selama API ongkir belum dipilih. Saat admin mengisi ongkir (F4), batas bayar di-reset 24 jam. |
+| D26 | **Filter toko memakai query string** (`/toko?kategori=rem&generasi=SIRION-15`), bukan rute `/toko/[kategori]`. | Satu halaman ISR untuk semua filter; daftar produk tetap ada di HTML awal. Rute per kategori bisa ditambah nanti untuk SEO. |
+| D27 | **Checkout publik**: honeypot, waktu isi minimal 3 detik, rate limit 10 pesanan per IP per jam di tabel `rate_limit`. Harga dan berat selalu diambil dari DB, stok direservasi 24 jam lewat `lib/stock.ts`, dan staf OWNER/ADMIN mendapat baris `Notification`. | CLAUDE.md aturan 4 dan 8. Batas 10 (bukan 5 seperti booking) karena satu pelanggan wajar memesan ulang setelah salah isi. |
+| D28 | **Beranda dirombak**: foto Sirion dari pemilik, pemilih generasi yang mengarah ke toko, bagian cara kerja berlatar gelap, dan etalase 4 part. Wordmark "GBK" tetap sementara sampai file logo diterima (T3). | Masukan pemilik: tampilan sebelumnya terlalu polos. Diferensiasi dari bengkel umum: spesialis Sirion, kecocokan part per generasi, dan transparansi servis. |
+
 ## Fase 0 (13 Des 2026)
 
 | # | Keputusan | Alasan |
