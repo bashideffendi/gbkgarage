@@ -2,7 +2,14 @@ import type { z } from "zod";
 import { db } from "@/lib/db";
 import type { SampleFlag } from "@/lib/labels";
 import { assertCan, type AuthUser } from "@/lib/rbac";
-import { SETTING_KEYS, businessProfileSchema, sampleFlagsSchema, scheduleSchema } from "./schema";
+import {
+  SETTING_KEYS,
+  businessProfileSchema,
+  sampleFlagsSchema,
+  scheduleSchema,
+  type BusinessProfile,
+  type Schedule,
+} from "./schema";
 
 /** Baca satu Setting dan validasi bentuknya. Bentuk salah atau belum ada → null. */
 export async function getSetting<S extends z.ZodType>(key: string, schema: S): Promise<z.infer<S> | null> {
@@ -17,11 +24,21 @@ export async function getSampleFlags(): Promise<SampleFlag[]> {
   return (await getSetting(SETTING_KEYS.sampleFlags, sampleFlagsSchema)) ?? [];
 }
 
+type PublicSiteState = {
+  isPrototype: boolean;
+  business: BusinessProfile | null;
+  schedule: Schedule | null;
+};
+
+const PUBLIC_FALLBACK: PublicSiteState = { isPrototype: true, business: null, schedule: null };
+
 /**
- * Data untuk halaman publik (static/ISR). Kalau DB tidak terjangkau (mis. saat build atau DB sedang bangun),
- * anggap masih mode prototipe: noindex + bar uji coba tetap tampil, jadi gagalnya ke arah aman.
+ * Data untuk halaman publik (ISR). Saat build, DB tidak dibaca: build Railway tidak bisa menjangkau jaringan privat,
+ * jadi halaman build memakai fallback lalu diperbarui di runtime setelah masa revalidate habis.
+ * Kalau DB gagal dibaca, anggap masih mode prototipe (noindex + bar uji coba), jadi gagalnya ke arah aman.
  */
-export async function getPublicSiteState() {
+export async function getPublicSiteState(): Promise<PublicSiteState> {
+  if (process.env.NEXT_PHASE === "phase-production-build") return PUBLIC_FALLBACK;
   try {
     const [flags, business, schedule] = await Promise.all([
       getSampleFlags(),
@@ -31,7 +48,7 @@ export async function getPublicSiteState() {
     return { isPrototype: flags.length > 0, business, schedule };
   } catch (error) {
     console.error("[settings] gagal membaca Setting publik", error);
-    return { isPrototype: true, business: null, schedule: null };
+    return PUBLIC_FALLBACK;
   }
 }
 

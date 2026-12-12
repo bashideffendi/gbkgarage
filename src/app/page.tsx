@@ -8,8 +8,9 @@ import { buildWaLink } from "@/lib/wa";
 import { getPublicSiteState } from "@/modules/settings/queries";
 import type { Schedule } from "@/modules/settings/schema";
 
-// Halaman publik: ISR. Setelah Setting diubah dari admin, panggil revalidatePath("/").
-export const revalidate = 3600;
+// Halaman publik: ISR 5 menit. Build memakai fallback (DB tidak terjangkau saat build), lalu diperbarui di runtime.
+// Setelah Setting diubah dari admin, panggil revalidatePath("/").
+export const revalidate = 300;
 
 const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
