@@ -17,6 +17,8 @@ for (const size of SIZES) {
     const shot = (label: string) => page.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
 
     await page.goto("/");
+    // Tanpa scroll horizontal (SPEC 11.8).
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     await shot("publik-beranda");
 
     await page.goto("/masuk");

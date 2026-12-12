@@ -5,6 +5,7 @@ import { generateToken } from "@/lib/token";
 import { SETTING_KEYS } from "@/modules/settings/schema";
 import type { Role } from "@/lib/rbac";
 import { buildSampleCustomers } from "./seed/sample/people";
+import { sampleServices } from "./seed/sample/services";
 import * as sample from "./seed/sample/settings";
 
 // pnpm db:seed               → lokal: data contoh lengkap
@@ -87,6 +88,16 @@ async function main() {
     });
     console.log(`${role}: ${status}`);
   }
+
+  // Katalog jasa contoh. Baris yang sudah ada tidak ditimpa.
+  for (const [index, service] of sampleServices.entries()) {
+    await db.serviceItem.upsert({
+      where: { id: `smp_svc_${service.slug}` },
+      update: {},
+      create: { id: `smp_svc_${service.slug}`, ...service, sortOrder: (index + 1) * 10 },
+    });
+  }
+  console.log(`Jasa contoh: ${sampleServices.length}`);
 
   const customers = buildSampleCustomers();
   for (const c of customers) {

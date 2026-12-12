@@ -24,3 +24,11 @@ globalForPrisma.prisma = db;
 
 export type Db = typeof db;
 export type Tx = Parameters<Parameters<Db["$transaction"]>[0]>[0];
+
+/**
+ * Saat `next build` di Railway, jaringan privat (`*.railway.internal`) belum tersedia, jadi DB tidak bisa dibaca.
+ * Halaman ISR lalu memakai fallback saat build dan diperbarui di runtime. Build lokal dan e2e tetap membaca DB.
+ */
+export function isDbUnreachableAtBuild(env: Record<string, string | undefined> = process.env): boolean {
+  return env.NEXT_PHASE === "phase-production-build" && /\.railway\.internal\b/.test(env.DATABASE_URL ?? "");
+}

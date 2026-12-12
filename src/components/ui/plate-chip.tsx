@@ -6,7 +6,7 @@ export function PlateChip({ plate, className }: { plate: string; className?: str
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-[3px] border-[1.5px] border-black bg-white px-1.5 py-px font-mono text-xs font-semibold tracking-wide text-black",
+        "inline-flex shrink-0 items-center rounded-[3px] border-[1.5px] border-black bg-white px-1.5 py-px font-mono text-xs font-semibold tracking-wide whitespace-nowrap text-black",
         className,
       )}
     >

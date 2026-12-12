@@ -1,0 +1,87 @@
+import { CameraIcon } from "lucide-react";
+import { PlateChip } from "@/components/ui/plate-chip";
+import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
+import { cn } from "@/lib/utils";
+
+// Ilustrasi halaman lacak servis (/s/[token]) untuk beranda. Isinya statis dan diberi keterangan "contoh".
+
+const STAGES = ["Diterima", "Inspeksi", "Dikerjakan", "Siap diambil"];
+const DONE_UNTIL = 1;
+
+const FINDINGS: Array<{ item: string; note: string; tone: StatusTone; label: string }> = [
+  { item: "Oli mesin", note: "Level dan warna normal", tone: "ok", label: "Baik" },
+  { item: "Kampas rem depan", note: "Mulai tipis", tone: "attention", label: "Perlu perhatian" },
+  { item: "Karet stabilizer depan", note: "Sobek, bunyi saat belok", tone: "urgent", label: "Segera ditangani" },
+  { item: "Aki", note: "Tegangan normal", tone: "ok", label: "Baik" },
+];
+
+const ESTIMATE = [
+  { job: "Ganti karet stabilizer depan", advice: "Disarankan sekarang" },
+  { job: "Ganti kampas rem depan", advice: "Bisa ditunda" },
+];
+
+export function ServicePreview() {
+  return (
+    <figure className="w-full">
+      <div className="overflow-hidden rounded-md border bg-card">
+        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <PlateChip plate="AD1234GB" />
+            <span className="truncate text-[13px] text-muted-foreground">Sirion 2015–2018 · AT</span>
+          </div>
+          <span className="shrink-0 font-mono text-xs text-muted-foreground">W2612-0041</span>
+        </div>
+
+        <div className="px-4 pt-4">
+          <ol className="grid grid-cols-4 gap-1.5" aria-label="Tahap servis">
+            {STAGES.map((stage, index) => (
+              <li key={stage}>
+                <span aria-hidden className={cn("block h-1 rounded-full", index <= DONE_UNTIL ? "bg-primary" : "bg-muted")} />
+                <span
+                  className={cn(
+                    "mt-1.5 block truncate text-xs",
+                    index <= DONE_UNTIL ? "font-medium text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {stage}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold">Hasil inspeksi</p>
+            <StatusChip tone="attention">Menunggu persetujuanmu</StatusChip>
+          </div>
+        </div>
+
+        <ul className="mt-3 divide-y border-y">
+          {FINDINGS.map((finding) => (
+            <li key={finding.item} className="flex items-center gap-3 px-4 py-2.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-muted text-muted-foreground">
+                <CameraIcon className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{finding.item}</span>
+                <span className="block truncate text-xs text-muted-foreground">{finding.note}</span>
+              </span>
+              <StatusChip tone={finding.tone}>{finding.label}</StatusChip>
+            </li>
+          ))}
+        </ul>
+
+        <div className="px-4 py-3.5">
+          <p className="text-sm font-semibold">Estimasi tambahan</p>
+          <ul className="mt-2 space-y-1.5">
+            {ESTIMATE.map((row) => (
+              <li key={row.job} className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate">{row.job}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{row.advice}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <figcaption className="mt-3 text-[13px] text-muted-foreground">Contoh tampilan halaman lacak servis.</figcaption>
+    </figure>
+  );
+}

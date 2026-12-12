@@ -1,13 +1,15 @@
 import type { z } from "zod";
-import { db } from "@/lib/db";
+import { db, isDbUnreachableAtBuild } from "@/lib/db";
 import type { SampleFlag } from "@/lib/labels";
 import { assertCan, type AuthUser } from "@/lib/rbac";
 import {
   SETTING_KEYS,
   businessProfileSchema,
+  generationsSchema,
   sampleFlagsSchema,
   scheduleSchema,
   type BusinessProfile,
+  type Generation,
   type Schedule,
 } from "./schema";
 
@@ -24,28 +26,37 @@ export async function getSampleFlags(): Promise<SampleFlag[]> {
   return (await getSetting(SETTING_KEYS.sampleFlags, sampleFlagsSchema)) ?? [];
 }
 
-type PublicSiteState = {
+export type PublicSiteState = {
   isPrototype: boolean;
+  sampleFlags: SampleFlag[];
   business: BusinessProfile | null;
   schedule: Schedule | null;
+  generations: Generation[];
 };
 
-const PUBLIC_FALLBACK: PublicSiteState = { isPrototype: true, business: null, schedule: null };
+const PUBLIC_FALLBACK: PublicSiteState = {
+  isPrototype: true,
+  sampleFlags: [],
+  business: null,
+  schedule: null,
+  generations: [],
+};
 
 /**
- * Data untuk halaman publik (ISR). Saat build, DB tidak dibaca: build Railway tidak bisa menjangkau jaringan privat,
- * jadi halaman build memakai fallback lalu diperbarui di runtime setelah masa revalidate habis.
+ * Data untuk halaman publik (ISR). Saat build di Railway, DB tidak terjangkau, jadi halaman build memakai fallback
+ * lalu diperbarui di runtime setelah masa revalidate habis.
  * Kalau DB gagal dibaca, anggap masih mode prototipe (noindex + bar uji coba), jadi gagalnya ke arah aman.
  */
 export async function getPublicSiteState(): Promise<PublicSiteState> {
-  if (process.env.NEXT_PHASE === "phase-production-build") return PUBLIC_FALLBACK;
+  if (isDbUnreachableAtBuild()) return PUBLIC_FALLBACK;
   try {
-    const [flags, business, schedule] = await Promise.all([
+    const [sampleFlags, business, schedule, generations] = await Promise.all([
       getSampleFlags(),
       getSetting(SETTING_KEYS.business, businessProfileSchema),
       getSetting(SETTING_KEYS.schedule, scheduleSchema),
+      getSetting(SETTING_KEYS.generations, generationsSchema),
     ]);
-    return { isPrototype: flags.length > 0, business, schedule };
+    return { isPrototype: sampleFlags.length > 0, sampleFlags, business, schedule, generations: generations ?? [] };
   } catch (error) {
     console.error("[settings] gagal membaca Setting publik", error);
     return PUBLIC_FALLBACK;

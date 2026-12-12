@@ -45,6 +45,11 @@ enum Transmission {
   AT
 }
 
+enum ServiceKind {
+  SERVICE
+  PACKAGE
+}
+
 // ── Auth (Better Auth) ──
 
 model User {
@@ -245,4 +250,28 @@ model Vehicle {
 
   @@index([customerId])
   @@map("vehicle")
+}
+
+// ── Bengkel ──
+
+/// Katalog jasa dan paket servis. Tampil di website kalau active + showOnWebsite.
+model ServiceItem {
+  id            String      @id @default(cuid())
+  name          String
+  slug          String      @unique
+  category      String
+  kind          ServiceKind @default(SERVICE)
+  /// Rupiah. Kalau priceIsFrom = true, website menulis "mulai" karena harga tergantung kondisi mobil.
+  price         Int
+  priceIsFrom   Boolean     @default(false)
+  durationMin   Int
+  description   String?
+  showOnWebsite Boolean     @default(true)
+  active        Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([active, showOnWebsite, sortOrder])
+  @@map("service_item")
 }

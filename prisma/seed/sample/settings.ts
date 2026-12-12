@@ -8,7 +8,7 @@ export const sampleFlags: SampleFlag[] = ["schedule", "catalog", "brand", "bank"
 export const businessProfile: BusinessProfile = {
   name: "GBK Garage",
   fullName: "GBK Garage Sirioners",
-  address: "Alamat contoh, Kartasura",
+  address: "Alamat contoh",
   city: "Kartasura, Sukoharjo",
   mapsUrl: null,
   waNumber: null,
