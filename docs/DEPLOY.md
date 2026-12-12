@@ -1,6 +1,16 @@
-# Deploy ke Railway (Free plan)
+# Deploy ke Railway
 
-Batas Free plan ada di `CLAUDE.md`: maksimal 3 service, RAM 0,5 GB per service, satu custom domain hanya untuk service tipe Website, dan tidak ada cron.
+Batasan yang dipakai ada di `CLAUDE.md` (Free plan: maksimal 3 service, RAM 0,5 GB per service, satu custom domain hanya untuk service tipe Website, tanpa cron). Workspace saat ini memakai plan Hobby, tapi aplikasi tetap dijaga dalam batas itu.
+
+## Kondisi saat ini (13 Des 2026)
+
+| | |
+|---|---|
+| Project | `gbk-garage` (environment `production`) |
+| URL | https://web-production-d6326a23.up.railway.app |
+| Repo | `bashideffendi/gbkgarage`, branch `main` (push = deploy otomatis) |
+| Region | `web` dan `Postgres` di Asia Tenggara (Singapura), bucket `gbk-media` di `sin` |
+| Postgres | versi 18, TCP proxy publik aktif (untuk seed dan backup) |
 
 Susunan service:
 
@@ -13,12 +23,17 @@ Susunan service:
 ## 1. Siapkan project
 
 1. Buat project baru di Railway, lalu tambahkan **PostgreSQL** dan **Bucket**.
-2. Tambahkan service `web` dari repo GitHub, atau dari laptop dengan `railway up`. Railway membaca `railway.json`:
+2. Tambahkan service `web` dari repo GitHub (branch `main`). Setelan service diatur di Railway, **bukan** lewat `railway.json`: service baru tidak lagi membaca Config as Code, dan IaC (`.railway/railway.ts`) butuh paket npm tambahan. Setelan yang dipakai:
    - build: `pnpm build`;
    - pre-deploy: `pnpm db:deploy` (`prisma migrate deploy`);
-   - start: `pnpm start`, dengan port diambil dari variabel `PORT`;
-   - health check: `/masuk`.
-3. Di service `postgres`, aktifkan **Public Network** (TCP proxy). Ini hanya dipakai backup dan seed dari laptop; aplikasi tetap memakai jaringan privat.
+   - start: `pnpm start`, dengan port dari variabel `PORT` (3000);
+   - health check: `/masuk`, timeout 120 detik;
+   - restart: `ON_FAILURE`, maksimal 3 kali;
+   - sleep saat sepi (serverless): aktif;
+   - region: `asia-southeast1-eqsg3a` (Singapura).
+
+   Setelan ini bisa diubah di dashboard (Settings service `web`) atau lewat `railway api` dengan mutation `serviceInstanceUpdate`.
+3. Di service `Postgres`, buat TCP proxy publik (`railway tcp-proxy create --port 5432 --service Postgres`) dan variabel `DATABASE_PUBLIC_URL` = `postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_TCP_PROXY_DOMAIN}}:${{RAILWAY_TCP_PROXY_PORT}}/${{PGDATABASE}}`. Ini hanya dipakai backup dan seed dari laptop; aplikasi tetap memakai jaringan privat.
 4. Di service `web`, buat domain bawaan Railway (`*.up.railway.app`).
 
 ## 2. Variabel service `web`
