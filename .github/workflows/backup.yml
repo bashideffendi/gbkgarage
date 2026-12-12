@@ -24,7 +24,7 @@ concurrency:
 
 env:
   # Samakan dengan versi mayor Postgres di Railway (pg_dump harus >= versi server).
-  PG_MAJOR: "17"
+  PG_MAJOR: "18"
 
 jobs:
   backup:
