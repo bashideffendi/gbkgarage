@@ -17,8 +17,7 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
   await page.getByLabel("Nama").fill("Pelanggan E2E Booking");
   await page.getByLabel("Nomor HP (WhatsApp)").fill("0857-1111-2222");
   await page.getByLabel("Plat nomor").fill("ad 9876 zz");
-  await page.getByRole("combobox", { name: "Generasi Sirion" }).click();
-  await page.getByRole("option", { name: "Sirion 2011–2015" }).click();
+  await page.getByLabel("Generasi Sirion").selectOption({ label: "Sirion 2011–2015" });
   await page.getByLabel("Keluhan atau catatan").fill("Rem bunyi saat pagi");
   await page.waitForTimeout(3_100); // waktu isi minimal (anti bot)
   await page.getByRole("button", { name: "Kirim booking" }).click();
@@ -77,8 +76,7 @@ test("pelanggan membatalkan booking dari link", async ({ page }) => {
   await page.getByLabel("Nama").fill("Pembatal E2E");
   await page.getByLabel("Nomor HP (WhatsApp)").fill("0857-1111-3333");
   await page.getByLabel("Plat nomor").fill("AD 5555 QQ");
-  await page.getByRole("combobox", { name: "Generasi Sirion" }).click();
-  await page.getByRole("option", { name: "Belum tahu" }).click();
+  await page.getByLabel("Generasi Sirion").selectOption({ label: "Belum tahu" });
   await page.waitForTimeout(3_100);
   await page.getByRole("button", { name: "Kirim booking" }).click();
   await expect(page).toHaveURL(/\/b\/[A-Za-z0-9_-]{43}$/);

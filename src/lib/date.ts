@@ -1,5 +1,6 @@
 import { formatDistanceStrict } from "date-fns";
 import { id as localeId } from "date-fns/locale";
+export { formatDuration } from "./duration";
 
 // Waktu disimpan UTC, ditampilkan WIB. Indonesia tidak memakai DST, jadi WIB selalu UTC+7.
 export const TIME_ZONE = "Asia/Jakarta";
@@ -84,16 +85,6 @@ export function startOfDayWib(date: Date): Date {
 /** Instant UTC dari tanggal + jam WIB, mis. ("2026-12-15", "09:00"). */
 export function wibToUtc(dateKey: string, time: string): Date {
   return new Date(Date.parse(`${dateKey}T${time}:00.000Z`) - WIB_OFFSET_MS);
-}
-
-/** Durasi pekerjaan: 30 → "30 menit", 60 → "1 jam", 90 → "1,5 jam", 135 → "2 jam 15 menit". */
-export function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes} menit`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (rest === 0) return `${hours} jam`;
-  if (rest === 30) return `${hours},5 jam`;
-  return `${hours} jam ${rest} menit`;
 }
 
 /** Nilai input datetime-local dalam WIB: "2026-12-15T09:00". */

@@ -73,6 +73,10 @@ export const PERMISSIONS = {
   "finance.write": OWNER_ONLY,
   /** Analitik operasional (jumlah, waktu, rasio). Tab keuangan memakai finance.read. */
   "analytics.read": OWNER_ADMIN,
+  // SDM (F7): absen diri sendiri semua peran; kelola absensi OWNER/ADMIN; gaji, komisi, kasbon hanya OWNER.
+  "hr.self": ALL,
+  "hr.attendance": OWNER_ADMIN,
+  "hr.payroll": OWNER_ONLY,
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -95,7 +99,7 @@ export class ForbiddenError extends Error {
   }
 }
 
-export type AuthUser = { id: string; name: string; email: string; role: Role };
+export type AuthUser = { id: string; name: string; email: string; role: Role; mustChangePassword?: boolean };
 
 /** Lempar error kalau user tidak ada atau perannya tidak punya izin. */
 export function assertCan(user: AuthUser | null, permission: Permission): asserts user is AuthUser {

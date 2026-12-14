@@ -7,21 +7,23 @@ karena `pnpm db:clear-sample` menghapus data contoh secara permanen.
 ## 1. Sebelum mulai
 
 - [ ] Backup terakhir berhasil (lihat `docs/RESTORE.md`). Kalau ragu, jalankan workflow **backup** di GitHub Actions secara manual.
-- [ ] Semua anggota tim sudah punya akun dengan peran yang benar (OWNER / ADMIN / MEKANIK).
+- [ ] Semua anggota tim sudah punya akun dengan peran yang benar (OWNER / ADMIN / MEKANIK). Buat di **Pengaturan → Pengguna**; kata sandi sementara tampil sekali dan wajib diganti saat pertama masuk.
+- [ ] Kata sandi akun Pemilik hasil seed sudah diganti (menu akun → **Ganti kata sandi**).
 - [ ] Tidak ada WO yang sedang berjalan di papan bengkel (semua contoh sudah ditutup atau dibatalkan).
 
 ## 2. Isi data bisnis yang asli
 
-Penanda contoh di banner dashboard hilang satu per satu begitu nilainya disimpan dari Pengaturan.
+Penanda contoh di banner dashboard hilang satu per satu begitu nilainya disimpan dari **Pengaturan** (`/admin/pengaturan`).
+Kelompok yang tidak punya form (jasa & harga, logo & warna, isi website) ditandai manual di **Pengaturan → Lainnya → Tandai sudah asli** setelah isinya diganti.
 
 | Kelompok | Yang diisi | Penanda yang hilang |
 |---|---|---|
-| Profil bengkel | Nama, alamat, link Google Maps, **nomor WhatsApp bengkel** | `waNumber` |
-| Jam buka & slot | Jam per hari, istirahat, durasi slot, kapasitas mobil per slot | `schedule` |
-| Rekening & QRIS | Nama bank, nomor rekening, atas nama, gambar QRIS statis (dan rekening penampungnya) | `bank` |
+| Profil bengkel (tab Profil) | Nama, alamat, link Google Maps, **nomor WhatsApp bengkel** | `waNumber` |
+| Jam buka & slot (tab Jam buka) | Jam per hari, istirahat, durasi slot, kapasitas mobil per slot | `schedule` |
+| Rekening & QRIS (tab Pembayaran) | Nama bank, nomor rekening, atas nama, gambar QRIS statis (dan rekening penampungnya) | `bank` |
 | Jasa & harga | Daftar jasa/paket dan harganya di **Katalog → Jasa** | `catalog` |
-| Logo & warna | Logo dan warna utama | `brand` |
-| Isi website | Teks beranda, layanan, FAQ, foto | `content` |
+| Logo & warna | Logo dan warna utama (di kode, `config/site.ts` dan token desain) lalu tandai manual | `brand` |
+| Isi website | Teks beranda, layanan, FAQ, foto (di kode) lalu tandai manual | `content` |
 
 Catatan:
 - Selama penanda `bank` masih ada, halaman bayar pelanggan menulis **"CONTOH, jangan transfer"** dan tombol salin rekening dimatikan.

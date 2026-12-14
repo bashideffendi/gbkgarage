@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { StatusChip } from "@/components/ui/status-chip";
 import { STOCK_STATUS_LABEL } from "@/lib/labels";
@@ -6,25 +5,15 @@ import { formatRupiah } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { StockState, StoreProduct } from "@/modules/catalog/store-queries";
 import { QuickAddButton } from "./add-to-cart";
+import { ProductImage } from "./product-image";
+
+export { ProductImage };
 
 export const STOCK_TONE: Record<StockState, "ok" | "attention" | "neutral"> = {
   IN_STOCK: "ok",
   LOW: "attention",
   OUT: "neutral",
 };
-
-export function ProductImage({ src, alt, className, priority }: { src: string | null; alt: string; className?: string; priority?: boolean }) {
-  return (
-    <div className={cn("relative aspect-square overflow-hidden bg-white", className)}>
-      {src ? (
-        // Foto sudah WebP kecil (≤ 200 KB), jadi tidak perlu diproses ulang server (hemat RAM Railway).
-        <Image src={src} alt={alt} fill unoptimized priority={priority} sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
-      ) : (
-        <div className="grid h-full place-items-center text-[13px] text-muted-foreground">Belum ada foto</div>
-      )}
-    </div>
-  );
-}
 
 export function ProductCard({ product, compatibility }: { product: StoreProduct; compatibility: string }) {
   const soldOut = product.stock === "OUT";

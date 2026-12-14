@@ -272,6 +272,7 @@ model User {
   notifications Notification[]
   pushSubs      PushSubscription[]
   woAssignments WorkOrderMechanic[]
+  employee      Employee?
 
   @@map("user")
 }
@@ -1215,4 +1216,102 @@ model CampaignRecipient {
   @@id([campaignId, customerId])
   @@index([customerId])
   @@map("campaign_recipient")
+}
+
+// ── SDM (F7, SPEC 5 & 7.10) ──
+
+enum AttendanceStatus {
+  PRESENT
+  LEAVE
+  SICK
+  ABSENT
+  OFF
+}
+
+model Employee {
+  id            String       @id @default(cuid())
+  name          String
+  phone         String?
+  position      String
+  /// Akun login (opsional). Absen Masuk/Pulang dari HP memakai akun ini.
+  userId        String?      @unique
+  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// 🔒 Gaji pokok per bulan (rupiah).
+  baseSalary    Int          @default(0)
+  /// 🔒 Komisi jasa dalam basis poin (1000 = 10%).
+  commissionBps Int          @default(0)
+  joinedAt      DateTime
+  active        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  attendance   Attendance[]
+  cashAdvances CashAdvance[]
+  payrolls     Payroll[]
+
+  @@map("employee")
+}
+
+model Attendance {
+  id         String           @id @default(cuid())
+  employeeId String
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  /// Tanggal WIB 00.00 (disimpan sebagai UTC).
+  date       DateTime
+  checkIn    DateTime?
+  checkOut   DateTime?
+  status     AttendanceStatus @default(PRESENT)
+  note       String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([date])
+  @@map("attendance")
+}
+
+/// 🔒 Kasbon: memotong gaji di penggajian berikutnya.
+model CashAdvance {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  date       DateTime
+  amount     Int
+  note       String?
+  /// Akun kas tempat uang kasbon keluar.
+  accountId  String?
+  payrollId  String?
+  payroll    Payroll? @relation(fields: [payrollId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, payrollId])
+  @@map("cash_advance")
+}
+
+/// 🔒 Penggajian per karyawan per periode. Dibayar = kas keluar PAYROLL.
+model Payroll {
+  id          String        @id @default(cuid())
+  code        String        @unique
+  employeeId  String
+  employee    Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  periodStart DateTime
+  /// Eksklusif.
+  periodEnd   DateTime
+  workDays    Int
+  presentDays Int
+  base        Int
+  commission  Int
+  bonus       Int           @default(0)
+  deductions  Int
+  total       Int
+  note        String?
+  paidAt      DateTime?
+  accountId   String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  advances CashAdvance[]
+
+  @@unique([employeeId, periodStart])
+  @@map("payroll")
 }

@@ -1,11 +1,9 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { MessageCircleIcon, StoreIcon, TruckIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type BaseSyntheticEvent } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -18,13 +16,15 @@ import type { OngkirOption } from "@/lib/ongkir";
 import { cn } from "@/lib/utils";
 import { buildWaLink } from "@/lib/wa";
 import { placeOrder } from "@/modules/order/actions";
-import { checkoutFormSchema, type CheckoutFormValues } from "@/modules/order/schema";
+import type { CheckoutFormValues } from "@/modules/order/schema";
 import { cart } from "./cart-store";
-import { CartSkeleton, EmptyCart } from "./cart-view";
-import { ProductImage } from "./product-card";
+import { CartSkeleton, EmptyCart } from "./cart-states";
+import { ProductImage } from "./product-image";
 import { useCartProducts } from "./use-cart-products";
 
 const FIELD_KEYS = ["name", "phone", "fulfillment", "address", "city", "postalCode", "notes"] as const;
+type FieldKey = (typeof FIELD_KEYS)[number];
+type Errors = Partial<Record<FieldKey, { message: string }>>;
 
 type Quote = { status: "idle" } | { status: "loading" } | { status: "ready"; city: string; options: OngkirOption[] } | { status: "fallback"; city: string; message?: string };
 
@@ -35,12 +35,20 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [placed, setPlaced] = useState(false);
 
-  const form = useForm<CheckoutFormValues>({
-    resolver: zodResolver(checkoutFormSchema),
-    defaultValues: { name: "", phone: "", fulfillment: "PICKUP", address: "", city: "", postalCode: "", notes: "" },
+  // Validasi oleh server action (skema yang sama); tanpa react-hook-form/Zod di browser supaya JS awal
+  // halaman checkout di bawah anggaran 200 KB gzip (SPEC 14).
+  const [values, setValues] = useState<CheckoutFormValues>({ name: "", phone: "", fulfillment: "PICKUP", address: "", city: "", postalCode: "", notes: "" });
+  const [errors, setErrors] = useState<Errors>({});
+  const [isSubmitting, setSubmitting] = useState(false);
+  const { fulfillment, city } = values;
+  const register = (key: Exclude<FieldKey, "fulfillment">) => ({
+    name: key,
+    value: values[key] ?? "",
+    onChange: (e: { target: { value: string } }) => {
+      setValues((prev) => ({ ...prev, [key]: e.target.value }));
+      setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+    },
   });
-  const fulfillment = useWatch({ control: form.control, name: "fulfillment" });
-  const city = useWatch({ control: form.control, name: "city" });
   const [quote, setQuote] = useState<Quote>({ status: "idle" });
   const [choice, setChoice] = useState<string | null>(null);
   // Tarif hanya berlaku untuk kota yang dicek; kalau kota diubah, pilihan gugur.
@@ -48,7 +56,6 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
   const options = activeQuote?.status === "ready" ? activeQuote.options : [];
   const chosen = options.find((o) => optionKey(o) === choice) ?? null;
   const shippingCost = fulfillment === "PICKUP" ? 0 : (chosen?.cost ?? null);
-  const { errors, isSubmitting } = form.formState;
 
   if (empty && !placed) return <EmptyCart />;
   if (loading || placed) return <CartSkeleton />;
@@ -56,7 +63,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
   async function checkOngkir() {
     const destination = city.trim();
     if (destination.length < 3) {
-      form.setError("city", { message: "Isi kecamatan dan kota/kabupaten dulu." });
+      setErrors((prev) => ({ ...prev, city: { message: "Isi kecamatan dan kota/kabupaten dulu." } }));
       return;
     }
     setQuote({ status: "loading" });
@@ -79,10 +86,12 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
 
   const waOngkirLink = waNumber ? buildWaLink(waNumber, `Halo GBK Garage, saya mau tanya ongkir kirim part ke ${city.trim() || "(kota saya)"}.`) : null;
 
-  async function onSubmit(values: CheckoutFormValues, event?: BaseSyntheticEvent) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting) return;
     setServerError(null);
-    const formEl = event?.target instanceof HTMLFormElement ? event.target : null;
-    const honeypot = formEl ? String(new FormData(formEl).get("website") ?? "") : "";
+    setSubmitting(true);
+    const honeypot = String(new FormData(event.currentTarget).get("website") ?? "");
     const result = await placeOrder({
       ...values,
       courier: values.fulfillment === "SHIP" ? chosen?.courier : undefined,
@@ -92,11 +101,14 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
       startedAt,
     });
     if (!result.ok) {
+      setSubmitting(false);
       setServerError(result.error);
+      const next: Errors = {};
       for (const key of FIELD_KEYS) {
         const message = result.fieldErrors?.[key]?.[0];
-        if (message) form.setError(key, { message });
+        if (message) next[key] = { message };
       }
+      setErrors(next);
       return;
     }
     setPlaced(true);
@@ -106,7 +118,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
       <div className="space-y-8">
         {serverError ? (
           <Alert variant="destructive" role="alert">
@@ -121,12 +133,12 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
           <FieldGroup className="mt-5">
             <Field data-invalid={!!errors.name}>
               <FieldLabel htmlFor="name">Nama</FieldLabel>
-              <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...form.register("name")} />
+              <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
               <FieldError errors={[errors.name]} />
             </Field>
             <Field data-invalid={!!errors.phone}>
               <FieldLabel htmlFor="phone">Nomor HP (WhatsApp)</FieldLabel>
-              <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812-3456-7890" aria-invalid={!!errors.phone} {...form.register("phone")} />
+              <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812-3456-7890" aria-invalid={!!errors.phone} {...register("phone")} />
               <FieldDescription>Dipakai bengkel untuk mengabari status pesanan.</FieldDescription>
               <FieldError errors={[errors.phone]} />
             </Field>
@@ -144,7 +156,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
               icon={<StoreIcon aria-hidden />}
               title="Ambil di bengkel"
               body="Tanpa ongkir. Bisa sekalian servis."
-              register={form.register("fulfillment")}
+              onSelect={() => setValues((prev) => ({ ...prev, fulfillment: "PICKUP" }))}
             />
             <FulfillmentOption
               value="SHIP"
@@ -152,7 +164,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
               icon={<TruckIcon aria-hidden />}
               title="Kirim ke alamat"
               body="Cek ongkir langsung, atau bengkel yang mengisi."
-              register={form.register("fulfillment")}
+              onSelect={() => setValues((prev) => ({ ...prev, fulfillment: "SHIP" }))}
             />
           </div>
 
@@ -160,18 +172,18 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
             <FieldGroup className="mt-6">
               <Field data-invalid={!!errors.address}>
                 <FieldLabel htmlFor="address">Alamat lengkap</FieldLabel>
-                <Textarea id="address" rows={3} autoComplete="street-address" aria-invalid={!!errors.address} {...form.register("address")} />
+                <Textarea id="address" rows={3} autoComplete="street-address" aria-invalid={!!errors.address} {...register("address")} />
                 <FieldError errors={[errors.address]} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
                 <Field data-invalid={!!errors.city}>
                   <FieldLabel htmlFor="city">Kecamatan, kota/kabupaten</FieldLabel>
-                  <Input id="city" autoComplete="address-level2" aria-invalid={!!errors.city} {...form.register("city")} />
+                  <Input id="city" autoComplete="address-level2" aria-invalid={!!errors.city} {...register("city")} />
                   <FieldError errors={[errors.city]} />
                 </Field>
                 <Field data-invalid={!!errors.postalCode}>
                   <FieldLabel htmlFor="postalCode">Kode pos</FieldLabel>
-                  <Input id="postalCode" inputMode="numeric" autoComplete="postal-code" maxLength={5} aria-invalid={!!errors.postalCode} {...form.register("postalCode")} />
+                  <Input id="postalCode" inputMode="numeric" autoComplete="postal-code" maxLength={5} aria-invalid={!!errors.postalCode} {...register("postalCode")} />
                   <FieldError errors={[errors.postalCode]} />
                 </Field>
               </div>
@@ -237,7 +249,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
             <FieldLabel htmlFor="notes" id="catatan-judul">
               Catatan untuk bengkel <span className="font-normal text-muted-foreground">(boleh dikosongkan)</span>
             </FieldLabel>
-            <Textarea id="notes" rows={2} placeholder="Misalnya: tahun Sirion kamu, atau minta sekalian dipasang" aria-invalid={!!errors.notes} {...form.register("notes")} />
+            <Textarea id="notes" rows={2} placeholder="Misalnya: tahun Sirion kamu, atau minta sekalian dipasang" aria-invalid={!!errors.notes} {...register("notes")} />
             <FieldError errors={[errors.notes]} />
           </Field>
         </section>
@@ -309,14 +321,14 @@ function FulfillmentOption({
   icon,
   title,
   body,
-  register,
+  onSelect,
 }: {
   value: "SHIP" | "PICKUP";
   current: string;
   icon: React.ReactNode;
   title: string;
   body: string;
-  register: ReturnType<ReturnType<typeof useForm<CheckoutFormValues>>["register"]>;
+  onSelect: () => void;
 }) {
   const checked = current === value;
   return (
@@ -326,7 +338,7 @@ function FulfillmentOption({
         checked ? "border-primary bg-primary/[0.04]" : "hover:bg-muted/60",
       )}
     >
-      <input type="radio" value={value} className="sr-only" {...register} />
+      <input type="radio" name="fulfillment" value={value} className="sr-only" checked={checked} onChange={onSelect} />
       <span className={cn("mt-0.5 [&_svg]:size-5", checked ? "text-primary" : "text-muted-foreground")}>{icon}</span>
       <span>
         <span className="block text-sm font-semibold">{title}</span>

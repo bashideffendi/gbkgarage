@@ -47,6 +47,8 @@ Susunan service:
 | `WA_DRY_RUN` | `true` selama prototipe |
 | `CRON_SECRET` | acak (dipakai mulai fase dengan cron) |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | dari tab Credentials bucket |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | dari `pnpm push:keys` (notifikasi push ke tim) |
+| `ONGKIR_PROVIDER`, `ONGKIR_API_KEY`, `ONGKIR_ORIGIN_ID`, `ONGKIR_COURIERS` | opsional, ongkir otomatis (lihat `docs/GO-LIVE.md`) |
 
 `NEXT_PUBLIC_SITE_URL` dibaca saat build. Kalau domain berubah, deploy ulang.
 
@@ -86,5 +88,5 @@ Setelah secret terisi, jalankan workflow `backup` secara manual satu kali, lalu 
 
 - `https://<domain>/` menampilkan bar "Situs masih uji coba" dan memuat `noindex`.
 - `/admin` tanpa login diarahkan ke `/masuk`.
-- Login sebagai OWNER, ADMIN, dan MEKANIK berhasil. ADMIN dan MEKANIK melihat "Tidak punya akses" di `/admin/audit`.
+- Login sebagai OWNER, ADMIN, dan MEKANIK berhasil. Ganti kata sandi hasil seed lewat menu akun → **Ganti kata sandi**. ADMIN dan MEKANIK melihat "Tidak punya akses" di `/admin/audit`.
 - Setelah deploy, lakukan hard refresh (`Ctrl+Shift+R`) kalau tampilan masih versi lama.

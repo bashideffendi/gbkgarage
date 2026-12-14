@@ -26,7 +26,7 @@ test("OWNER masuk, melihat banner prototipe, dan membuka audit log", async ({ pa
 
   await page.getByRole("link", { name: "Audit log" }).click();
   await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "auth.login" }).first()).toBeVisible();
+  await expect(page.getByText("auth.login").first()).toBeVisible();
 });
 
 for (const role of ["ADMIN", "MEKANIK"] as const) {
@@ -72,7 +72,7 @@ test("command palette terbuka dengan Ctrl+K dan membuka halaman", async ({ page 
   await login(page, "OWNER");
   await expect(page.getByRole("heading", { name: "Hari Ini", exact: true })).toBeVisible();
   await page.keyboard.press("Control+K");
-  const input = page.getByPlaceholder(/Ketik nama halaman/);
+  const input = page.getByRole("dialog", { name: "Pencarian dan perintah" }).getByRole("combobox");
   await expect(input).toBeVisible();
   await input.fill("audit");
   await page.keyboard.press("Enter");

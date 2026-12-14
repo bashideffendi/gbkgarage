@@ -1,11 +1,13 @@
 import { ChevronRightIcon, ClipboardListIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SelfCard } from "@/components/admin/hr/self-attendance";
 import { ScanWoButton } from "@/components/admin/wo/mechanic-scan";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
 import { requireUser } from "@/lib/session";
+import { getSelfAttendance } from "@/modules/hr/queries";
 import { listMyTasks } from "@/modules/workorder/queries";
 import { WO_STATUS_LABEL, WO_STATUS_TONE, sinceLabel } from "@/modules/workorder/service";
 import { WoBoardPoll } from "@/components/admin/wo/wo-board-poll";
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Mode mekanik" };
 
 export default async function MechanicHome() {
   const user = await requireUser("/admin/mekanik");
-  const tasks = await listMyTasks(user);
+  const [tasks, self] = await Promise.all([listMyTasks(user), getSelfAttendance(user)]);
   const now = new Date();
 
   return (
@@ -24,6 +26,7 @@ export default async function MechanicHome() {
         <h1 className="text-xl font-semibold tracking-tight">Tugas saya</h1>
         <p className="text-sm text-muted-foreground">Halo {user.name.split(" ")[0]}, ini WO yang ditugaskan ke kamu.</p>
       </div>
+      {self ? <SelfCard self={self} compact /> : null}
       <ScanWoButton />
       {tasks.length === 0 ? (
         <Empty className="border">

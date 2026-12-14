@@ -27,6 +27,14 @@ async function main() {
     await tx.order.updateMany({ where: { invoiceId: { in: invoiceIds } }, data: { invoiceId: null } });
     const invoices = await tx.invoice.deleteMany({ where: { id: { in: invoiceIds } } });
     await tx.stockReservation.deleteMany({ where: { refType: "WORKORDER", refId: { in: woIds } } });
+    // SDM (F7): penggajian/kasbon/absensi karyawan contoh (kas PAYROLL contoh ber-ID smp_ ikut terhapus di bawah).
+    const sampleEmployees = { employeeId: sample };
+    await tx.cashAdvance.deleteMany({ where: sampleEmployees });
+    const payrolls = await tx.payroll.findMany({ where: sampleEmployees, select: { id: true } });
+    await tx.cashEntry.deleteMany({ where: { kind: "PAYROLL", refId: { in: payrolls.map((p) => p.id) } } });
+    await tx.payroll.deleteMany({ where: sampleEmployees });
+    await tx.attendance.deleteMany({ where: sampleEmployees });
+    await tx.employee.deleteMany({ where: { id: sample } });
     // CRM (F6): ulasan & pengingat contoh. Kampanye yang penerimanya habis ikut dihapus.
     const reviews = await tx.review.deleteMany({ where: { OR: [{ customerId: sample }, { workOrderId: { in: woIds } }] } });
     await tx.serviceReminder.deleteMany({ where: { OR: [{ customerId: sample }, { vehicleId: sample }, { workOrderId: { in: woIds } }] } });

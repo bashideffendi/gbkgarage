@@ -19,6 +19,8 @@ const bodySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("INSPECTION"), workOrderId: z.string().min(1).max(40), full: fileSchema, thumb: fileSchema, ...size }),
   /** Bukti bayar dari /s/ (publik, tanpa login): dibatasi token WO + rate limit per IP. */
   z.object({ kind: z.literal("PROOF"), portal: z.enum(["s", "o"]).default("s"), token: z.string().min(10).max(100), full: fileSchema, thumb: fileSchema, ...size }),
+  /** Gambar QRIS di Pengaturan (OWNER). Disimpan sebagai CONTENT karena tampil di halaman bayar publik. */
+  z.object({ kind: z.literal("SETTING"), setting: z.literal("payment.accounts"), full: fileSchema, thumb: fileSchema, ...size }),
 ]);
 
 export async function POST(request: Request) {
@@ -26,7 +28,7 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Foto harus WebP/JPEG dan maksimal 200 KB." }, { status: 400 });
   const data = parsed.data;
-  let ownerType: "workorder" | "order" = "workorder";
+  let ownerType: "workorder" | "order" | "setting" = "workorder";
   let ownerId: string;
   let createdById: string | null = null;
   if (data.kind === "PROOF") {
@@ -48,6 +50,13 @@ export async function POST(request: Request) {
       if (open === 0) return NextResponse.json({ error: "Tidak ada tagihan yang perlu dibayar." }, { status: 409 });
       ownerId = wo.id;
     }
+  } else if (data.kind === "SETTING") {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Kamu perlu masuk dulu." }, { status: 401 });
+    if (!can(user.role, "settings.sensitive")) return NextResponse.json({ error: "Tidak punya akses." }, { status: 403 });
+    ownerType = "setting";
+    ownerId = data.setting;
+    createdById = user.id;
   } else {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Kamu perlu masuk dulu." }, { status: 401 });
@@ -64,9 +73,10 @@ export async function POST(request: Request) {
 
   const baseId = randomUUID().replace(/-/g, "");
   const now = new Date();
-  const fullKey = buildMediaKey({ kind: data.kind, variant: "FULL", id: baseId, contentType: data.full.contentType, now });
-  const thumbKey = buildMediaKey({ kind: data.kind, variant: "THUMB", id: baseId, contentType: data.thumb.contentType, now });
-  const common = { kind: data.kind, ownerType, ownerId, createdById } as const;
+  const kind = data.kind === "SETTING" ? "CONTENT" : data.kind;
+  const fullKey = buildMediaKey({ kind, variant: "FULL", id: baseId, contentType: data.full.contentType, now });
+  const thumbKey = buildMediaKey({ kind, variant: "THUMB", id: baseId, contentType: data.thumb.contentType, now });
+  const common = { kind, ownerType, ownerId, createdById } as const;
   await db.media.createMany({
     data: [
       { id: baseId, key: fullKey, variant: "FULL", contentType: data.full.contentType, bytes: data.full.bytes, width: data.width, height: data.height, ...common },

@@ -11,7 +11,10 @@ import { cn } from "@/lib/utils";
 
 type Job = { id: string; file: File; preview: string; state: "working" | "failed"; error?: string };
 
-export type UploadTarget = { kind: "INSPECTION"; workOrderId: string } | { kind: "PROOF"; token: string; portal?: "s" | "o" };
+export type UploadTarget =
+  | { kind: "INSPECTION"; workOrderId: string }
+  | { kind: "PROOF"; token: string; portal?: "s" | "o" }
+  | { kind: "SETTING"; setting: "payment.accounts" };
 
 /** Kompres di browser → minta presigned URL → PUT FULL + THUMB. Mengembalikan mediaId. */
 export async function uploadPhoto(file: File, target: UploadTarget): Promise<string> {

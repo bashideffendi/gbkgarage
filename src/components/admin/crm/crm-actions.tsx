@@ -4,6 +4,7 @@ import { CalendarCheckIcon, EyeIcon, EyeOffIcon, KeyRoundIcon, MessageCircleIcon
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { ConfirmButton, useAction } from "@/components/admin/action-kit";
 import { WaSendDialog, type WaTarget } from "@/components/admin/wa-send-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import type { ActionResult } from "@/lib/action";
 import {
   anonymizeCustomer,
   createCampaign,
@@ -24,24 +24,6 @@ import {
 } from "@/modules/crm/actions";
 import { SEGMENTS } from "@/modules/crm/service";
 import { WA_TEMPLATES } from "@/modules/notify/templates";
-
-function useAction() {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  function run<T>(call: () => Promise<ActionResult<T>>, success: string | ((d: T) => string), after?: (d: T) => void) {
-    start(async () => {
-      const res = await call();
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(typeof success === "function" ? success(res.data) : success);
-      after?.(res.data);
-      router.refresh();
-    });
-  }
-  return { pending, run };
-}
 
 /** Tombol "Kirim WA" + dialog pratinjau (dipakai pengingat, kampanye, kartu pelanggan). */
 export function WaButton({ target, title, label = "Kirim WA", variant = "outline", size = "sm" }: { target: WaTarget; title: string; label?: string; variant?: "outline" | "default" | "ghost"; size?: "sm" | "default" }) {
@@ -147,52 +129,6 @@ export function CustomerEditDialog({ customer }: { customer: CustomerFormValue }
             <Button type="submit" form="customer-form" disabled={pending}>
               {pending ? <Spinner /> : null}
               Simpan
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-
-function ConfirmButton({
-  label,
-  icon,
-  title,
-  description,
-  confirmLabel,
-  destructive,
-  onConfirm,
-  pending,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  confirmLabel: string;
-  destructive?: boolean;
-  onConfirm: (close: () => void) => void;
-  pending: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} className={destructive ? "text-urgent hover:text-urgent" : undefined}>
-        {icon} {label}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Batal
-            </Button>
-            <Button variant={destructive ? "destructive" : "default"} disabled={pending} onClick={() => onConfirm(() => setOpen(false))}>
-              {pending ? <Spinner /> : null}
-              {confirmLabel}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -45,8 +45,7 @@ for (const size of SIZES) {
     await page.getByLabel("Nama").fill("Budi Santoso");
     await page.getByLabel("Nomor HP (WhatsApp)").fill(`0857-2222-${size.width}`);
     await page.getByLabel("Plat nomor").fill(`AD ${size.width} SC`);
-    await page.getByRole("combobox", { name: "Generasi Sirion" }).click();
-    await page.getByRole("option", { name: "Sirion 2015–2018" }).click();
+    await page.getByLabel("Generasi Sirion").selectOption({ label: "Sirion 2015–2018" });
     await page.getByLabel("Keluhan atau catatan").fill("AC kurang dingin, bunyi di kaki-kaki depan");
     await page.waitForTimeout(3_100);
     await page.getByRole("button", { name: "Kirim booking" }).click();
@@ -92,7 +91,7 @@ for (const size of SIZES) {
     await shot("admin-audit-gelap");
 
     await page.keyboard.press("Control+K");
-    await expect(page.getByPlaceholder(/Ketik nama halaman/)).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Pencarian dan perintah" }).getByRole("combobox")).toBeVisible();
     await page.waitForTimeout(300);
     await page.screenshot({ path: `test-results/screens/${size.name}-command-palette.png` });
     await page.keyboard.press("Escape");
@@ -121,7 +120,7 @@ for (const size of SIZES) {
     await shot("admin-bengkel");
 
     await page.keyboard.press("Control+K");
-    await page.getByPlaceholder(/Ketik nama halaman/).fill(`W${docPeriod(new Date())}-0001`);
+    await page.getByRole("dialog", { name: "Pencarian dan perintah" }).getByRole("combobox").fill(`W${docPeriod(new Date())}-0001`);
     await page.getByRole("option", { name: /^Buka W/ }).click();
     await expect(page).toHaveURL(/\/admin\/wo\//);
     const woPath = new URL(page.url()).pathname;
@@ -394,5 +393,37 @@ for (const size of [
     await expect(page.getByText("Poin kamu")).toBeVisible();
     await noHScroll();
     await shot("kartu-pelanggan");
+  });
+}
+
+for (const size of [
+  { name: "360", width: 360, height: 780 },
+  { name: "1440", width: 1440, height: 900 },
+]) {
+  test(`screenshot tim & pengaturan ${size.name}px`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const shot = (label: string) => page.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
+    const noHScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+    await login(page, "OWNER");
+    for (const [path, label, ready] of [
+      ["/admin/tim", "tim-absensi", "Koreksi"],
+      ["/admin/tim?t=karyawan", "tim-karyawan", "Joko Prasetyo"],
+      ["/admin/tim?t=kasbon", "tim-kasbon", "Catat kasbon"],
+      ["/admin/tim?t=gaji", "tim-gaji", "Hitung"],
+      ["/admin/audit", "audit", "Terapkan"],
+      ["/admin/pengaturan", "pengaturan-profil", "Nama singkat"],
+      ["/admin/pengaturan?t=jadwal", "pengaturan-jadwal", "Durasi slot"],
+      ["/admin/pengaturan?t=pembayaran", "pengaturan-pembayaran", "QRIS statis"],
+      ["/admin/pengaturan?t=template", "pengaturan-template", "Mobil diterima"],
+      ["/admin/pengaturan?t=pengguna", "pengaturan-pengguna", "Tambah akun"],
+      ["/admin/pengaturan?t=lainnya", "pengaturan-lainnya", "Generasi Sirion"],
+      ["/ganti-sandi", "ganti-sandi", "Kata sandi lama"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByText(ready).first()).toBeVisible();
+      await noHScroll();
+      await shot(label);
+    }
   });
 }

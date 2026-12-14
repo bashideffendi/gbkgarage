@@ -1,23 +1,20 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarCheckIcon, CheckIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type BaseSyntheticEvent } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
+import { useMemo, useState, type FormEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDuration } from "@/lib/date";
+import { formatDuration } from "@/lib/duration";
 import { formatRupiah } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { createBooking } from "@/modules/booking/actions";
-import { bookingFormSchema, type BookingFormValues } from "@/modules/booking/schema";
+import type { BookingFormValues } from "@/modules/booking/schema";
 import { SlotGrid, type ClientSlot } from "./slot-grid";
 
 export type ClientDay = {
@@ -32,6 +29,7 @@ type ServiceOption = { id: string; name: string; category: string; price: number
 type GenerationOption = { code: string; label: string };
 
 const FIELD_KEYS = ["serviceIds", "complaint", "date", "time", "name", "phone", "plate", "generation", "year"] as const;
+type FieldKey = (typeof FIELD_KEYS)[number];
 
 function hasOpenSlot(day: ClientDay) {
   return !day.closed && day.slots.some((s) => s.state === "available");
@@ -54,22 +52,31 @@ export function BookingForm({
   const [done, setDone] = useState(false);
   const firstOpen = days.find(hasOpenSlot)?.date ?? "";
 
-  const form = useForm<BookingFormValues>({
-    resolver: zodResolver(bookingFormSchema),
-    defaultValues: {
-      serviceIds: initialServiceIds,
-      complaint: "",
-      date: firstOpen,
-      time: "",
-      name: "",
-      phone: "",
-      plate: "",
-      generation: "",
-      year: "",
-    },
+  // Validasi dilakukan server action (skema yang sama); pesan per field dipasang dari fieldErrors.
+  // Sengaja tanpa react-hook-form/Zod di browser supaya JS halaman booking di bawah anggaran 200 KB gzip (SPEC 14).
+  const [values, setValues] = useState<BookingFormValues>({
+    serviceIds: initialServiceIds,
+    complaint: "",
+    date: firstOpen,
+    time: "",
+    name: "",
+    phone: "",
+    plate: "",
+    generation: "",
+    year: "",
   });
-  const { errors, isSubmitting } = form.formState;
-  const [serviceIds, date, time] = useWatch({ control: form.control, name: ["serviceIds", "date", "time"] });
+  const [errors, setErrors] = useState<Partial<Record<FieldKey, { message: string }>>>({});
+  const [isSubmitting, setSubmitting] = useState(false);
+  const { serviceIds, date, time } = values;
+  function setValue<K extends FieldKey>(key: K, value: BookingFormValues[K]) {
+    setValues((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  }
+  const register = (key: Exclude<FieldKey, "serviceIds">) => ({
+    name: key,
+    value: values[key],
+    onChange: (e: { target: { value: string } }) => setValue(key, e.target.value),
+  });
 
   const selectedServices = useMemo(() => services.filter((s) => serviceIds.includes(s.id)), [services, serviceIds]);
   const estimate = selectedServices.reduce((sum, s) => sum + s.price, 0);
@@ -84,34 +91,38 @@ export function BookingForm({
 
   function toggleService(id: string) {
     const next = serviceIds.includes(id) ? serviceIds.filter((x) => x !== id) : [...serviceIds, id];
-    form.setValue("serviceIds", next, { shouldValidate: form.formState.isSubmitted });
+    setValue("serviceIds", next);
   }
 
-  async function onSubmit(values: BookingFormValues, event?: BaseSyntheticEvent) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting) return;
     setServerError(null);
-    const formEl = event?.target instanceof HTMLFormElement ? event.target : null;
-    const honeypot = formEl ? String(new FormData(formEl).get("website") ?? "") : "";
+    setSubmitting(true);
+    const honeypot = String(new FormData(event.currentTarget).get("website") ?? "");
     const result = await createBooking({ ...values, website: honeypot, startedAt });
     if (!result.ok) {
+      setSubmitting(false);
       setServerError(result.error);
+      const next: Partial<Record<FieldKey, { message: string }>> = {};
       for (const key of FIELD_KEYS) {
         const message = result.fieldErrors?.[key]?.[0];
-        if (message) form.setError(key, { message });
+        if (message) next[key] = { message };
       }
+      setErrors(next);
       if (result.fieldErrors?.time) {
         // Slot baru saja terisi: muat ulang ketersediaan dari server.
-        form.setValue("time", "");
+        setValues((prev) => ({ ...prev, time: "" }));
         router.refresh();
       }
       return;
     }
     setDone(true);
-    toast.success(`Booking ${result.data.code} terkirim.`);
     router.replace(`/b/${result.data.token}`);
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
       <div className="min-w-0 space-y-6">
         {serverError ? (
           <Alert variant="destructive" role="alert">
@@ -181,68 +192,58 @@ export function BookingForm({
               rows={3}
               placeholder="Misalnya: bunyi di roda depan kiri saat belok, AC kurang dingin"
               aria-invalid={!!errors.complaint}
-              {...form.register("complaint")}
+              {...register("complaint")}
             />
             <FieldError errors={[errors.complaint]} />
           </Field>
         </Step>
 
         <Step number={2} title="Tanggal dan jam" id="langkah-jadwal">
-          <Controller
-            control={form.control}
-            name="date"
-            render={({ field }) => (
-              <div
-                role="radiogroup"
-                aria-label="Pilih tanggal"
-                className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pt-1 pb-3 [mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)] pr-10"
-              >
-                {days.map((d) => {
-                  const open = hasOpenSlot(d);
-                  const checked = field.value === d.date;
-                  return (
-                    <label
-                      key={d.date}
-                      className={cn(
-                        "relative flex w-[68px] shrink-0 snap-start flex-col items-center rounded-sm border py-2 text-center transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-                        !open
-                          ? "cursor-not-allowed bg-muted/50 text-muted-foreground"
-                          : checked
-                            ? "cursor-pointer border-primary bg-primary text-primary-foreground"
-                            : "cursor-pointer hover:bg-muted/60",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="tanggal"
-                        className="sr-only"
-                        value={d.date}
-                        checked={checked}
-                        disabled={!open}
-                        aria-label={`${d.label.weekday} ${d.label.day} ${d.label.month}${d.closed ? ", tutup" : !open ? ", penuh" : ""}`}
-                        onChange={() => {
-                          field.onChange(d.date);
-                          form.setValue("time", "");
-                        }}
-                      />
-                      <span className="text-xs">{d.label.weekday}</span>
-                      <span className="text-lg leading-tight font-semibold tabular">{d.label.day}</span>
-                      <span className={cn("text-[11px]", checked ? "text-primary-foreground/85" : "text-muted-foreground")}>
-                        {d.closed ? "Tutup" : !open ? "Penuh" : d.label.month}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          />
+      <div
+            role="radiogroup"
+            aria-label="Pilih tanggal"
+            className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pt-1 pb-3 [mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)] pr-10"
+          >
+            {days.map((d) => {
+              const open = hasOpenSlot(d);
+              const checked = date === d.date;
+              return (
+                <label
+                  key={d.date}
+                  className={cn(
+                    "relative flex w-[68px] shrink-0 snap-start flex-col items-center rounded-sm border py-2 text-center transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+                    !open
+                      ? "cursor-not-allowed bg-muted/50 text-muted-foreground"
+                      : checked
+                        ? "cursor-pointer border-primary bg-primary text-primary-foreground"
+                        : "cursor-pointer hover:bg-muted/60",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="tanggal"
+                    className="sr-only"
+                    value={d.date}
+                    checked={checked}
+                    disabled={!open}
+                    aria-label={`${d.label.weekday} ${d.label.day} ${d.label.month}${d.closed ? ", tutup" : !open ? ", penuh" : ""}`}
+                    onChange={() => {
+                      setValue("date", d.date);
+                      setValue("time", "");
+                    }}
+                  />
+                  <span className="text-xs">{d.label.weekday}</span>
+                  <span className="text-lg leading-tight font-semibold tabular">{d.label.day}</span>
+                  <span className={cn("text-[11px]", checked ? "text-primary-foreground/85" : "text-muted-foreground")}>
+                    {d.closed ? "Tutup" : !open ? "Penuh" : d.label.month}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
           <div className="mt-4">
             {day && hasOpenSlot(day) ? (
-              <Controller
-                control={form.control}
-                name="time"
-                render={({ field }) => <SlotGrid slots={day.slots} value={field.value} onChange={field.onChange} invalid={!!errors.time} />}
-              />
+              <SlotGrid slots={day.slots} value={time} onChange={(v) => setValue("time", v)} invalid={!!errors.time} />
             ) : (
               <p className="rounded-sm border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
                 {days.some(hasOpenSlot) ? "Pilih tanggal yang masih ada slotnya." : "Semua slot 30 hari ke depan sudah penuh. Hubungi bengkel lewat WhatsApp."}
@@ -261,12 +262,12 @@ export function BookingForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={!!errors.name}>
                 <FieldLabel htmlFor="name">Nama</FieldLabel>
-                <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...form.register("name")} />
+                <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
                 <FieldError errors={[errors.name]} />
               </Field>
               <Field data-invalid={!!errors.phone}>
                 <FieldLabel htmlFor="phone">Nomor HP (WhatsApp)</FieldLabel>
-                <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812-3456-7890" aria-invalid={!!errors.phone} {...form.register("phone")} />
+                <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812-3456-7890" aria-invalid={!!errors.phone} {...register("phone")} />
                 <FieldError errors={[errors.phone]} />
               </Field>
             </div>
@@ -280,38 +281,30 @@ export function BookingForm({
                   placeholder="AD 1234 XY"
                   className="font-mono uppercase"
                   aria-invalid={!!errors.plate}
-                  {...form.register("plate")}
+                  {...register("plate")}
                 />
                 <FieldError errors={[errors.plate]} />
               </Field>
               <Field data-invalid={!!errors.generation}>
                 <FieldLabel htmlFor="generation">Generasi Sirion</FieldLabel>
-                <Controller
-                  control={form.control}
-                  name="generation"
-                  render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger id="generation" className="w-full" aria-invalid={!!errors.generation}>
-                        <SelectValue placeholder="Pilih generasi" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {generations.map((g) => (
-                          <SelectItem key={g.code} value={g.code}>
-                            {g.label}
-                          </SelectItem>
-                        ))}
-                        <SelectItem value="LAINNYA">Belum tahu</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
+                <NativeSelect id="generation" className="w-full" aria-invalid={!!errors.generation} {...register("generation")}>
+                  <option value="" disabled>
+                    Pilih generasi
+                  </option>
+                  {generations.map((g) => (
+                    <option key={g.code} value={g.code}>
+                      {g.label}
+                    </option>
+                  ))}
+                  <option value="LAINNYA">Belum tahu</option>
+                </NativeSelect>
                 <FieldError errors={[errors.generation]} />
               </Field>
               <Field data-invalid={!!errors.year}>
                 <FieldLabel htmlFor="year">
                   Tahun <span className="font-normal text-muted-foreground">(opsional)</span>
                 </FieldLabel>
-                <Input id="year" inputMode="numeric" maxLength={4} placeholder="2012" aria-invalid={!!errors.year} {...form.register("year")} />
+                <Input id="year" inputMode="numeric" maxLength={4} placeholder="2012" aria-invalid={!!errors.year} {...register("year")} />
                 <FieldError errors={[errors.year]} />
               </Field>
             </div>

@@ -65,19 +65,50 @@ export const getPublicSiteState = cache(async (): Promise<PublicSiteState> => {
 });
 
 /** Audit log, hanya OWNER. */
-export async function listAuditLogs(user: AuthUser, limit = 100) {
+export type AuditFilter = { entity?: string; actorId?: string; q?: string; before?: Date };
+
+/** Audit log dengan filter & paginasi kursor (sebelum waktu tertentu). Hanya OWNER. */
+export async function listAuditLogs(user: AuthUser, filter: AuditFilter = {}, limit = 50) {
   assertCan(user, "audit.read");
-  return db.auditLog.findMany({
+  const rows = await db.auditLog.findMany({
+    where: {
+      ...(filter.entity ? { entity: filter.entity } : {}),
+      ...(filter.actorId ? { actorId: filter.actorId === "sistem" ? null : filter.actorId } : {}),
+      ...(filter.q ? { OR: [{ action: { contains: filter.q, mode: "insensitive" as const } }, { entityId: { contains: filter.q } }] } : {}),
+      ...(filter.before ? { at: { lt: filter.before } } : {}),
+    },
     orderBy: { at: "desc" },
-    take: Math.min(limit, 500),
+    take: Math.min(limit, 200) + 1,
+    select: { id: true, at: true, action: true, entity: true, entityId: true, ip: true, diff: true, actor: { select: { name: true } } },
+  });
+  const more = rows.length > limit;
+  return { items: rows.slice(0, limit), next: more ? rows[limit - 1]!.at : null };
+}
+
+export async function auditFacets(user: AuthUser) {
+  assertCan(user, "audit.read");
+  const [entities, actors] = await Promise.all([
+    db.auditLog.groupBy({ by: ["entity"], _count: true, orderBy: { _count: { entity: "desc" } }, take: 20 }),
+    db.user.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+  ]);
+  return { entities: entities.map((e) => e.entity), actors };
+}
+
+/** Daftar akun tim untuk tab Pengguna (OWNER). */
+export async function listUsers(user: AuthUser) {
+  assertCan(user, "users.manage");
+  return db.user.findMany({
+    orderBy: [{ active: "desc" }, { role: "asc" }, { name: "asc" }],
     select: {
       id: true,
-      at: true,
-      action: true,
-      entity: true,
-      entityId: true,
-      ip: true,
-      actor: { select: { name: true } },
+      name: true,
+      email: true,
+      role: true,
+      active: true,
+      mustChangePassword: true,
+      createdAt: true,
+      sessions: { orderBy: { updatedAt: "desc" }, take: 1, select: { updatedAt: true } },
+      employee: { select: { name: true } },
     },
   });
 }

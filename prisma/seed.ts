@@ -9,6 +9,7 @@ import { buildSampleCustomers } from "./seed/sample/people";
 import { sampleProductCategories, sampleProducts } from "./seed/sample/products";
 import { seedCrm } from "./seed/sample/crm";
 import { seedHistory } from "./seed/sample/history";
+import { seedHr } from "./seed/sample/hr";
 import { sampleServices } from "./seed/sample/services";
 import * as sample from "./seed/sample/settings";
 
@@ -173,6 +174,7 @@ async function main() {
   console.log(history.skipped ? "Riwayat contoh: sudah ada" : "Riwayat contoh:", history.skipped ? "" : history);
   // Ulasan & riwayat pengingat (F6). Antrean pengingat hari ini dibuat oleh cron harian, bukan seed.
   console.log("CRM contoh:", await seedCrm(db));
+  console.log("SDM contoh:", await seedHr(db));
 }
 
 main()
