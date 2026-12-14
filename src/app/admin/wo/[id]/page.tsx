@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EstimatePanel, type EstimateView } from "@/components/admin/wo/estimate-panel";
+import { CreateInvoiceButton, FinishWoButtons } from "@/components/admin/invoice/invoice-editor";
 import { InspectionPanel } from "@/components/admin/wo/inspection-panel";
 import { MechanicEditor, NoteForm, PromisedEditor, WoPoll, WoShareActions, WoStatusActions } from "@/components/admin/wo/wo-detail-actions";
 import { PlateChip } from "@/components/ui/plate-chip";
@@ -16,6 +17,9 @@ import { listCatalogPicks } from "@/modules/catalog/queries";
 import type { WaTemplateKey } from "@/modules/notify/templates";
 import { getSetting } from "@/modules/settings/queries";
 import { SETTING_KEYS, generationsSchema } from "@/modules/settings/schema";
+import { getWoInvoice } from "@/modules/invoice/queries";
+import { INVOICE_STATUS_LABEL, INVOICE_STATUS_TONE, remaining } from "@/modules/invoice/service";
+import { formatRupiah } from "@/lib/money";
 import { getWoDetail, listMechanics } from "@/modules/workorder/queries";
 import { WO_STATUS_LABEL, WO_STATUS_TONE, sinceLabel } from "@/modules/workorder/service";
 import { UserFacingError } from "@/lib/errors";
@@ -39,11 +43,14 @@ export default async function WoDetailPage({ params }: Props) {
   const canManage = can(user.role, "wo.manage");
   const assigned = wo.mechanics.some((m) => m.id === user.id);
   const closed = wo.status === "DONE" || wo.status === "CANCELLED";
-  const [picks, mechanics, generations] = await Promise.all([
+  const [picks, mechanics, generations, invoice] = await Promise.all([
     closed ? Promise.resolve([]) : listCatalogPicks(user),
     canManage ? listMechanics() : Promise.resolve([]),
     getSetting(SETTING_KEYS.generations, generationsSchema),
+    getWoInvoice(user, id),
   ]);
+  const canInvoice = can(user.role, "invoice.write");
+  const showBilling = canInvoice && (wo.status === "QC" || wo.status === "READY" || !!invoice);
   const genLabel = (generations ?? []).find((g) => g.code === wo.vehicle.generation)?.label;
   const now = new Date();
 
@@ -89,6 +96,38 @@ export default async function WoDetailPage({ params }: Props) {
         <WoStatusActions workOrderId={wo.id} code={wo.code} status={wo.status} role={user.role} assigned={assigned} />
         {canManage ? <WoShareActions workOrderId={wo.id} token={wo.token} waKeys={waKeys} /> : null}
       </div>
+
+      {showBilling ? (
+        <section aria-labelledby="tagihan" className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-4 py-3">
+          <h2 id="tagihan" className="text-sm font-semibold">
+            Tagihan
+          </h2>
+          {invoice ? (
+            <>
+              <Link href={`/admin/nota/${invoice.id}`} className="font-mono text-sm font-medium hover:underline">
+                {invoice.code}
+              </Link>
+              <StatusChip tone={INVOICE_STATUS_TONE[invoice.status]}>{INVOICE_STATUS_LABEL[invoice.status]}</StatusChip>
+              <span className="text-sm tabular">
+                {formatRupiah(invoice.total)}
+                {invoice.status === "UNPAID" || invoice.status === "PARTIAL" ? <span className="text-muted-foreground"> · sisa {formatRupiah(remaining(invoice.total, invoice.paidTotal))}</span> : null}
+              </span>
+              <div className="ml-auto">
+                {wo.status === "READY" ? (
+                  <FinishWoButtons workOrderId={wo.id} paid={invoice.status === "PAID"} canUnpaid={can(user.role, "payment.write") && (invoice.status === "UNPAID" || invoice.status === "PARTIAL")} />
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="text-sm text-muted-foreground">Belum ada nota. Item yang disetujui pelanggan otomatis masuk.</span>
+              <div className="ml-auto">
+                <CreateInvoiceButton workOrderId={wo.id} />
+              </div>
+            </>
+          )}
+        </section>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">

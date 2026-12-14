@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-import { getCurrentUser } from "@/lib/session";
+import { getClientIp, getCurrentUser } from "@/lib/session";
+import { hitRateLimit } from "@/lib/rate-limit";
+import { isTokenExpired, isTokenShape } from "@/lib/token";
 import { ALLOWED_IMAGE_TYPES, buildMediaKey, isStorageConfigured, MAX_IMAGE_BYTES, presignUpload } from "@/lib/storage";
 import { loadWoForUser } from "@/modules/workorder/store";
 import { UserFacingError } from "@/lib/errors";
@@ -11,35 +13,48 @@ import { UserFacingError } from "@/lib/errors";
 // Presigned PUT untuk foto (SPEC 10.3 langkah 2). Satu foto = varian FULL + THUMB dengan id dasar yang sama.
 
 const fileSchema = z.object({ contentType: z.enum(ALLOWED_IMAGE_TYPES), bytes: z.number().int().positive().max(MAX_IMAGE_BYTES) });
-const bodySchema = z.object({
-  kind: z.literal("INSPECTION"),
-  workOrderId: z.string().min(1).max(40),
-  full: fileSchema,
-  thumb: fileSchema,
-  width: z.number().int().positive().max(4000).optional(),
-  height: z.number().int().positive().max(4000).optional(),
-});
+const size = { width: z.number().int().positive().max(4000).optional(), height: z.number().int().positive().max(4000).optional() };
+const bodySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("INSPECTION"), workOrderId: z.string().min(1).max(40), full: fileSchema, thumb: fileSchema, ...size }),
+  /** Bukti bayar dari /s/ (publik, tanpa login): dibatasi token WO + rate limit per IP. */
+  z.object({ kind: z.literal("PROOF"), token: z.string().min(10).max(100), full: fileSchema, thumb: fileSchema, ...size }),
+]);
 
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Kamu perlu masuk dulu." }, { status: 401 });
-  if (!can(user.role, "media.upload")) return NextResponse.json({ error: "Tidak punya akses." }, { status: 403 });
   if (!isStorageConfigured()) return NextResponse.json({ error: "Penyimpanan foto belum diatur." }, { status: 503 });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Foto harus WebP/JPEG dan maksimal 200 KB." }, { status: 400 });
   const data = parsed.data;
-  try {
-    await loadWoForUser(db, data.workOrderId, user);
-  } catch (error) {
-    if (error instanceof UserFacingError) return NextResponse.json({ error: error.message }, { status: 403 });
-    throw error;
+  let workOrderId: string;
+  let createdById: string | null = null;
+  if (data.kind === "PROOF") {
+    if (!isTokenShape(data.token)) return NextResponse.json({ error: "Link tidak berlaku." }, { status: 404 });
+    const ip = await getClientIp();
+    if (!(await hitRateLimit("proof-upload", ip, 10, 3600))) return NextResponse.json({ error: "Terlalu banyak unggahan. Coba lagi nanti." }, { status: 429 });
+    const wo = await db.workOrder.findUnique({ where: { token: data.token }, select: { id: true, tokenExpiresAt: true } });
+    if (!wo || isTokenExpired(wo.tokenExpiresAt)) return NextResponse.json({ error: "Link tidak berlaku." }, { status: 404 });
+    const open = await db.invoice.count({ where: { workOrderId: wo.id, status: { in: ["UNPAID", "PARTIAL"] } } });
+    if (open === 0) return NextResponse.json({ error: "Tidak ada tagihan yang perlu dibayar." }, { status: 409 });
+    workOrderId = wo.id;
+  } else {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Kamu perlu masuk dulu." }, { status: 401 });
+    if (!can(user.role, "media.upload")) return NextResponse.json({ error: "Tidak punya akses." }, { status: 403 });
+    try {
+      await loadWoForUser(db, data.workOrderId, user);
+    } catch (error) {
+      if (error instanceof UserFacingError) return NextResponse.json({ error: error.message }, { status: 403 });
+      throw error;
+    }
+    workOrderId = data.workOrderId;
+    createdById = user.id;
   }
 
   const baseId = randomUUID().replace(/-/g, "");
   const now = new Date();
   const fullKey = buildMediaKey({ kind: data.kind, variant: "FULL", id: baseId, contentType: data.full.contentType, now });
   const thumbKey = buildMediaKey({ kind: data.kind, variant: "THUMB", id: baseId, contentType: data.thumb.contentType, now });
-  const common = { kind: data.kind, ownerType: "workorder", ownerId: data.workOrderId, createdById: user.id } as const;
+  const common = { kind: data.kind, ownerType: "workorder", ownerId: workOrderId, createdById } as const;
   await db.media.createMany({
     data: [
       { id: baseId, key: fullKey, variant: "FULL", contentType: data.full.contentType, bytes: data.full.bytes, width: data.width, height: data.height, ...common },

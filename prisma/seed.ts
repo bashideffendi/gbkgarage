@@ -101,6 +101,14 @@ async function main() {
   }
   console.log(`Jasa contoh: ${sampleServices.length}`);
 
+  // Akun kas contoh (T6): kas tunai + rekening penampung transfer/QRIS.
+  for (const [index, account] of [
+    { id: "smp_acc_kas", name: "Kas Tunai", kind: "CASH" as const, accountNumber: null },
+    { id: "smp_acc_bank", name: "Bank Contoh", kind: "BANK" as const, accountNumber: "0000000000" },
+  ].entries()) {
+    await db.cashAccount.upsert({ where: { id: account.id }, update: {}, create: { ...account, sortOrder: (index + 1) * 10 } });
+  }
+
   // Toko contoh: kategori, produk, dan stok awal lewat StockMovement ADJUSTMENT (SPEC 6.5).
   for (const [index, category] of sampleProductCategories.entries()) {
     await db.productCategory.upsert({

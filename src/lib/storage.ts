@@ -50,7 +50,7 @@ export function isLocalStorage(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 function localDir(): string {
-  return path.resolve(process.env.LOCAL_STORAGE_DIR || ".data/media");
+  return path.resolve(/*turbopackIgnore: true*/ process.env.LOCAL_STORAGE_DIR || ".data/media");
 }
 
 function localSecret(): string {
@@ -97,7 +97,7 @@ export async function readLocalObject(key: string): Promise<Buffer | null> {
   const file = localPathFor(key);
   if (!file) return null;
   try {
-    return await readFile(file);
+    return await readFile(/*turbopackIgnore: true*/ file);
   } catch {
     return null;
   }
@@ -182,7 +182,7 @@ export async function headObject(key: string) {
     const file = localPathFor(key);
     if (!file) return null;
     try {
-      const st = await stat(file);
+      const st = await stat(/*turbopackIgnore: true*/ file);
       return { contentType: contentTypeForKey(key), bytes: st.size };
     } catch {
       return null;

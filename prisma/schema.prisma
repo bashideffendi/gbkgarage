@@ -154,6 +154,69 @@ enum RespondedVia {
 
 // ── Auth (Better Auth) ──
 
+enum InvoiceSource {
+  WORKORDER
+  ORDER
+  COUNTER
+}
+
+enum InvoiceStatus {
+  DRAFT
+  UNPAID
+  PARTIAL
+  PAID
+  VOID
+}
+
+enum InvoiceItemKind {
+  LABOR
+  PART
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  QRIS
+}
+
+enum PaymentStatus {
+  PENDING_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+enum PaymentSubmitter {
+  CUSTOMER
+  STAFF
+}
+
+enum CashAccountKind {
+  CASH
+  BANK
+}
+
+enum CashDirection {
+  IN
+  OUT
+}
+
+enum CashEntryKind {
+  PAYMENT
+  EXPENSE
+  PURCHASE
+  TRANSFER
+  PAYROLL
+  REFUND
+  ADJUSTMENT
+}
+
+enum PointReason {
+  EARN
+  REDEEM
+  ADJUST
+  REVERSAL
+}
+
 model User {
   id                 String   @id
   name               String
@@ -379,6 +442,8 @@ model Customer {
   bookings   Booking[]
   waLogs     WaLog[]
   workOrders WorkOrder[]
+  invoices   Invoice[]
+  points     PointEntry[]
 
   @@index([name])
   @@map("customer")
@@ -503,6 +568,7 @@ model WorkOrder {
   events     WorkOrderEvent[]
   inspection Inspection?
   estimates  Estimate[]
+  invoices   Invoice[]
 
   @@index([status, statusAt])
   @@index([customerId])
@@ -657,6 +723,7 @@ model Product {
   movements    StockMovement[]
   reservations StockReservation[]
   orderItems   OrderItem[]
+  invoiceItems InvoiceItem[]
 
   @@index([categoryId])
   @@index([active, showInStore])
@@ -707,6 +774,7 @@ model Order {
   token          String      @unique
   /// Nota pesanan dibuat di Fase 3 (lihat DECISIONS D24).
   invoiceId      String?     @unique
+  invoice        Invoice?    @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
   customerId     String
   customer       Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
   fulfillment    Fulfillment
@@ -749,4 +817,146 @@ model OrderItem {
 
   @@index([orderId])
   @@map("order_item")
+}
+
+// ── Nota & pembayaran ──
+
+model Invoice {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  source         InvoiceSource
+  /// Satu WO boleh punya beberapa nota, tetapi hanya satu yang tidak VOID (dicek di aksi).
+  workOrderId    String?
+  workOrder      WorkOrder?      @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  customerId     String?
+  customer       Customer?       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  status         InvoiceStatus   @default(DRAFT)
+  subtotal       Int             @default(0)
+  discount       Int             @default(0)
+  pointsRedeemed Int             @default(0)
+  pointsValue    Int             @default(0)
+  total          Int             @default(0)
+  paidTotal      Int             @default(0)
+  note           String?
+  issuedAt       DateTime?
+  paidAt         DateTime?
+  voidedAt       DateTime?
+  voidReason     String?
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  items    InvoiceItem[]
+  payments Payment[]
+  order    Order?
+  points   PointEntry[]
+
+  @@index([status, issuedAt])
+  @@index([workOrderId])
+  @@index([customerId])
+  @@map("invoice")
+}
+
+model InvoiceItem {
+  id               String          @id @default(cuid())
+  invoiceId        String
+  invoice          Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  kind             InvoiceItemKind
+  serviceItemId    String?
+  productId        String?
+  product          Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  description      String
+  qty              Int
+  unitPrice        Int
+  /// Diskon baris (rupiah, untuk seluruh qty).
+  discount         Int             @default(0)
+  /// 🔒 Harga modal saat nota diterbitkan (OWNER saja).
+  unitCostSnapshot Int?
+  mechanicIds      String[]        @default([])
+  sortOrder        Int             @default(0)
+
+  @@index([invoiceId])
+  @@index([productId])
+  @@map("invoice_item")
+}
+
+model Payment {
+  id           String           @id @default(cuid())
+  invoiceId    String
+  invoice      Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  method       PaymentMethod
+  amount       Int
+  status       PaymentStatus
+  accountId    String?
+  account      CashAccount?     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  /// Media FULL bukti bayar (kind PROOF).
+  proofMediaId String?
+  payerName    String?
+  submittedBy  PaymentSubmitter
+  receivedById String?
+  verifiedById String?
+  verifiedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([invoiceId])
+  @@map("payment")
+}
+
+// ── Keuangan 🔒 ──
+
+model CashAccount {
+  id            String          @id @default(cuid())
+  name          String
+  kind          CashAccountKind
+  accountNumber String?
+  active        Boolean         @default(true)
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  entries  CashEntry[]
+  payments Payment[]
+
+  @@map("cash_account")
+}
+
+model CashEntry {
+  id        String        @id @default(cuid())
+  accountId String
+  account   CashAccount   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  date      DateTime      @default(now())
+  direction CashDirection
+  amount    Int
+  kind      CashEntryKind
+  /// Id dokumen sumber (payment, expense, purchase, …).
+  refId     String?
+  note      String?
+  actorId   String?
+  createdAt DateTime      @default(now())
+
+  @@index([accountId, date])
+  @@index([kind, date])
+  @@index([refId])
+  @@map("cash_entry")
+}
+
+// ── Loyalti ──
+
+model PointEntry {
+  id         String      @id @default(cuid())
+  customerId String
+  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  delta      Int
+  reason     PointReason
+  invoiceId  String?
+  invoice    Invoice?    @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  note       String?
+  at         DateTime    @default(now())
+
+  @@index([customerId, at])
+  @@index([invoiceId])
+  @@map("point_entry")
 }

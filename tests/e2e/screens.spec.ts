@@ -1,5 +1,7 @@
+import { PrismaPg } from "@prisma/adapter-pg";
 import { devices, expect, test } from "@playwright/test";
 import { docPeriod } from "../../src/lib/doc-number";
+import { PrismaClient } from "../../src/generated/prisma/client";
 import { login } from "./helpers";
 
 // Screenshot untuk review checklist SPEC 11.8. Hanya jalan kalau diminta:
@@ -163,6 +165,85 @@ for (const size of SIZES) {
     await mp.goto(woPath.replace("/admin/wo/", "/admin/mekanik/wo/"));
     await noHScroll(mp);
     await shot("mekanik-wo", mp);
+    await ctx.close();
+  });
+}
+
+// F3: nota, kasir, pembayaran, cetak, dan cara bayar di /s/. Nota belum lunas dibuat langsung di DB.
+for (const size of SIZES) {
+  test(`screenshot nota ${size.name}px`, async ({ page, browser }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const shot = (label: string, p = page) => p.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
+    const noHScroll = async (p = page) => expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+
+    const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL_TEST! }) });
+    const run = `${size.name}_${Date.now().toString(36)}`;
+    const token = `scr${run}${"q".repeat(40)}`.slice(0, 43);
+    const customer = await db.customer.create({ data: { name: "Rina Screenshot", phone: `62813${Date.now().toString().slice(-7)}`, cardToken: `scr_card_${run}` } });
+    const vehicle = await db.vehicle.create({ data: { customerId: customer.id, plate: `AD${1000 + (Date.now() % 8999)}RS`, generation: "SIRION-11" } });
+    const wo = await db.workOrder.create({
+      data: { code: `W-SCR-${run}`.slice(0, 20), token, customerId: customer.id, vehicleId: vehicle.id, odometerIn: 120_500, complaint: "Servis berkala", status: "READY", readyAt: new Date() },
+    });
+    const invoice = await db.invoice.create({
+      data: {
+        code: `N-SCR-${run}`.slice(0, 20),
+        source: "WORKORDER",
+        workOrderId: wo.id,
+        customerId: customer.id,
+        status: "PARTIAL",
+        subtotal: 535_000,
+        discount: 35_000,
+        total: 500_000,
+        paidTotal: 200_000,
+        issuedAt: new Date(),
+        items: {
+          create: [
+            { kind: "LABOR", description: "Servis berkala 40.000 km", qty: 1, unitPrice: 250_000, sortOrder: 0, unitCostSnapshot: 0 },
+            { kind: "PART", description: "Oli mesin 0W-20, 1 liter", qty: 3, unitPrice: 95_000, sortOrder: 1, unitCostSnapshot: 72_000 },
+          ],
+        },
+        payments: { create: [{ method: "CASH", amount: 200_000, status: "ACCEPTED", submittedBy: "STAFF", accountId: "smp_acc_kas" }] },
+      },
+    });
+    await db.$disconnect();
+
+    await login(page, "ADMIN");
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.goto("/admin/nota");
+    await expect(page.getByRole("heading", { name: "Nota", exact: true })).toBeVisible();
+    await noHScroll();
+    await shot("admin-nota");
+    await page.goto(`/admin/nota/${invoice.id}`);
+    await noHScroll();
+    await shot("admin-nota-detail");
+    await page.goto(`/admin/wo/${wo.id}`);
+    await shot("admin-wo-tagihan");
+    await page.goto(`/admin/nota/${invoice.id}/cetak`);
+    await shot("admin-nota-cetak-a5");
+    await page.goto(`/admin/nota/${invoice.id}/cetak?format=80`);
+    await shot("admin-nota-cetak-80");
+    await page.goto("/admin/pembayaran");
+    await shot("admin-pembayaran");
+    await page.goto("/admin/kasir");
+    const search = page.getByLabel("Cari atau scan part/jasa");
+    await search.fill("oli");
+    await search.press("Enter");
+    await search.fill("kampas");
+    await shot("admin-kasir");
+    await page.evaluate(() => localStorage.setItem("theme", "dark"));
+    await page.goto(`/admin/nota/${invoice.id}`);
+    await expect(page.locator("html.dark")).toHaveCount(1);
+    await shot("admin-nota-detail-gelap");
+
+    const ctx = await browser.newContext(size.width < 768 ? { ...devices["Pixel 7"], viewport: { width: 360, height: 800 } } : { viewport: { width: size.width, height: size.height } });
+    const cp = await ctx.newPage();
+    await cp.goto(`/s/${token}`);
+    await expect(cp.getByRole("region", { name: /^Nota / })).toBeVisible();
+    await noHScroll(cp);
+    await shot("portal-servis-bayar", cp);
+    await cp.goto(`/s/${token}/nota?format=80`);
+    await shot("portal-nota-80", cp);
     await ctx.close();
   });
 }

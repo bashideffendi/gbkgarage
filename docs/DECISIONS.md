@@ -2,6 +2,22 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## F3 selesai: nota & kasir (14 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D53 | **Nota ada di modul `invoice`**, bukan `order` seperti tabel modul SPEC. `Invoice` tidak punya `orderId`; pesanan toko menunjuk nota lewat `Order.invoiceId`. | Nota servis, kasir, dan pesanan toko berbagi logika bayar/poin/kas; modul `order` (F4) tinggal memanggil `invoice/store`. |
+| D54 | **Draf nota langsung mendapat nomor (`N2612-0001`)** saat dibuat, tidak menunggu terbit. Draf yang dibuang di-void, nomornya tidak dipakai ulang. | Nomor bisa disebut ke pelanggan sejak awal; nomor berurutan tanpa celah tidak diwajibkan SPEC. |
+| D55 | **Nota WO hanya bisa terbit saat WO `Siap diambil`** (atau sudah `Selesai`). Draf boleh dibuat sejak `Cek akhir`. | Stok WO dikomit saat READY (D46); selisih part nota vs WO dihitung saat terbit (part tambahan keluar, part batal kembali). |
+| D56 | **Void nota WO mengembalikan part dengan ref WO**, bukan ref nota. | Nota pengganti menghitung ulang selisih dari mutasi WO, sehingga part tidak keluar dua kali atau hilang. Diuji di `tests/integration/invoice-ledger.test.ts`. |
+| D57 | **Aturan poin memakai nilai bawaan kode** (1 poin / Rp10.000, 1 poin = Rp100, tukar maks. 50% nota) sampai halaman Pengaturan loyalti ada. Poin didapat saat nota lunas, dibalik saat void. | [T8] belum dijawab; angka sama dengan SPEC 6.8. |
+| D58 | **Diskon ADMIN dibatasi 10% dari harga kotor**; OWNER bebas. | Mencegah diskon besar tanpa sepengetahuan pemilik; angka [asumsi]. |
+| D59 | **Foto bukti bayar memakai `ownerType: "workorder"`** dan hanya bisa dibuka staf dengan izin pembayaran (atau lewat token WO). Upload bukti publik: token WO + nota terbuka + rate limit 10/jam per IP, maksimal 3 bukti menunggu per nota. | Tidak ada endpoint yang membuka data hanya dengan nomor nota. |
+| D60 | **Transfer dan QRIS masuk ke rekening BANK pertama** kecuali staf memilih akun lain; tunai ke akun CASH. | [T6]: QRIS statis masuk ke rekening penampung. |
+| D61 | **Impor CSV stok bersifat semua-atau-tidak**: satu baris salah membatalkan seluruh impor. Stok disetel ke angka di file lewat `adjustStock` (ADJUSTMENT), dan transaksi impor diberi batas waktu 60 detik. | Data stok awal harus bersih; pratinjau menunjukkan semua kesalahan sekaligus. |
+| D62 | **`db:clear-sample` mempertahankan akun "Kas Tunai" (`smp_acc_kas`)** dan menghapus transaksi (WO, nota, kas, poin) milik pelanggan/produk contoh. | Kasir butuh akun tunai; akun bank contoh harus diganti rekening asli. |
+| D63 | **Halaman Pengaturan (rekening, QRIS, jam, WA) dikerjakan di F7.** Sampai itu, nilai Setting diisi lewat seed, dan `docs/GO-LIVE.md` menunjuk ke halaman tersebut. | Tidak tercantum eksplisit di fase mana pun; dikelompokkan dengan penyempurnaan. |
+
 ## F2 selesai: bengkel inti (14 Des 2026)
 
 | # | Keputusan | Alasan |

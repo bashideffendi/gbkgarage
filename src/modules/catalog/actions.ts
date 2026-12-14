@@ -6,6 +6,8 @@ import type { Tx } from "@/lib/db";
 import { UserFacingError } from "@/lib/errors";
 import { can } from "@/lib/rbac";
 import { adjustStock } from "@/lib/stock";
+import { z } from "zod";
+import { parseStockCsv } from "./csv";
 import { productSchema, serviceSchema, slugify, stockAdjustSchema } from "./schema";
 
 // Katalog jasa & produk (SPEC F2). Harga modal hanya diubah OWNER; selebihnya OWNER/ADMIN.
@@ -100,6 +102,81 @@ export async function adjustProductStock(input: unknown): Promise<ActionResult<{
   });
   if (res.ok) revalidateCatalog();
   return res;
+}
+
+const importSchema = z.object({ csv: z.string().min(1, "Pilih file CSV.").max(1_000_000, "File maksimal 1 MB."), apply: z.boolean().default(false) });
+
+export type ImportSummary = {
+  create: number;
+  update: number;
+  stockChanges: number;
+  errors: Array<{ line: number; message: string }>;
+  applied: boolean;
+};
+
+/**
+ * Impor stok awal dari CSV (OWNER, [T14]). Tanpa `apply` hanya pratinjau.
+ * Saat diterapkan: produk dibuat/diperbarui per SKU, dan stok disetel ke angka di file lewat adjustStock (ADJUSTMENT).
+ * Semua-atau-tidak: kalau ada satu baris salah, tidak ada yang ditulis.
+ */
+export async function importStockCsv(input: unknown): Promise<ActionResult<ImportSummary>> {
+  const res = await runAction({
+    input,
+    schema: importSchema,
+    permission: "stock.import",
+    timeoutMs: 60_000,
+    run: async ({ tx, data, user }) => {
+      const { rows, errors } = parseStockCsv(data.csv);
+      if (rows.length === 0 && errors.length === 0) errors.push({ line: 1, message: "Tidak ada baris data." });
+      const existing = await tx.product.findMany({ where: { sku: { in: rows.map((r) => r.sku) } }, select: { id: true, sku: true, onHand: true } });
+      const bySku = new Map(existing.map((p) => [p.sku, p]));
+      // Barcode tidak boleh bentrok dengan produk lain.
+      const barcodes = rows.flatMap((r) => (r.barcode ? [r.barcode] : []));
+      const owners = await tx.product.findMany({ where: { barcode: { in: barcodes } }, select: { sku: true, barcode: true } });
+      for (const o of owners) {
+        const row = rows.find((r) => r.barcode === o.barcode);
+        if (row && row.sku !== o.sku) errors.push({ line: row.line, message: `Barcode ${o.barcode} sudah dipakai ${o.sku}.` });
+      }
+      const stockChanges = rows.filter((r) => r.qty !== (bySku.get(r.sku)?.onHand ?? 0)).length;
+      const summary: ImportSummary = { create: rows.filter((r) => !bySku.has(r.sku)).length, update: rows.filter((r) => bySku.has(r.sku)).length, stockChanges, errors, applied: false };
+      if (!data.apply || errors.length > 0) return { result: summary, audit: null };
+
+      const categories = new Map<string, string>();
+      for (const row of rows) {
+        const categoryId = await categoryFor(tx, categories, row.category);
+        const fields = {
+          name: row.name,
+          price: row.price,
+          categoryId,
+          ...(row.cost !== null ? { costAvg: row.cost } : {}),
+          ...(row.minStock !== null ? { minStock: row.minStock } : {}),
+          ...(row.barcode ? { barcode: row.barcode } : {}),
+          ...(row.unit ? { unit: row.unit } : {}),
+        };
+        const found = bySku.get(row.sku);
+        const product = found
+          ? await tx.product.update({ where: { id: found.id }, data: fields, select: { id: true, onHand: true } })
+          : await tx.product.create({ data: { ...fields, sku: row.sku, slug: await uniqueSlug(tx, "product", row.name) }, select: { id: true, onHand: true } });
+        const delta = row.qty - product.onHand;
+        if (delta !== 0) await adjustStock(tx, { productId: product.id, qty: delta, type: "ADJUSTMENT", note: `Impor stok awal (CSV baris ${row.line})`, actorId: user.id });
+      }
+      return {
+        result: { ...summary, applied: true },
+        audit: { action: "stock.import", entity: "product", entityId: null, diff: { create: summary.create, update: summary.update, stockChanges } },
+      };
+    },
+  });
+  if (res.ok && res.data.applied) revalidateCatalog();
+  return res;
+}
+
+async function categoryFor(tx: Tx, cache: Map<string, string>, name: string): Promise<string> {
+  const slug = slugify(name);
+  const hit = cache.get(slug);
+  if (hit) return hit;
+  const cat = await tx.productCategory.upsert({ where: { slug }, create: { name, slug }, update: {}, select: { id: true } });
+  cache.set(slug, cat.id);
+  return cat.id;
 }
 
 function revalidateCatalog() {

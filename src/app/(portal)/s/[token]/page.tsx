@@ -1,6 +1,8 @@
-import { ChevronDownIcon, ClockIcon } from "lucide-react";
+import { ChevronDownIcon, ClockIcon, PrinterIcon } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ProofForm } from "@/components/portal/invoice-payment";
 import { EstimateApproval, PhotoStrip, TrackerPoll } from "@/components/portal/service-tracker";
 import { CopyButton } from "@/components/public/copy-button";
 import { WaButton } from "@/components/public/wa-button";
@@ -14,7 +16,10 @@ import { cn } from "@/lib/utils";
 import { buildWaLink } from "@/lib/wa";
 import { INSPECTION_STATUS_LABEL, INSPECTION_STATUS_TONE } from "@/modules/inspection/service";
 import { mediaUrl } from "@/modules/media/service";
-import { getPublicSiteState } from "@/modules/settings/queries";
+import { getPortalInvoice } from "@/modules/invoice/queries";
+import { INVOICE_STATUS_LABEL, INVOICE_STATUS_TONE, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, lineTotal } from "@/modules/invoice/service";
+import { getPublicSiteState, getSetting } from "@/modules/settings/queries";
+import { SETTING_KEYS, bankSchema } from "@/modules/settings/schema";
 import { getWoByToken } from "@/modules/workorder/queries";
 import { WO_PUBLIC_SENTENCE, WO_STATUS_TONE } from "@/modules/workorder/service";
 
@@ -35,7 +40,8 @@ export default async function ServiceTrackerPage({ params }: Props) {
   const { token } = await params;
   const wo = await getWoByToken(token);
   if (!wo) notFound();
-  const site = await getPublicSiteState();
+  const [site, invoice, bank] = await Promise.all([getPublicSiteState(), getPortalInvoice(token), getSetting(SETTING_KEYS.bank, bankSchema)]);
+  const bankIsSample = site.sampleFlags.includes("bank");
   const waNumber = site.business?.waNumber ?? null;
   const waLink = waNumber ? buildWaLink(waNumber, `Halo GBK Garage, saya mau tanya servis ${formatPlate(wo.vehicle.plate)} (${wo.code}). ${absoluteUrl(`/s/${token}`)}`) : null;
   const stepIndex = STEPS.indexOf((wo.status === "WAITING_PARTS" ? "IN_PROGRESS" : wo.status) as (typeof STEPS)[number]);
@@ -76,6 +82,84 @@ export default async function ServiceTrackerPage({ params }: Props) {
           <CopyButton value={null} label="Salin link" copiedLabel="Link tersalin" />
         </div>
       </header>
+
+      {invoice ? (
+        <section aria-labelledby="nota" className="mt-10 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="nota" className="text-lg font-semibold">
+              Nota {invoice.code}
+            </h2>
+            <StatusChip tone={INVOICE_STATUS_TONE[invoice.status]}>{INVOICE_STATUS_LABEL[invoice.status]}</StatusChip>
+          </div>
+          <div className="overflow-hidden rounded-md border bg-card">
+            <ul className="divide-y">
+              {invoice.items.map((i) => (
+                <li key={i.id} className="flex items-start gap-3 px-4 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1">
+                    {i.description}
+                    {i.qty > 1 ? <span className="text-muted-foreground"> × {i.qty}</span> : null}
+                  </span>
+                  <span className="tabular">{formatRupiah(lineTotal(i))}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="space-y-1 border-t px-4 py-3 text-sm">
+              {invoice.discount > 0 ? <Row label="Diskon" value={`−${formatRupiah(invoice.discount)}`} /> : null}
+              {invoice.pointsValue > 0 ? <Row label="Tukar poin" value={`−${formatRupiah(invoice.pointsValue)}`} /> : null}
+              <Row label="Total" value={formatRupiah(invoice.total)} strong />
+              {invoice.paidTotal > 0 ? <Row label="Sudah dibayar" value={formatRupiah(invoice.paidTotal)} /> : null}
+              {invoice.remaining > 0 ? <Row label="Sisa tagihan" value={formatRupiah(invoice.remaining)} strong /> : null}
+            </dl>
+          </div>
+          {invoice.payments.length > 0 ? (
+            <ul className="space-y-1 text-sm">
+              {invoice.payments.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="tabular">{formatRupiah(p.amount)}</span>
+                  <span className="text-muted-foreground">{PAYMENT_METHOD_LABEL[p.method]} · {formatDateTime(p.createdAt)}</span>
+                  <StatusChip tone={p.status === "ACCEPTED" ? "ok" : p.status === "REJECTED" ? "urgent" : "attention"}>{PAYMENT_STATUS_LABEL[p.status]}</StatusChip>
+                  {p.status === "REJECTED" && p.rejectReason ? <span className="w-full text-[13px] text-urgent">Alasan: {p.rejectReason}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {invoice.remaining > 0 ? (
+            <div className="space-y-3">
+              <h3 className="text-base font-semibold">Cara bayar</h3>
+              <p className="text-sm text-muted-foreground">Bayar tunai di bengkel, atau transfer/QRIS lalu unggah bukti bayarnya di bawah.</p>
+              {bankIsSample ? (
+                <p className="rounded-md bg-attention-subtle px-3 py-2 text-sm font-medium text-attention">CONTOH, jangan transfer. Rekening bengkel belum diatur.</p>
+              ) : null}
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {(bank?.accounts ?? []).map((a) => (
+                  <li key={`${a.bank}-${a.number}`} className="flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-3">
+                    <div className="min-w-0 text-sm">
+                      <p className="font-medium">{a.bank}</p>
+                      <p className="font-mono tabular">{a.number}</p>
+                      <p className="text-[12px] text-muted-foreground">a.n. {a.holder}</p>
+                    </div>
+                    {bankIsSample ? null : <CopyButton value={a.number} label="Salin" />}
+                  </li>
+                ))}
+              </ul>
+              {bank?.qrisMediaKey ? (
+                // eslint-disable-next-line @next/next/no-img-element -- gambar QRIS statis dari bucket
+                <img src={mediaUrl(bank.qrisMediaKey)} alt="Kode QRIS bengkel" className="mx-auto w-56 rounded-md border bg-white p-2" />
+              ) : bankIsSample ? (
+                <div className="mx-auto grid size-56 place-items-center rounded-md border border-dashed text-sm font-semibold text-muted-foreground">QRIS CONTOH</div>
+              ) : null}
+              {invoice.remaining - invoice.pendingAmount > 0 ? (
+                <ProofForm token={token} invoiceId={invoice.id} maxAmount={invoice.remaining - invoice.pendingAmount} />
+              ) : (
+                <p className="rounded-md bg-info-subtle px-4 py-3 text-sm text-info">Bukti bayar kamu sedang diperiksa bengkel.</p>
+              )}
+            </div>
+          ) : null}
+          <Link href={`/s/${token}/nota`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
+            <PrinterIcon className="size-4" aria-hidden /> Cetak atau simpan nota (PDF)
+          </Link>
+        </section>
+      ) : null}
 
       {pendingEstimate ? (
         <section aria-labelledby="estimasi" className="mt-10 space-y-3">
@@ -190,6 +274,15 @@ export default async function ServiceTrackerPage({ params }: Props) {
           Halo {wo.customerFirstName}, halaman ini diperbarui otomatis. Keluhan awal: &ldquo;{wo.complaint}&rdquo; · odometer {wo.odometerIn.toLocaleString("id-ID")} km.
         </p>
       </section>
+    </div>
+  );
+}
+
+function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={cn("tabular", strong && "font-semibold")}>{value}</dd>
     </div>
   );
 }

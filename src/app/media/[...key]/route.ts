@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { can } from "@/lib/rbac";
 import { getCurrentUser } from "@/lib/session";
 import { presignDownload } from "@/lib/storage";
 import { isTokenExpired, isTokenShape } from "@/lib/token";
@@ -16,7 +17,11 @@ export async function GET(request: Request, { params }: Props) {
   if (!media || !media.confirmedAt) return new NextResponse(null, { status: 404 });
 
   let allowed = (PUBLIC_MEDIA_KINDS as readonly string[]).includes(media.kind);
-  if (!allowed) allowed = !!(await getCurrentUser());
+  if (!allowed) {
+    const user = await getCurrentUser();
+    // Bukti bayar hanya untuk peran yang memeriksa pembayaran.
+    allowed = !!user && (media.kind !== "PROOF" || can(user.role, "payment.write"));
+  }
   if (!allowed && media.ownerType === "workorder" && media.ownerId) {
     const token = new URL(request.url).searchParams.get("t") ?? "";
     if (isTokenShape(token)) {

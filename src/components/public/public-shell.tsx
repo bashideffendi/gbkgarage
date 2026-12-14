@@ -19,14 +19,18 @@ export function PublicShell({ site, children, floatingWa = true }: { site: Publi
   const waLink = waLinkFor(site);
   return (
     <div className="flex min-h-svh flex-col text-base">
-      {site.isPrototype ? <PublicTrialBar /> : null}
-      <SiteHeader name={name} waLink={waLink} />
+      <div className="contents print:hidden">
+        {site.isPrototype ? <PublicTrialBar /> : null}
+        <SiteHeader name={name} waLink={waLink} />
+      </div>
       <main className="flex-1">{children}</main>
-      <SiteFooter
-        name={name}
-        fullName={site.business?.fullName ?? siteConfig.fullName}
-        address={site.business ? `${site.business.address}, ${site.business.city}` : city}
-      />
+      <div className="contents print:hidden">
+        <SiteFooter
+          name={name}
+          fullName={site.business?.fullName ?? siteConfig.fullName}
+          address={site.business ? `${site.business.address}, ${site.business.city}` : city}
+        />
+      </div>
       {floatingWa ? <FloatingWa href={waLink} /> : null}
     </div>
   );

@@ -2,6 +2,7 @@ import { PackageIcon, SearchIcon, WrenchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductSheet, ServiceSheet, StockAdjustButton } from "@/components/admin/catalog/catalog-forms";
+import { StockImportButton } from "@/components/admin/catalog/stock-import";
 import { Forbidden } from "@/components/admin/forbidden";
 import { PageHeader } from "@/components/admin/page-header";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -128,7 +129,10 @@ async function ProductsTab({ user, q, canCost, canAdjust }: { user: Awaited<Retu
           <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input name="q" defaultValue={q} placeholder="Cari nama, SKU, barcode" aria-label="Cari produk" className="pl-8" />
         </form>
-        <ProductSheet categories={categories} generations={gens} canCost={canCost} />
+        <div className="flex gap-2">
+          {can(user.role, "stock.import") ? <StockImportButton /> : null}
+          <ProductSheet categories={categories} generations={gens} canCost={canCost} />
+        </div>
       </div>
       {products.length === 0 ? (
         <Empty className="border">

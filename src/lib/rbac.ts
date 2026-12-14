@@ -38,6 +38,17 @@ export const PERMISSIONS = {
   /** Ambil part untuk WO (scan). */
   "stock.pick": ALL,
   "media.upload": ALL,
+  /** Nota: lihat, susun, terbitkan, diskon (ADMIN dibatasi persen di service). */
+  "invoice.read": OWNER_ADMIN,
+  "invoice.write": OWNER_ADMIN,
+  /** Nota: batalkan (void). */
+  "invoice.void": OWNER_ONLY,
+  /** Pembayaran: catat, verifikasi bukti bayar. */
+  "payment.write": OWNER_ADMIN,
+  /** Penjualan langsung di kasir. */
+  "counter.sell": OWNER_ADMIN,
+  /** Impor stok awal dari CSV. */
+  "stock.import": OWNER_ONLY,
   "settings.business": OWNER_ADMIN,
   "settings.sensitive": OWNER_ONLY,
   "users.manage": OWNER_ONLY,

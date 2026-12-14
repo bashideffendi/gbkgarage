@@ -27,6 +27,8 @@ export async function runAction<S extends z.ZodType, T>(opts: {
   schema: S;
   permission: Permission;
   run: (ctx: { tx: Tx; data: z.infer<S>; user: AuthUser }) => Promise<RunOutput<T>>;
+  /** Batas waktu transaksi (ms). Default Prisma 5 detik; naikkan hanya untuk aksi massal (impor). */
+  timeoutMs?: number;
 }): Promise<ActionResult<T>> {
   const parsed = opts.schema.safeParse(opts.input);
   if (!parsed.success) {
@@ -46,7 +48,7 @@ export async function runAction<S extends z.ZodType, T>(opts: {
       if (out.audit) await audit(tx, { ...out.audit, actorId: user.id, ip });
       push = out.push ?? null;
       return out.result;
-    });
+    }, opts.timeoutMs ? { timeout: opts.timeoutMs, maxWait: 10_000 } : undefined);
     if (push) await deliverPush(push);
     return { ok: true, data };
   } catch (error) {

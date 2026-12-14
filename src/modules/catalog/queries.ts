@@ -124,3 +124,9 @@ export type AdminProduct = Awaited<ReturnType<typeof listAdminProducts>>[number]
 export async function listProductCategories() {
   return db.productCategory.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } });
 }
+
+/** Jumlah produk aktif dengan stok di bawah/sama dengan minimum (minimum > 0). */
+export async function countLowStock(user: AuthUser): Promise<number> {
+  if (!can(user.role, "catalog.write")) return 0;
+  return db.product.count({ where: { active: true, minStock: { gt: 0 }, onHand: { lte: db.product.fields.minStock } } });
+}

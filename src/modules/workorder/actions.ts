@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { runAction, type ActionResult } from "@/lib/action";
 import type { Tx } from "@/lib/db";
 import { UserFacingError } from "@/lib/errors";
@@ -15,7 +16,7 @@ import { upsertCustomerVehicle } from "@/modules/booking/store";
 import { ensureInspection, reserveMissingParts } from "@/modules/inspection/store";
 import { notifyRoles, notifyUsers, type Note } from "@/modules/notify/service";
 import { assignSchema, changeStatusSchema, checkInBookingSchema, noteSchema, pickPartSchema, promisedSchema, walkInSchema } from "./schema";
-import { checkWoTransition, WO_STATUS_LABEL, woTokenExpiry, type WoStatus } from "./service";
+import { checkWoTransition, woTokenExpiry, type WoStatus } from "./service";
 import { addWoEvent, loadWoForUser, lockWo } from "./store";
 import { findWoIdByCode } from "./queries";
 import { getCurrentUser } from "@/lib/session";
@@ -228,11 +229,38 @@ export async function changeWoStatus(input: unknown): Promise<ActionResult<{ sta
   return res;
 }
 
-/** DONE butuh nota lunas atau "Diambil, belum lunas" (SPEC 6.3). Nota dibuat di Fase 3. */
+/** DONE butuh nota lunas atau "Diambil, belum lunas" dengan nota terbit (SPEC 6.3). */
 async function assertCanFinish(tx: Tx, woId: string) {
   const wo = await tx.workOrder.findUnique({ where: { id: woId }, select: { pickedUpUnpaid: true } });
-  if (wo?.pickedUpUnpaid) return;
-  throw new UserFacingError(`WO baru bisa ${WO_STATUS_LABEL.DONE.toLowerCase()} setelah nota lunas.`);
+  const inv = await tx.invoice.findFirst({ where: { workOrderId: woId, status: { not: "VOID" } }, select: { status: true } });
+  if (inv?.status === "PAID") return;
+  if (wo?.pickedUpUnpaid && inv && inv.status !== "DRAFT") return;
+  throw new UserFacingError(
+    inv && inv.status !== "DRAFT" ? "Nota belum lunas. Catat pembayaran, atau pilih Diambil, belum lunas." : "Terbitkan nota dulu sebelum menyelesaikan WO.",
+  );
+}
+
+/** Mobil diambil sebelum lunas: WO selesai, nota tetap jadi piutang. */
+export async function pickUpUnpaid(input: unknown): Promise<ActionResult<null>> {
+  const res = await runAction({
+    input,
+    schema: z.object({ workOrderId: z.string().min(1).max(64), note: z.string().trim().min(3, "Tulis catatan, mis. janji bayar tanggal berapa.").max(300) }),
+    permission: "payment.write",
+    run: async ({ tx, data, user }) => {
+      await lockWo(tx, data.workOrderId);
+      const wo = await tx.workOrder.findUnique({ where: { id: data.workOrderId }, select: { id: true, status: true } });
+      if (!wo || wo.status !== "READY") throw new UserFacingError("Hanya WO Siap diambil yang bisa diambil belum lunas.");
+      const inv = await tx.invoice.findFirst({ where: { workOrderId: wo.id, status: { in: ["UNPAID", "PARTIAL"] } }, select: { code: true } });
+      if (!inv) throw new UserFacingError("Terbitkan nota dulu. Kalau sudah lunas, cukup pilih Selesai.");
+      const now = new Date();
+      await tx.workOrder.update({ where: { id: wo.id }, data: { pickedUpUnpaid: true, status: "DONE", statusAt: now, pickedUpAt: now, tokenExpiresAt: woTokenExpiry(now) } });
+      await addWoEvent(tx, { workOrderId: wo.id, type: "STATUS", actorId: user.id, fromStatus: "READY", toStatus: "DONE", isPublic: true, note: `Diambil, nota ${inv.code} belum lunas.` });
+      await addWoEvent(tx, { workOrderId: wo.id, type: "NOTE", actorId: user.id, note: data.note });
+      return { result: null, audit: { action: "workorder.pickup_unpaid", entity: "workorder", entityId: wo.id, diff: { invoice: inv.code, note: data.note } } };
+    },
+  });
+  if (res.ok) revalidateWo();
+  return res;
 }
 
 export async function addWoNote(input: unknown): Promise<ActionResult<null>> {

@@ -11,14 +11,16 @@ import { cn } from "@/lib/utils";
 
 type Job = { id: string; file: File; preview: string; state: "working" | "failed"; error?: string };
 
-async function uploadOne(file: File, workOrderId: string): Promise<string> {
+export type UploadTarget = { kind: "INSPECTION"; workOrderId: string } | { kind: "PROOF"; token: string };
+
+/** Kompres di browser → minta presigned URL → PUT FULL + THUMB. Mengembalikan mediaId. */
+export async function uploadPhoto(file: File, target: UploadTarget): Promise<string> {
   const { full, thumb } = await compressPhoto(file);
   const sign = await fetch("/api/upload-sign", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      kind: "INSPECTION",
-      workOrderId,
+      ...target,
       full: { contentType: full.type, bytes: full.blob.size },
       thumb: { contentType: thumb.type, bytes: thumb.blob.size },
       width: full.width,
@@ -56,7 +58,7 @@ export function PhotoUploader({
       running.current.add(job.id);
       setJobs((list) => list.map((j) => (j.id === job.id ? { ...j, state: "working", error: undefined } : j)));
       try {
-        const mediaId = await uploadOne(job.file, workOrderId);
+        const mediaId = await uploadPhoto(job.file, { kind: "INSPECTION", workOrderId });
         await onUploaded(mediaId);
         setJobs((list) => list.filter((j) => j.id !== job.id));
         URL.revokeObjectURL(job.preview);
