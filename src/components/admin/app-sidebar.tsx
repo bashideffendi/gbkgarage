@@ -30,15 +30,9 @@ export function AppSidebar({ role }: { role: Role }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip={siteConfig.name} className="h-11 hover:bg-transparent active:bg-transparent [&>svg]:size-auto">
-              <Link href="/admin">
-                <Logo className="h-9 group-data-[collapsible=icon]:h-[22px]" title={siteConfig.name} />
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <Link href="/admin" aria-label={siteConfig.name} className="flex w-fit items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+          <Logo className="h-9 group-data-[collapsible=icon]:h-[22px]" title={siteConfig.name} />
+        </Link>
       </SidebarHeader>
       <SidebarContent className="gap-0 py-2">
         {groups.map((group) => (
