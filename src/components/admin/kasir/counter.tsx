@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductThumb } from "@/components/admin/catalog/product-thumb";
 import { MinusIcon, PlusIcon, ScanLineIcon, SearchIcon, Trash2Icon, UserIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -192,7 +193,11 @@ export function Counter({ items }: { items: CounterItem[] }) {
                   disabled={m.available === 0}
                   className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none disabled:opacity-50"
                 >
-                  <span className="w-9 text-[11px] font-medium text-muted-foreground uppercase">{m.kind === "PART" ? "Part" : "Jasa"}</span>
+                  {m.kind === "PART" ? (
+                    <ProductThumb src={m.thumb} alt="" className="size-9" />
+                  ) : (
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border bg-muted text-[10px] font-medium text-muted-foreground uppercase">Jasa</span>
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{m.name}</span>
                     <span className="block text-[12px] text-muted-foreground">

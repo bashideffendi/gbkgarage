@@ -1,3 +1,4 @@
+import { productPhotos } from "@/modules/catalog/photos";
 import { db } from "@/lib/db";
 import { assertCan, can, type AuthUser } from "@/lib/rbac";
 import { isTokenExpired, isTokenShape } from "@/lib/token";
@@ -232,19 +233,29 @@ export async function getPortalInvoicePrint(token: string) {
   return inv ? loadPrint({ id: inv.id }) : null;
 }
 
-export type CounterItem = { kind: "LABOR" | "PART"; id: string; name: string; code: string; barcode: string | null; price: number; available: number | null };
+export type CounterItem = { kind: "LABOR" | "PART"; id: string; name: string; code: string; barcode: string | null; price: number; available: number | null; thumb?: string | null };
 
 /** Item kasir: jasa + produk aktif, dengan stok tersedia (stok fisik dikurangi reservasi). */
 export async function listCounterItems(user: AuthUser): Promise<CounterItem[]> {
   assertCan(user, "counter.sell");
   const [services, products, reserved] = await Promise.all([
     db.serviceItem.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 300, select: { id: true, name: true, category: true, price: true } }),
-    db.product.findMany({ where: { active: true }, orderBy: { name: "asc" }, take: 2000, select: { id: true, name: true, sku: true, barcode: true, price: true, onHand: true } }),
+    db.product.findMany({ where: { active: true }, orderBy: { name: "asc" }, take: 2000, select: { id: true, name: true, sku: true, barcode: true, price: true, onHand: true, mediaIds: true, imageUrl: true } }),
     db.stockReservation.groupBy({ by: ["productId"], where: { status: "ACTIVE" }, _sum: { qty: true } }),
   ]);
   const res = new Map(reserved.map((r) => [r.productId, r._sum.qty ?? 0]));
+  const photos = await productPhotos(db, products);
   return [
-    ...products.map((p) => ({ kind: "PART" as const, id: p.id, name: p.name, code: p.sku, barcode: p.barcode, price: p.price, available: Math.max(0, p.onHand - (res.get(p.id) ?? 0)) })),
+    ...products.map((p) => ({
+      kind: "PART" as const,
+      id: p.id,
+      name: p.name,
+      code: p.sku,
+      barcode: p.barcode,
+      price: p.price,
+      available: Math.max(0, p.onHand - (res.get(p.id) ?? 0)),
+      thumb: photos.get(p.id)?.thumb ?? null,
+    })),
     ...services.map((s) => ({ kind: "LABOR" as const, id: s.id, name: s.name, code: s.category, barcode: null, price: s.price, available: null })),
   ];
 }

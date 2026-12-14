@@ -64,7 +64,7 @@ export function LoginForm({ next }: { next: string }) {
           />
           <FieldError errors={[errors.password]} />
         </Field>
-        <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+        <Button type="submit" size="lg" disabled={isSubmitting} className="h-11 w-full text-[15px]">
           {isSubmitting ? <Spinner /> : null}
           Masuk
         </Button>

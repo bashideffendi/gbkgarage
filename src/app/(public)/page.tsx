@@ -7,16 +7,13 @@ import { ServicePreview } from "@/components/public/service-preview";
 import { ProductGrid } from "@/components/public/store/store-browser";
 import { JsonLd } from "@/components/public/json-ld";
 import { ReviewCard, Stars } from "@/components/public/reviews";
-import { LocationBlock, SectionHeading, ServiceGroup } from "@/components/public/sections";
+import { LocationBlock, SectionHeading } from "@/components/public/sections";
 import { Button } from "@/components/ui/button";
-import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
 import { siteConfig } from "@/config/site";
 import { autoRepairJsonLd } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import { listPublishedReviews } from "@/modules/crm/portal";
 import { filterProducts, shortGenerationLabel } from "@/modules/catalog/compat";
-import { groupByCategory, listWebsiteServices } from "@/modules/catalog/queries";
 import { listStoreCatalog, type StoreProduct } from "@/modules/catalog/store-queries";
 import { getPublicSiteState } from "@/modules/settings/queries";
 import { openingHoursRows } from "@/modules/settings/schedule-format";
@@ -29,16 +26,9 @@ const WA_MESSAGE = "Halo GBK Garage, saya mau tanya servis Sirion. (Dari halaman
 
 // Alur servis sesuai prinsip SPEC bagian 0: pelanggan selalu tahu dan memutuskan.
 const STEPS = [
-  { title: "Booking jam servis", body: "Pilih layanan dan jam yang masih tersedia, lalu tulis keluhan mobilmu." },
-  {
-    title: "Inspeksi berfoto",
-    body: "Mekanik memotret setiap temuan dan memberi status baik, perlu perhatian, atau segera ditangani.",
-  },
-  {
-    title: "Kamu yang memutuskan",
-    body: "Estimasi tambahan dikirim lewat link. Setujui semua atau sebagian. Tidak ada pekerjaan tambahan tanpa persetujuanmu.",
-  },
-  { title: "Lacak lalu bayar", body: "Pantau tahap servis dari HP. Bayar tunai di bengkel, atau transfer/QRIS dari link yang sama." },
+  { title: "Booking", body: "Pilih jam yang kosong dan tulis keluhan mobilmu." },
+  { title: "Inspeksi Berfoto", body: "Setiap temuan difoto dan bisa kamu lihat dari HP." },
+  { title: "Kamu yang Memutuskan", body: "Pekerjaan tambahan baru dikerjakan setelah kamu setujui." },
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,7 +49,7 @@ function pickFeatured(products: StoreProduct[], count: number) {
 }
 
 export default async function HomePage() {
-  const [site, services, catalog, reviews] = await Promise.all([getPublicSiteState(), listWebsiteServices(), listStoreCatalog(), listPublishedReviews(12)]);
+  const [site, catalog, reviews] = await Promise.all([getPublicSiteState(), listStoreCatalog(), listPublishedReviews(12)]);
   const { business, schedule, generations, sampleFlags } = site;
   const city = business?.city ?? siteConfig.city;
   const waLink = waLinkFor(site, WA_MESSAGE);
@@ -72,69 +62,62 @@ export default async function HomePage() {
     <>
       <JsonLd data={autoRepairJsonLd(site)} />
       {/* Layar pertama: bengkel apa, di mana, dan langkah berikutnya (SPEC 7.1). */}
-      <section aria-labelledby="judul" className="overflow-hidden border-b bg-card">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8 lg:pt-20 lg:pb-24">
+      <section aria-labelledby="judul" className="relative overflow-hidden border-b bg-card">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-14 pb-12 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6 lg:pt-28 lg:pb-24">
           <div>
-            <p className="flex items-center gap-2 text-[13px] font-medium text-primary">
-              <span aria-hidden className="h-px w-6 bg-primary" />
-              {city}
-            </p>
-            <h1
-              id="judul"
-              className="mt-5 text-[34px] leading-[1.06] font-semibold tracking-[-0.03em] text-balance sm:text-[44px] lg:text-[52px]"
-            >
-              Bengkel spesialis <span className="text-primary">Daihatsu Sirion</span>
+            <p className="text-[13px] font-medium tracking-wide text-muted-foreground">{city}</p>
+            <h1 id="judul" className="mt-4 text-[40px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[52px] lg:text-[64px]">
+              Spesialis Daihatsu Sirion.
             </h1>
-            <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-pretty text-muted-foreground">
-              Servis, perbaikan, dan sparepart untuk Sirion semua generasi. Setiap temuan difoto dan bisa kamu lihat dari HP,
-              dan pekerjaan tambahan baru dikerjakan setelah kamu setujui.
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-pretty text-muted-foreground">
+              Servis, perbaikan, dan sparepart untuk semua generasi Sirion. Transparan dari inspeksi sampai bayar.
             </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-12 px-5 text-[15px]">
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="h-12 px-6 text-[15px]">
                 <Link href="/booking">
                   <CalendarCheckIcon aria-hidden /> Booking Servis
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 px-5 text-[15px]">
+              <Button asChild size="lg" variant="ghost" className="h-12 px-4 text-[15px]">
                 <Link href="/toko">
                   Belanja Sparepart <ArrowRightIcon aria-hidden />
                 </Link>
               </Button>
             </div>
-            <p className="mt-4 text-[13px] text-muted-foreground">
-              Pilih jam yang masih kosong, tanpa antre telepon.{" "}
-              <a href="#layanan" className="font-medium text-foreground underline underline-offset-4">
-                Cek harga servis
-              </a>
-            </p>
-
-            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-6 text-sm sm:grid-cols-3">
+            <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+              {reviews.average !== null ? (
+                <div>
+                  <dt className="text-[12px] text-muted-foreground">Rating Pelanggan</dt>
+                  <dd className="mt-1 flex items-center gap-2 font-semibold tabular">
+                    {reviews.average.toLocaleString("id-ID", { minimumFractionDigits: 1 })}
+                    <Stars rating={Math.round(reviews.average)} />
+                  </dd>
+                </div>
+              ) : null}
               {mainHours ? (
                 <div>
-                  <dt className="text-[13px] text-muted-foreground">Jam buka</dt>
-                  <dd className="mt-1 font-medium">
-                    {mainHours.label}
-                    <span className="block text-muted-foreground tabular">{mainHours.value}</span>
-                  </dd>
+                  <dt className="text-[12px] text-muted-foreground">{mainHours.label}</dt>
+                  <dd className="mt-1 font-semibold tabular">{mainHours.value}</dd>
                 </div>
               ) : null}
               <div>
-                <dt className="text-[13px] text-muted-foreground">Pembayaran</dt>
-                <dd className="mt-1 font-medium">Tunai, transfer, QRIS</dd>
+                <dt className="text-[12px] text-muted-foreground">Pembayaran</dt>
+                <dd className="mt-1 font-semibold">Tunai · Transfer · QRIS</dd>
               </div>
-              {gens.length > 0 ? (
-                <div>
-                  <dt className="text-[13px] text-muted-foreground">Generasi</dt>
-                  <dd className="mt-1 font-medium tabular">
-                    {gens.length} generasi, sejak {generations[0]?.fromYear}
-                  </dd>
-                </div>
-              ) : null}
             </dl>
           </div>
-
-          <HeroVisual />
+          <div className="relative">
+            <div aria-hidden className="absolute inset-x-[6%] bottom-[10%] h-[30%] rounded-[50%] bg-foreground/[0.06] blur-2xl" />
+            <Image
+              src="/images/sirion.webp"
+              alt="Daihatsu Sirion putih, tampak depan samping"
+              width={900}
+              height={500}
+              priority
+              unoptimized
+              className="relative h-auto w-full mix-blend-multiply dark:mix-blend-normal"
+            />
+          </div>
         </div>
       </section>
 
@@ -142,14 +125,11 @@ export default async function HomePage() {
         <section aria-labelledby="pilih-generasi" className="border-b">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 id="pilih-generasi" className="text-[20px] font-semibold tracking-[-0.01em] sm:text-[24px]">
-                  Pilih Generasi Sirion Kamu
-                </h2>
-                <p className="mt-1.5 text-muted-foreground">Langsung lihat sparepart yang cocok untuk mobilmu.</p>
-              </div>
+              <h2 id="pilih-generasi" className="text-[20px] font-semibold tracking-[-0.02em] sm:text-[24px]">
+                Sparepart per Generasi
+              </h2>
               <Link href="/toko" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-                Semua sparepart
+                Semua Sparepart
               </Link>
             </div>
             <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -181,9 +161,9 @@ export default async function HomePage() {
       <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="scroll-mt-16 bg-foreground text-background">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16">
           <div>
-            <p className="text-[13px] font-medium text-background/60">Cara kerja</p>
-            <h2 id="cara-kerja-judul" className="mt-3 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[32px]">
-              Kamu tahu kondisi mobil sebelum pekerjaan dimulai
+            <p className="text-[13px] font-medium text-background/60">Cara Kerja</p>
+            <h2 id="cara-kerja-judul" className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.025em] text-balance sm:text-[40px]">
+              Tidak ada pekerjaan tanpa persetujuanmu.
             </h2>
             <ol className="mt-10 space-y-7">
               {STEPS.map((step, index) => (
@@ -193,7 +173,7 @@ export default async function HomePage() {
                   </span>
                   <div>
                     <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-pretty text-background/70">{step.body}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-pretty text-background/65">{step.body}</p>
                   </div>
                 </li>
               ))}
@@ -209,8 +189,8 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <SectionHeading
                 id="sparepart-judul"
-                title="Sparepart Sirion"
-                description="Setiap part diberi keterangan generasi yang cocok. Kirim ke alamatmu atau ambil di bengkel."
+                title="Sparepart Pilihan"
+                description="Cocok per generasi. Dikirim atau ambil di bengkel."
               >
                 {sampleFlags.includes("catalog") ? (
                   <StatusChip tone="attention" className="mt-4">
@@ -231,40 +211,12 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {services.length > 0 ? (
-        <section id="layanan" aria-labelledby="layanan-judul" className="scroll-mt-16 border-b">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <SectionHeading
-              id="layanan-judul"
-              title="Layanan dan harga"
-              description="Harga bertanda “mulai” bisa bertambah sesuai kondisi mobil. Biaya tambahan selalu dikonfirmasi ke kamu sebelum dikerjakan."
-            >
-              {sampleFlags.includes("catalog") ? (
-                <StatusChip tone="attention" className="mt-4">
-                  Harga di bawah masih contoh
-                </StatusChip>
-              ) : null}
-            </SectionHeading>
-            <div className="mt-10 gap-6 lg:columns-2 [&>*]:mb-6 [&>*]:break-inside-avoid">
-              {groupByCategory(services).map((group) => (
-                <ServiceGroup key={group.category} category={group.category} items={group.items} />
-              ))}
-            </div>
-            <Button asChild variant="outline" className="mt-4">
-              <Link href="/booking">
-                Pilih Layanan dan Jam Servis <ArrowRightIcon aria-hidden />
-              </Link>
-            </Button>
-          </div>
-        </section>
-      ) : null}
-
       {/* Ulasan terpilih: hanya yang berkomentar, tiga terbaru. */}
       {reviews.items.some((r) => r.comment) ? (
         <section aria-labelledby="ulasan-judul" className="border-b">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHeading id="ulasan-judul" title="Kata pelanggan" />
+              <SectionHeading id="ulasan-judul" title="Kata Pelanggan" />
               {reviews.average !== null ? (
                 <Link href="/ulasan" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                   <Stars rating={Math.round(reviews.average)} />
@@ -299,46 +251,5 @@ export default async function HomePage() {
         </div>
       </section>
     </>
-  );
-}
-
-/** Foto Sirion + dua kartu contoh tampilan lacak servis. */
-function HeroVisual() {
-  return (
-    <figure className="relative mx-auto w-full max-w-[620px] sm:pb-6">
-      <div aria-hidden className="absolute inset-x-[8%] bottom-[16%] h-[38%] rounded-[50%] bg-muted/70 blur-[1px] sm:bottom-[13%]" />
-      <Image
-        src="/images/sirion.webp"
-        alt="Daihatsu Sirion putih, tampak depan samping"
-        width={900}
-        height={500}
-        priority
-        unoptimized
-        className="relative h-auto w-full"
-      />
-
-      <div className="absolute top-0 right-0 hidden rounded-md border bg-card px-3 py-2.5 shadow-[0_12px_32px_-16px_rgba(31,35,40,0.35)] sm:top-2 sm:block">
-        <p className="text-[11px] font-medium text-muted-foreground">Hasil inspeksi</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          <StatusChip tone="ok">12 baik</StatusChip>
-          <StatusChip tone="attention">2 perlu perhatian</StatusChip>
-        </div>
-      </div>
-
-      <div className="relative -mt-3 ml-auto w-[236px] rounded-md border bg-card p-3 shadow-[0_12px_32px_-16px_rgba(31,35,40,0.35)] sm:absolute sm:bottom-0 sm:left-4 sm:mt-0 sm:ml-0">
-        <div className="flex items-center justify-between gap-2">
-          <PlateChip plate="AD1234GB" />
-          <span className="font-mono text-[11px] text-muted-foreground">W2612-0041</span>
-        </div>
-        <p className="mt-2.5 text-sm font-semibold">Sedang dikerjakan</p>
-        <div aria-hidden className="mt-2 grid grid-cols-4 gap-1">
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className={cn("h-1 rounded-full", i < 3 ? "bg-primary" : "bg-muted")} />
-          ))}
-        </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">Tahap 3 dari 4 · Sirion 2018–sekarang</p>
-      </div>
-      <figcaption className="sr-only">Contoh tampilan status servis di HP pelanggan.</figcaption>
-    </figure>
   );
 }

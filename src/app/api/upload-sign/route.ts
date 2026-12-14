@@ -21,6 +21,8 @@ const bodySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("PROOF"), portal: z.enum(["s", "o"]).default("s"), token: z.string().min(10).max(100), full: fileSchema, thumb: fileSchema, ...size }),
   /** Gambar QRIS di Pengaturan (OWNER). Disimpan sebagai CONTENT karena tampil di halaman bayar publik. */
   z.object({ kind: z.literal("SETTING"), setting: z.literal("payment.accounts"), full: fileSchema, thumb: fileSchema, ...size }),
+  /** Foto produk dari Katalog (OWNER/ADMIN). Publik karena tampil di toko. */
+  z.object({ kind: z.literal("PRODUCT"), productId: z.string().min(1).max(64), full: fileSchema, thumb: fileSchema, ...size }),
 ]);
 
 export async function POST(request: Request) {
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Foto harus WebP/JPEG dan maksimal 200 KB." }, { status: 400 });
   const data = parsed.data;
-  let ownerType: "workorder" | "order" | "setting" = "workorder";
+  let ownerType: "workorder" | "order" | "setting" | "product" = "workorder";
   let ownerId: string;
   let createdById: string | null = null;
   if (data.kind === "PROOF") {
@@ -56,6 +58,15 @@ export async function POST(request: Request) {
     if (!can(user.role, "settings.sensitive")) return NextResponse.json({ error: "Tidak punya akses." }, { status: 403 });
     ownerType = "setting";
     ownerId = data.setting;
+    createdById = user.id;
+  } else if (data.kind === "PRODUCT") {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Kamu perlu masuk dulu." }, { status: 401 });
+    if (!can(user.role, "catalog.write")) return NextResponse.json({ error: "Tidak punya akses." }, { status: 403 });
+    const product = await db.product.findUnique({ where: { id: data.productId }, select: { id: true } });
+    if (!product) return NextResponse.json({ error: "Produk tidak ditemukan." }, { status: 404 });
+    ownerType = "product";
+    ownerId = product.id;
     createdById = user.id;
   } else {
     const user = await getCurrentUser();

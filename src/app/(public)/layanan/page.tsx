@@ -34,7 +34,7 @@ export default async function ServicesPage() {
         <SectionHeading
           as="h1"
           id="layanan-judul"
-          title="Layanan dan harga"
+          title="Servis & Harga"
           description="Harga bertanda “mulai” bisa bertambah sesuai kondisi mobil. Biaya tambahan selalu dikonfirmasi ke kamu sebelum dikerjakan."
         >
           {site.sampleFlags.includes("catalog") ? (

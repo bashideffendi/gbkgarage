@@ -2,6 +2,7 @@ import { PackageIcon, SearchIcon, WrenchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductSheet, ServiceSheet, StockAdjustButton } from "@/components/admin/catalog/catalog-forms";
+import { ProductThumb } from "@/components/admin/catalog/product-thumb";
 import { StockImportButton } from "@/components/admin/catalog/stock-import";
 import { Forbidden } from "@/components/admin/forbidden";
 import { PageHeader } from "@/components/admin/page-header";
@@ -164,13 +165,18 @@ async function ProductsTab({ user, q, canCost, canAdjust }: { user: Awaited<Retu
                 return (
                   <TableRow key={p.id} className={cn(!p.active && "text-muted-foreground")}>
                     <TableCell className="whitespace-normal">
-                      <span className="font-medium">{p.name}</span>
-                      <span className="block text-[12px] text-muted-foreground">
-                        <span className="font-mono">{p.sku}</span> · {catName.get(p.categoryId) ?? "-"}
-                        {!p.showInStore ? " · tidak di toko" : ""}
-                        {!p.active ? " · nonaktif" : ""}
-                      </span>
-                      <span className="block text-[12px] tabular sm:hidden">{formatRupiah(p.price)}</span>
+                      <div className="flex items-center gap-3">
+                        <ProductThumb src={p.photo?.thumb} alt={p.name} />
+                        <div className="min-w-0">
+                          <span className="font-medium">{p.name}</span>
+                          <span className="block text-[12px] text-muted-foreground">
+                            <span className="font-mono">{p.sku}</span> · {catName.get(p.categoryId) ?? "-"}
+                            {!p.showInStore ? " · tidak di toko" : ""}
+                            {!p.active ? " · nonaktif" : ""}
+                          </span>
+                          <span className="block text-[12px] tabular sm:hidden">{formatRupiah(p.price)}</span>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell className="text-right">
                       <span className={cn("tabular", low && "font-medium text-attention")}>{p.onHand}</span>

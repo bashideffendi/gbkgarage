@@ -1,9 +1,10 @@
-import { ClockIcon, MapPinIcon } from "lucide-react";
+import { ClockIcon, MapPinIcon, NavigationIcon, PhoneIcon } from "lucide-react";
 import { WaButton } from "@/components/public/wa-button";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { formatDuration } from "@/lib/date";
 import { formatRupiah } from "@/lib/money";
+import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import type { WebsiteService } from "@/modules/catalog/queries";
 import type { PublicSiteState } from "@/modules/settings/queries";
@@ -61,12 +62,17 @@ export function ServiceGroup({ category, items }: { category: string; items: Web
   );
 }
 
-/** Alamat, tombol WA & Maps, dan tabel jam buka. */
+/** URL peta tersemat Google Maps (tanpa API key). Dicari dari nama + alamat bengkel. */
+export function mapEmbedUrl(query: string): string {
+  return `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
+}
+
+/** Alamat, kontak, peta, dan jam buka. */
 export function LocationBlock({
   site,
   waLink,
   headingId,
-  title = "Lokasi dan jam buka",
+  title = "Lokasi & Kontak",
   headingAs = "h2",
 }: {
   site: PublicSiteState;
@@ -79,65 +85,83 @@ export function LocationBlock({
   const city = business?.city ?? siteConfig.city;
   const hours = schedule ? openingHoursRows(schedule) : [];
   const breaks = schedule ? breakRows(schedule) : [];
+  const name = business?.fullName ?? siteConfig.fullName;
+  const mapQuery = [name, business?.address, city].filter(Boolean).join(", ");
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
       <div>
         <SectionHeading id={headingId} title={title} as={headingAs} />
-        <address className="mt-5 flex items-start gap-2 text-muted-foreground not-italic">
-          <MapPinIcon className="mt-1 size-4 shrink-0" aria-hidden />
-          <span>
-            {business?.address ?? city}
-            {business?.address ? (
-              <>
-                <br />
-                {city}
-              </>
-            ) : null}
-          </span>
-        </address>
+        <dl className="mt-8 space-y-5 text-[15px]">
+          <div className="flex gap-3">
+            <dt className="mt-0.5 shrink-0 text-muted-foreground">
+              <MapPinIcon className="size-4" aria-hidden />
+              <span className="sr-only">Alamat</span>
+            </dt>
+            <dd>
+              <address className="not-italic">
+                {business?.address ?? city}
+                {business?.address ? <span className="block text-muted-foreground">{city}</span> : null}
+              </address>
+            </dd>
+          </div>
+          {business?.waNumber ? (
+            <div className="flex gap-3">
+              <dt className="mt-0.5 shrink-0 text-muted-foreground">
+                <PhoneIcon className="size-4" aria-hidden />
+                <span className="sr-only">Telepon</span>
+              </dt>
+              <dd>
+                <a href={`tel:+${business.waNumber}`} className="font-medium tabular underline-offset-4 hover:underline">
+                  {formatPhone(business.waNumber)}
+                </a>
+              </dd>
+            </div>
+          ) : null}
+          {hours.length > 0 ? (
+            <div className="flex gap-3">
+              <dt className="mt-0.5 shrink-0 text-muted-foreground">
+                <ClockIcon className="size-4" aria-hidden />
+                <span className="sr-only">Jam buka</span>
+              </dt>
+              <dd className="min-w-0 flex-1">
+                <dl className="max-w-xs space-y-1 text-sm">
+                  {hours.map((row) => (
+                    <div key={row.label} className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">{row.label}</dt>
+                      <dd className={cn("font-medium tabular", row.value === "Tutup" && "text-muted-foreground")}>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {breaks.length > 0 ? (
+                  <p className="mt-2 text-[13px] text-muted-foreground">
+                    Istirahat {breaks.map((row) => `${row.label.toLowerCase()} ${row.value}`).join(" · ")}
+                  </p>
+                ) : null}
+              </dd>
+            </div>
+          ) : null}
+        </dl>
         <div className="mt-8 flex flex-wrap gap-3">
           <WaButton href={waLink} className="h-11 px-4 text-[15px]" />
           {business?.mapsUrl ? (
             <Button asChild size="lg" variant="outline" className="h-11 px-4 text-[15px]">
               <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
-                Buka di Google Maps
+                <NavigationIcon aria-hidden /> Petunjuk Arah
               </a>
             </Button>
           ) : null}
         </div>
         {!waLink ? <p className="mt-3 text-[13px] text-muted-foreground">Nomor WhatsApp belum diatur.</p> : null}
       </div>
-
-      {hours.length > 0 ? (
-        <div className="self-start rounded-md border bg-card">
-          <p className="flex items-center gap-2 border-b px-4 py-3 text-sm font-semibold">
-            <ClockIcon className="size-4 text-muted-foreground" aria-hidden /> Jam buka
-          </p>
-          <dl className="divide-y text-sm">
-            {hours.map((row) => (
-              <div key={row.label} className="flex justify-between gap-4 px-4 py-3">
-                <dt className="text-muted-foreground">{row.label}</dt>
-                <dd className={cn("font-medium tabular", row.value === "Tutup" && "text-muted-foreground")}>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {breaks.length > 0 ? (
-            <div className="border-t bg-background/60 px-4 py-3 text-[13px] text-muted-foreground">
-              <p className="font-medium text-foreground">Istirahat</p>
-              <dl className="mt-1 space-y-0.5">
-                {breaks.map((row) => (
-                  <div key={row.label} className="flex justify-between gap-4">
-                    <dt>{row.label}</dt>
-                    <dd className="tabular">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">Jam buka belum diatur. Tanyakan lewat WhatsApp.</p>
-      )}
+      <div className="relative min-h-[320px] overflow-hidden rounded-md border bg-muted lg:min-h-[440px]">
+        <iframe
+          title={`Peta lokasi ${name}`}
+          src={mapEmbedUrl(mapQuery)}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="absolute inset-0 size-full border-0 grayscale-[35%]"
+        />
+      </div>
     </div>
   );
 }

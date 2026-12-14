@@ -1,4 +1,5 @@
 import { ArrowDownIcon, ArrowUpIcon, BoxesIcon, ClipboardCheckIcon, SearchIcon } from "lucide-react";
+import { ProductThumb } from "@/components/admin/catalog/product-thumb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Forbidden } from "@/components/admin/forbidden";
@@ -101,8 +102,13 @@ export default async function StockPage({ searchParams }: Props) {
                   {data.low.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell>
-                        <span className="block">{p.name}</span>
-                        <span className="font-mono text-[12px] text-muted-foreground">{p.sku}</span>
+                        <div className="flex items-center gap-3">
+                          <ProductThumb src={p.photo?.thumb} alt={p.name} />
+                          <div className="min-w-0">
+                            <span className="block">{p.name}</span>
+                            <span className="font-mono text-[12px] text-muted-foreground">{p.sku}</span>
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <StatusChip tone={p.level === "OUT" ? "urgent" : "attention"}>

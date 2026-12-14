@@ -1,5 +1,6 @@
 import { db, isDbUnreachableAtBuild } from "@/lib/db";
 import { getAvailable, stockStatus } from "@/lib/stock";
+import { productPhotos, type ProductPhoto } from "./photos";
 
 // Query toko publik. costAvg (harga modal) tidak pernah ikut di select ini (CLAUDE.md aturan 6).
 
@@ -31,6 +32,7 @@ const publicSelect = {
   price: true,
   weightGram: true,
   imageUrl: true,
+  mediaIds: true,
   minStock: true,
   category: { select: { slug: true, name: true } },
 } as const;
@@ -44,11 +46,12 @@ type PublicRow = {
   price: number;
   weightGram: number;
   imageUrl: string | null;
+  mediaIds: string[];
   minStock: number;
   category: { slug: string; name: string };
 };
 
-function toStoreProduct(row: PublicRow, available: Map<string, number>): StoreProduct {
+function toStoreProduct(row: PublicRow, available: Map<string, number>, photos: Map<string, ProductPhoto>): StoreProduct {
   return {
     id: row.id,
     slug: row.slug,
@@ -59,7 +62,7 @@ function toStoreProduct(row: PublicRow, available: Map<string, number>): StorePr
     unit: row.unit,
     price: row.price,
     weightGram: row.weightGram,
-    imageUrl: row.imageUrl,
+    imageUrl: photos.get(row.id)?.full ?? null,
     stock: stockStatus(available.get(row.id) ?? 0, row.minStock),
   };
 }
@@ -80,7 +83,8 @@ export async function listStoreCatalog(): Promise<{ products: StoreProduct[]; ca
       db,
       rows.map((r) => r.id),
     );
-    const products = rows.map((r) => toStoreProduct(r, available));
+    const photos = await productPhotos(db, rows);
+    const products = rows.map((r) => toStoreProduct(r, available, photos));
     const categories = [...new Map(products.map((p) => [p.categorySlug, { slug: p.categorySlug, name: p.categoryName }])).values()];
     return { products, categories, failed: false };
   } catch (error) {
@@ -97,7 +101,8 @@ export async function getStoreProduct(slug: string): Promise<StoreProductDetail 
   });
   if (!row) return null;
   const available = await getAvailable(db, [row.id]);
-  return { ...toStoreProduct(row, available), sku: row.sku, description: row.description };
+  const photos = await productPhotos(db, [row]);
+  return { ...toStoreProduct(row, available, photos), sku: row.sku, description: row.description };
 }
 
 /** Data terbaru untuk isi keranjang (harga dan stok bisa berubah sejak ditambahkan). */
@@ -109,5 +114,6 @@ export async function getCartProducts(ids: string[]): Promise<StoreProduct[]> {
     db,
     rows.map((r) => r.id),
   );
-  return rows.map((r) => toStoreProduct(r, available));
+  const photos = await productPhotos(db, rows);
+  return rows.map((r) => toStoreProduct(r, available, photos));
 }

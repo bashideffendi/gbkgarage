@@ -1,11 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PackagePlusIcon, PencilIcon, PlusIcon, ScaleIcon } from "lucide-react";
+import { ImageUpIcon, PackagePlusIcon, PencilIcon, PlusIcon, ScaleIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm, useWatch, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
+import { ProductThumb } from "@/components/admin/catalog/product-thumb";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -14,7 +15,8 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { adjustProductStock, saveProduct, saveService } from "@/modules/catalog/actions";
+import { uploadPhoto } from "@/components/admin/wo/photo-uploader";
+import { adjustProductStock, saveProduct, saveService, setProductPhoto } from "@/modules/catalog/actions";
 import type { AdminProduct, AdminService } from "@/modules/catalog/queries";
 import { productSchema, serviceSchema, stockAdjustSchema, type ProductInput, type ServiceInput, type StockAdjustInput } from "@/modules/catalog/schema";
 
@@ -116,7 +118,7 @@ function ServiceForm({ service, onDone }: { service?: AdminService; onDone: () =
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-full flex-col">
       <SheetHeader>
-        <SheetTitle>{service ? "Ubah jasa" : "Jasa baru"}</SheetTitle>
+        <SheetTitle>{service ? "Ubah Jasa" : "Jasa Baru"}</SheetTitle>
         <SheetDescription>Harga dipakai di website, booking, dan estimasi.</SheetDescription>
       </SheetHeader>
       <div className="flex-1 space-y-4 px-4">
@@ -237,11 +239,12 @@ function ProductForm({ product, categories, generations, canCost, onDone }: { pr
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex min-h-full flex-col">
       <SheetHeader>
-        <SheetTitle>{product ? "Ubah produk" : "Produk baru"}</SheetTitle>
+        <SheetTitle>{product ? "Ubah Produk" : "Produk Baru"}</SheetTitle>
         <SheetDescription>{product ? "Stok diubah lewat Sesuaikan stok, pembelian, atau opname." : "Stok awal diisi pemilik lewat Sesuaikan stok."}</SheetDescription>
       </SheetHeader>
       <div className="flex-1 space-y-4 px-4">
         <ServerError message={serverError} />
+        {product ? <ProductPhotoField productId={product.id} name={product.name} initial={product.photo?.thumb ?? null} /> : null}
         <FieldGroup>
           <TextField form={form} name="name" id="pd-name" label="Nama produk" />
           <div className="grid grid-cols-2 gap-3">
@@ -311,6 +314,72 @@ function ProductForm({ product, categories, generations, canCost, onDone }: { pr
         </Button>
       </SheetFooter>
     </form>
+  );
+}
+
+/** Foto utama produk: unggah langsung (kompres WebP di browser) lalu simpan lewat setProductPhoto. */
+function ProductPhotoField({ productId, name, initial }: { productId: string; name: string; initial: string | null }) {
+  const router = useRouter();
+  const [preview, setPreview] = useState<string | null>(initial);
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  async function upload(file: File) {
+    setBusy(true);
+    const local = URL.createObjectURL(file);
+    try {
+      const mediaId = await uploadPhoto(file, { kind: "PRODUCT", productId });
+      const res = await setProductPhoto({ productId, mediaId });
+      if (!res.ok) throw new Error(res.error);
+      setPreview(local);
+      toast.success("Foto produk tersimpan.");
+      router.refresh();
+    } catch (error) {
+      URL.revokeObjectURL(local);
+      toast.error(error instanceof Error ? error.message : "Gagal mengunggah foto.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove() {
+    setBusy(true);
+    const res = await setProductPhoto({ productId, mediaId: null });
+    setBusy(false);
+    if (!res.ok) return toast.error(res.error);
+    setPreview(null);
+    toast.success("Foto produk dihapus.");
+    router.refresh();
+  }
+  return (
+    <div className="flex items-center gap-4 rounded-md border p-3">
+      <ProductThumb src={preview} alt={name} className="size-20" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium">Foto Produk</p>
+        <p className="text-[12px] text-muted-foreground">Tampil di toko, katalog, dan kasir.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+            {busy ? <Spinner /> : <ImageUpIcon aria-hidden />} {preview ? "Ganti Foto" : "Unggah Foto"}
+          </Button>
+          {preview ? (
+            <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={remove}>
+              Hapus
+            </Button>
+          ) : null}
+        </div>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        aria-label="Pilih foto produk"
+        data-testid="product-photo-input"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) void upload(file);
+        }}
+      />
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { productPhotos } from "./photos";
 import { db, isDbUnreachableAtBuild } from "@/lib/db";
 import { assertCan, can, type AuthUser } from "@/lib/rbac";
 
@@ -113,11 +114,19 @@ export async function listAdminProducts(user: AuthUser, q?: string) {
       description: true,
       showInStore: true,
       active: true,
+      mediaIds: true,
+      imageUrl: true,
     },
   });
+  const photos = await productPhotos(db, rows);
   const reserved = await db.stockReservation.groupBy({ by: ["productId"], where: { status: "ACTIVE", productId: { in: rows.map((r) => r.id) } }, _sum: { qty: true } });
   const reservedMap = new Map(reserved.map((r) => [r.productId, r._sum.qty ?? 0]));
-  return rows.map(({ costAvg, ...r }) => ({ ...r, costAvg: showCost ? costAvg : null, reserved: reservedMap.get(r.id) ?? 0 }));
+  return rows.map((row) => {
+    const { costAvg, mediaIds, imageUrl, ...r } = row;
+    void mediaIds;
+    void imageUrl;
+    return { ...r, costAvg: showCost ? costAvg : null, reserved: reservedMap.get(r.id) ?? 0, photo: photos.get(r.id) ?? null };
+  });
 }
 export type AdminProduct = Awaited<ReturnType<typeof listAdminProducts>>[number];
 

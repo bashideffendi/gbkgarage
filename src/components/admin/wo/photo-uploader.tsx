@@ -14,7 +14,8 @@ type Job = { id: string; file: File; preview: string; state: "working" | "failed
 export type UploadTarget =
   | { kind: "INSPECTION"; workOrderId: string }
   | { kind: "PROOF"; token: string; portal?: "s" | "o" }
-  | { kind: "SETTING"; setting: "payment.accounts" };
+  | { kind: "SETTING"; setting: "payment.accounts" }
+  | { kind: "PRODUCT"; productId: string };
 
 /** Kompres di browser → minta presigned URL → PUT FULL + THUMB. Mengembalikan mediaId. */
 export async function uploadPhoto(file: File, target: UploadTarget): Promise<string> {

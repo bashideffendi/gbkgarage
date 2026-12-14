@@ -1,3 +1,4 @@
+import { productPhotos } from "@/modules/catalog/photos";
 import { db } from "@/lib/db";
 import { assertCan, can, type AuthUser } from "@/lib/rbac";
 import { getAvailable } from "@/lib/stock";
@@ -77,16 +78,20 @@ export async function stockOverview(user: AuthUser, now = new Date()) {
   const products = await db.product.findMany({
     where: { active: true },
     orderBy: { name: "asc" },
-    select: { id: true, sku: true, name: true, unit: true, onHand: true, minStock: true },
+    select: { id: true, sku: true, name: true, unit: true, onHand: true, minStock: true, mediaIds: true, imageUrl: true },
   });
+  const photos = await productPhotos(db, products);
   const available = await getAvailable(
     db,
     products.map((p) => p.id),
     now,
   );
-  const withLevel = products.map((p) => {
+  const withLevel = products.map((row) => {
+    const { mediaIds, imageUrl, ...p } = row;
+    void mediaIds;
+    void imageUrl;
     const avail = available.get(p.id) ?? p.onHand;
-    return { ...p, available: avail, reserved: p.onHand - avail, level: stockLevel(avail, p.minStock) };
+    return { ...p, photo: photos.get(p.id) ?? null, available: avail, reserved: p.onHand - avail, level: stockLevel(avail, p.minStock) };
   });
   const reservations = await db.stockReservation.findMany({
     where: { status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },

@@ -8,9 +8,9 @@ export type NavItem = { href: string; label: string };
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/booking", label: "Booking" },
-  { href: "/layanan", label: "Servis dan harga" },
+  { href: "/layanan", label: "Servis & Harga" },
   { href: "/toko", label: "Sparepart" },
-  { href: "/#cara-kerja", label: "Cara kerja" },
+  { href: "/#cara-kerja", label: "Cara Kerja" },
   { href: "/kontak", label: "Kontak" },
 ];
 

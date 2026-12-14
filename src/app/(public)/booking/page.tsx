@@ -57,7 +57,7 @@ export default async function BookingPage({ searchParams }: Props) {
       <Breadcrumbs items={[{ href: "/", label: "Beranda" }, { label: "Booking servis" }]} />
       <div className="mt-6">
         <PageIntro
-          title="Booking servis"
+          title="Booking Servis"
           description="Pilih layanan dan jam yang masih kosong. Setelah dikirim, kamu langsung dapat link untuk cek status booking, dan bengkel mengonfirmasi lewat WhatsApp."
         />
       </div>

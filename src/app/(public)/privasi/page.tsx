@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalPage
-      title="Kebijakan privasi"
+      title="Kebijakan Privasi"
       description="Data apa yang kami simpan, untuk apa, dan bagaimana kami menjaganya."
       updated={LEGAL_UPDATED}
       sections={PRIVACY_SECTIONS}

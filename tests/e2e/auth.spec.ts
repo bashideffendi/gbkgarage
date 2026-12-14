@@ -65,7 +65,9 @@ test("halaman publik prototipe: noindex dan bar uji coba", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Situs masih uji coba. Harga dan jadwal belum final.")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(page.getByText("Nomor WhatsApp belum diatur.")).toBeVisible();
+  // Lokasi: peta tersemat dan Petunjuk Arah ke Google Maps.
+  await expect(page.locator('iframe[title^="Peta lokasi"]')).toHaveAttribute("src", /google\.com\/maps/);
+  await expect(page.getByRole("link", { name: "Petunjuk Arah" })).toHaveAttribute("href", /maps\.app\.goo\.gl/);
 });
 
 test("command palette terbuka dengan Ctrl+K dan membuka halaman", async ({ page }) => {

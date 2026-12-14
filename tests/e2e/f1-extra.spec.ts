@@ -6,11 +6,11 @@ import { login } from "./helpers";
 
 test("halaman publik layanan, kontak, privasi, ketentuan", async ({ page }) => {
   await page.goto("/layanan");
-  await expect(page.getByRole("heading", { level: 1, name: "Layanan dan harga" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Servis & Harga" })).toBeVisible();
   await expect(page.getByText("Ganti oli").first()).toBeVisible();
 
   await page.goto("/kontak");
-  await expect(page.getByRole("heading", { level: 1, name: "Kontak dan lokasi" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Kontak & Lokasi" })).toBeVisible();
   const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
   expect(JSON.parse(ld!)["@type"]).toBe("AutoRepair");
 

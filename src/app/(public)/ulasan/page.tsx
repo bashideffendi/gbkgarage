@@ -18,7 +18,7 @@ export default async function ReviewsPublicPage() {
   const { items, average, count } = await listPublishedReviews();
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
-      <SectionHeading as="h1" id="ulasan-judul" title="Ulasan pelanggan" description="Ulasan dikirim pelanggan lewat link pribadi setelah servis. Kami hanya menampilkan yang diizinkan pelanggannya.">
+      <SectionHeading as="h1" id="ulasan-judul" title="Ulasan Pelanggan" description="Dari pelanggan yang sudah servis di sini.">
         {average !== null ? (
           <div className="mt-5 flex items-center gap-3">
             <span className="text-4xl font-semibold tabular">{average.toLocaleString("id-ID", { minimumFractionDigits: 1 })}</span>

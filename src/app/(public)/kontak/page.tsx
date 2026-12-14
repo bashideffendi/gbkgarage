@@ -26,11 +26,11 @@ export default async function ContactPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14">
       <JsonLd data={autoRepairJsonLd(site)} />
-      <LocationBlock site={site} waLink={waLink} headingId="kontak-judul" title="Kontak dan lokasi" headingAs="h1" />
+      <LocationBlock site={site} waLink={waLink} headingId="kontak-judul" title="Kontak & Lokasi" headingAs="h1" />
       <div className="mt-12 grid gap-4 sm:grid-cols-3">
-        <Card title="Mau servis?" body="Pilih jam yang masih kosong tanpa antre telepon." href="/booking" cta="Booking servis" />
-        <Card title="Cari sparepart?" body="Part dikelompokkan per generasi Sirion. Bisa dikirim atau diambil." href="/toko" cta="Lihat sparepart" />
-        <Card title="Cek harga" body="Daftar jasa dan paket servis beserta perkiraan waktunya." href="/layanan" cta="Lihat harga" />
+        <Card title="Mau servis?" body="Pilih jam yang masih kosong tanpa antre telepon." href="/booking" cta="Booking Servis" />
+        <Card title="Cari sparepart?" body="Part dikelompokkan per generasi Sirion. Bisa dikirim atau diambil." href="/toko" cta="Lihat Sparepart" />
+        <Card title="Cek harga" body="Daftar jasa dan paket servis beserta perkiraan waktunya." href="/layanan" cta="Lihat Harga" />
       </div>
     </div>
   );

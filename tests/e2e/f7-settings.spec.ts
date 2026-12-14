@@ -23,6 +23,15 @@ test.beforeAll(async () => {
   try {
     snapshot = await db.setting.findMany({ where: { key: { in: KEYS } }, select: { key: true, value: true } });
     await db.user.deleteMany({ where: { email: NEW_EMAIL } });
+    // Mulai dari kondisi "nomor WA belum diatur" supaya alur simpan pertama teruji.
+    const flags = (snapshot.find((r) => r.key === "sample.flags")?.value as string[] | undefined) ?? [];
+    const profile = snapshot.find((r) => r.key === "business.profile")?.value as Record<string, unknown> | undefined;
+    await db.setting.upsert({
+      where: { key: "sample.flags" },
+      update: { value: [...new Set([...flags, "waNumber"])] },
+      create: { key: "sample.flags", value: [...new Set([...flags, "waNumber"])] },
+    });
+    if (profile) await db.setting.update({ where: { key: "business.profile" }, data: { value: { ...profile, waNumber: null } } });
   } finally {
     await db.$disconnect();
   }

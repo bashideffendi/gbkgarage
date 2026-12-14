@@ -8,7 +8,8 @@ import { can } from "@/lib/rbac";
 import { adjustStock } from "@/lib/stock";
 import { z } from "zod";
 import { parseStockCsv } from "./csv";
-import { productSchema, serviceSchema, slugify, stockAdjustSchema } from "./schema";
+import { confirmPhoto } from "@/modules/media/store";
+import { productPhotoSchema, productSchema, serviceSchema, slugify, stockAdjustSchema } from "./schema";
 
 // Katalog jasa & produk (SPEC F2). Harga modal hanya diubah OWNER; selebihnya OWNER/ADMIN.
 
@@ -82,6 +83,34 @@ export async function saveProduct(input: unknown): Promise<ActionResult<{ id: st
       const slug = await uniqueSlug(tx, "product", fields.name);
       const created = await tx.product.create({ data: { ...fields, ...costPatch, slug }, select: { id: true } });
       return { result: created, audit: { action: "product.create", entity: "product", entityId: created.id, diff: { ...fields, ...costPatch } } };
+    },
+  });
+  if (res.ok) revalidateCatalog();
+  return res;
+}
+
+/** Ganti atau hapus foto utama produk. Foto baru jadi yang pertama di `mediaIds` (dipakai toko & dashboard). */
+export async function setProductPhoto(input: unknown): Promise<ActionResult<{ mediaIds: string[] }>> {
+  const res = await runAction({
+    input,
+    schema: productPhotoSchema,
+    permission: "catalog.write",
+    timeoutMs: 20_000,
+    run: async ({ tx, data }) => {
+      const product = await tx.product.findUnique({ where: { id: data.productId }, select: { id: true, mediaIds: true } });
+      if (!product) throw new UserFacingError("Produk tidak ditemukan.");
+      let mediaIds: string[];
+      if (data.mediaId) {
+        await confirmPhoto(tx, { mediaId: data.mediaId, ownerType: "product", ownerId: product.id });
+        mediaIds = [data.mediaId, ...product.mediaIds.filter((id) => id !== data.mediaId)].slice(0, 5);
+      } else {
+        mediaIds = product.mediaIds.slice(1);
+      }
+      await tx.product.update({ where: { id: product.id }, data: { mediaIds } });
+      return {
+        result: { mediaIds },
+        audit: { action: data.mediaId ? "product.photo" : "product.photo.remove", entity: "product", entityId: product.id },
+      };
     },
   });
   if (res.ok) revalidateCatalog();

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalPage
-      title="Ketentuan layanan"
+      title="Ketentuan Layanan"
       description="Booking, garansi servis, pembayaran, pengiriman, dan retur part."
       updated={LEGAL_UPDATED}
       sections={TERMS_SECTIONS}

@@ -94,3 +94,9 @@ export function slugify(text: string): string {
       .slice(0, 80) || "item"
   );
 }
+
+/** Foto utama produk: mediaId baru dari /api/upload-sign, atau null untuk menghapus. */
+export const productPhotoSchema = z.object({
+  productId: z.string().min(1).max(64),
+  mediaId: z.string().min(1).max(64).nullable(),
+});
