@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { MobileNav } from "./mobile-nav";
 import { CartButton } from "./store/cart-button";
@@ -10,26 +11,13 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/booking", label: "Booking" },
   { href: "/layanan", label: "Servis & Harga" },
   { href: "/toko", label: "Sparepart" },
-  { href: "/#cara-kerja", label: "Cara Kerja" },
+  { href: "/#cara-kerja", label: "Alur Servis" },
   { href: "/kontak", label: "Kontak" },
 ];
 
-/** Wordmark sementara sampai logo GBK diterima (SPEC T3). */
+/** Logo + nama bengkel (komponen logo bersama, lihat components/brand/logo). */
 export function Wordmark({ name, className }: { name: string; className?: string }) {
-  return (
-    <span className={cn("flex items-center gap-2.5", className)}>
-      <span
-        aria-hidden
-        className="grid size-9 place-items-center rounded-[6px] bg-foreground text-[11px] font-extrabold tracking-[0.02em] text-background"
-      >
-        GBK
-      </span>
-      <span className="leading-none">
-        <span className="block text-[15px] font-semibold tracking-[-0.01em]">{name}</span>
-        <span className="mt-1 block text-[11px] font-medium text-muted-foreground">Spesialis Daihatsu Sirion</span>
-      </span>
-    </span>
-  );
+  return <Logo title={name} className={cn("h-9", className)} />;
 }
 
 export function SiteHeader({ name, waLink }: { name: string; waLink: string | null }) {

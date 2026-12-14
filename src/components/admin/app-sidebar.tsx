@@ -1,6 +1,6 @@
 "use client";
 
-import { WrenchIcon } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -34,13 +34,7 @@ export function AppSidebar({ role }: { role: Role }) {
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip={siteConfig.name} className="h-9 hover:bg-transparent active:bg-transparent">
               <Link href="/admin">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground">
-                  <WrenchIcon className="size-3.5" aria-hidden />
-                </span>
-                <span className="grid min-w-0 leading-tight">
-                  <span className="truncate text-sm font-semibold tracking-tight">{siteConfig.name}</span>
-                  <span className="truncate text-[11px] text-muted-foreground">Sirioners · Kartasura</span>
-                </span>
+                <Logo className="h-8 group-data-[collapsible=icon]:h-[22px]" title={siteConfig.name} />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -49,7 +43,7 @@ export function AppSidebar({ role }: { role: Role }) {
       <SidebarContent className="gap-0 py-2">
         {groups.map((group) => (
           <SidebarGroup key={group.id} className="py-1">
-            <SidebarGroupLabel className="h-7 px-2 text-[11px] font-medium tracking-wide text-muted-foreground/90">{group.label}</SidebarGroupLabel>
+            <SidebarGroupLabel className="h-7 px-2 text-[11px] font-medium tracking-wide text-sidebar-foreground/45">{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-px">
                 {group.items.map((item) => {
@@ -60,7 +54,7 @@ export function AppSidebar({ role }: { role: Role }) {
                         asChild
                         isActive={active}
                         tooltip={item.label}
-                        className="h-8 text-[13.5px] text-sidebar-foreground/80 hover:text-sidebar-foreground data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:text-muted-foreground data-[active=true]:[&>svg]:text-sidebar-accent-foreground"
+                        className="relative h-8 text-[13.5px] data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:left-0 data-[active=true]:before:w-0.5 data-[active=true]:before:rounded-full data-[active=true]:before:bg-sidebar-primary text-sidebar-foreground/75 hover:bg-white/[0.06] hover:text-sidebar-foreground data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:text-sidebar-foreground/55 data-[active=true]:[&>svg]:text-sidebar-accent-foreground"
                       >
                         <Link href={item.href} aria-current={active ? "page" : undefined}>
                           <item.icon aria-hidden />

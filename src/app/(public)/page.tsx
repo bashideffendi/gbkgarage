@@ -26,9 +26,9 @@ const WA_MESSAGE = "Halo GBK Garage, saya mau tanya servis Sirion. (Dari halaman
 
 // Alur servis sesuai prinsip SPEC bagian 0: pelanggan selalu tahu dan memutuskan.
 const STEPS = [
-  { title: "Booking", body: "Pilih jam yang kosong dan tulis keluhan mobilmu." },
-  { title: "Inspeksi Berfoto", body: "Setiap temuan difoto dan bisa kamu lihat dari HP." },
-  { title: "Kamu yang Memutuskan", body: "Pekerjaan tambahan baru dikerjakan setelah kamu setujui." },
+  { title: "Booking", body: "Pilih jadwal lewat website atau WhatsApp." },
+  { title: "Pengecekan", body: "Mekanik cek mobil, hasilnya dikirim beserta foto." },
+  { title: "Perbaikan", body: "Dikerjakan setelah biaya kamu setujui." },
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,10 +67,10 @@ export default async function HomePage() {
           <div>
             <p className="text-[13px] font-medium tracking-wide text-muted-foreground">{city}</p>
             <h1 id="judul" className="mt-4 text-[40px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[52px] lg:text-[64px]">
-              Spesialis Daihatsu Sirion.
+              Bengkel Spesialis Sirion
             </h1>
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-pretty text-muted-foreground">
-              Servis, perbaikan, dan sparepart untuk semua generasi Sirion. Transparan dari inspeksi sampai bayar.
+              Servis, perbaikan, dan sparepart Sirion semua generasi.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 px-6 text-[15px]">
@@ -161,9 +161,8 @@ export default async function HomePage() {
       <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="scroll-mt-16 bg-foreground text-background">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16">
           <div>
-            <p className="text-[13px] font-medium text-background/60">Cara Kerja</p>
-            <h2 id="cara-kerja-judul" className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.025em] text-balance sm:text-[40px]">
-              Tidak ada pekerjaan tanpa persetujuanmu.
+            <h2 id="cara-kerja-judul" className="text-[28px] leading-tight font-semibold tracking-[-0.025em] sm:text-[40px]">
+              Alur Servis
             </h2>
             <ol className="mt-10 space-y-7">
               {STEPS.map((step, index) => (
@@ -190,7 +189,6 @@ export default async function HomePage() {
               <SectionHeading
                 id="sparepart-judul"
                 title="Sparepart Pilihan"
-                description="Cocok per generasi. Dikirim atau ambil di bengkel."
               >
                 {sampleFlags.includes("catalog") ? (
                   <StatusChip tone="attention" className="mt-4">
@@ -216,7 +214,7 @@ export default async function HomePage() {
         <section aria-labelledby="ulasan-judul" className="border-b">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHeading id="ulasan-judul" title="Kata Pelanggan" />
+              <SectionHeading id="ulasan-judul" title="Ulasan Pelanggan" />
               {reviews.average !== null ? (
                 <Link href="/ulasan" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                   <Stars rating={Math.round(reviews.average)} />
