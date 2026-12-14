@@ -50,8 +50,7 @@ function pickFeatured(products: StoreProduct[], count: number) {
 
 export default async function HomePage() {
   const [site, catalog, reviews] = await Promise.all([getPublicSiteState(), listStoreCatalog(), listPublishedReviews(12)]);
-  const { business, schedule, generations, sampleFlags } = site;
-  const city = business?.city ?? siteConfig.city;
+  const { schedule, generations, sampleFlags } = site;
   const waLink = waLinkFor(site, WA_MESSAGE);
   const hours = schedule ? openingHoursRows(schedule) : [];
   const mainHours = hours.find((row) => row.value !== "Tutup");
@@ -65,8 +64,7 @@ export default async function HomePage() {
       <section aria-labelledby="judul" className="relative overflow-hidden border-b bg-card">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-14 pb-12 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6 lg:pt-28 lg:pb-24">
           <div>
-            <p className="text-[13px] font-medium tracking-wide text-muted-foreground">{city}</p>
-            <h1 id="judul" className="mt-4 text-[40px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[52px] lg:text-[64px]">
+            <h1 id="judul" className="text-[40px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[52px] lg:text-[64px]">
               Bengkel Spesialis Sirion
             </h1>
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-pretty text-muted-foreground">

@@ -40,7 +40,7 @@ export const bank: BankSettings = {
 export const brand: BrandSettings = {
   wordmark: "GBK Garage",
   logoMediaKey: null,
-  primaryColor: "#0B5C8A",
+  primaryColor: "#C8102E",
 };
 
 // Rentang tahun perkiraan; wajib dicek pemilik bengkel (T2).
