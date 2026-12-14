@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { cache } from "react";
 import type { z } from "zod";
 import { db, isDbUnreachableAtBuild } from "@/lib/db";
@@ -38,7 +39,14 @@ export type PublicSiteState = {
 const PUBLIC_FALLBACK: PublicSiteState = {
   isPrototype: true,
   sampleFlags: [],
-  business: null,
+  business: {
+    name: siteConfig.name,
+    fullName: siteConfig.fullName,
+    address: siteConfig.address,
+    city: siteConfig.fullCity,
+    mapsUrl: siteConfig.mapsUrl,
+    waNumber: siteConfig.waNumber,
+  },
   schedule: null,
   generations: [],
 };

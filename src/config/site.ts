@@ -3,6 +3,11 @@ export const siteConfig = {
   name: "GBK Garage",
   fullName: "GBK Garage Sirioners",
   city: "Kartasura, Sukoharjo",
+  // Profil asli (Google Business Profile). Dipakai saat Setting belum terbaca, mis. halaman hasil build.
+  address: "Perumahan Griya Batas Kota, Jl. Dukuh No. 8, RT 03/RW 12, Makamhaji",
+  fullCity: "Kartasura, Sukoharjo 57161",
+  mapsUrl: "https://maps.app.goo.gl/71eNYp4RgA6BxH8dA",
+  waNumber: "6281351686832",
   description: "Bengkel spesialis Daihatsu Sirion di Kartasura, Sukoharjo.",
 } as const;
 
