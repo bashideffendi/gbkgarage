@@ -32,9 +32,9 @@ export function AppSidebar({ role }: { role: Role }) {
       <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip={siteConfig.name} className="h-9 hover:bg-transparent active:bg-transparent">
+            <SidebarMenuButton asChild tooltip={siteConfig.name} className="h-11 hover:bg-transparent active:bg-transparent [&>svg]:size-auto">
               <Link href="/admin">
-                <Logo className="h-8 group-data-[collapsible=icon]:h-[22px]" title={siteConfig.name} />
+                <Logo className="h-9 group-data-[collapsible=icon]:h-[22px]" title={siteConfig.name} />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
