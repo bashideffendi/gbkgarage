@@ -115,3 +115,31 @@ export function stockStatus(available: number, minStock: number): "IN_STOCK" | "
   if (available <= Math.max(minStock, 2)) return "LOW";
   return "IN_STOCK";
 }
+
+/**
+ * Komit reservasi aktif menjadi barang keluar fisik (SPEC 6.5): WO saat READY, pesanan saat PROCESSING.
+ * Setiap reservasi menjadi StockMovement negatif lewat adjustStock, lalu ditandai COMMITTED.
+ */
+export async function commitReservations(
+  tx: Tx,
+  input: { refType: ReservationRefType; refId: string; movementType: StockMovementType; actorId: string | null; note?: string },
+) {
+  const rows = await tx.stockReservation.findMany({
+    where: { refType: input.refType, refId: input.refId, status: "ACTIVE" },
+    select: { id: true, productId: true, qty: true },
+    orderBy: { productId: "asc" },
+  });
+  for (const r of rows) {
+    await adjustStock(tx, {
+      productId: r.productId,
+      qty: -r.qty,
+      type: input.movementType,
+      refType: input.refType,
+      refId: input.refId,
+      note: input.note,
+      actorId: input.actorId,
+    });
+  }
+  if (rows.length > 0) await tx.stockReservation.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { status: "COMMITTED" } });
+  return rows.length;
+}

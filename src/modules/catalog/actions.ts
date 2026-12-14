@@ -1,0 +1,112 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { runAction, type ActionResult } from "@/lib/action";
+import type { Tx } from "@/lib/db";
+import { UserFacingError } from "@/lib/errors";
+import { can } from "@/lib/rbac";
+import { adjustStock } from "@/lib/stock";
+import { productSchema, serviceSchema, slugify, stockAdjustSchema } from "./schema";
+
+// Katalog jasa & produk (SPEC F2). Harga modal hanya diubah OWNER; selebihnya OWNER/ADMIN.
+
+async function uniqueSlug(tx: Tx, table: "serviceItem" | "product", base: string, selfId?: string) {
+  const root = slugify(base);
+  for (let i = 0; i < 50; i++) {
+    const slug = i === 0 ? root : `${root}-${i + 1}`;
+    const existing =
+      table === "serviceItem"
+        ? await tx.serviceItem.findUnique({ where: { slug }, select: { id: true } })
+        : await tx.product.findUnique({ where: { slug }, select: { id: true } });
+    if (!existing || existing.id === selfId) return slug;
+  }
+  throw new UserFacingError("Nama terlalu mirip dengan item lain. Ubah sedikit namanya.");
+}
+
+export async function saveService(input: unknown): Promise<ActionResult<{ id: string }>> {
+  const res = await runAction({
+    input,
+    schema: serviceSchema,
+    permission: "catalog.write",
+    run: async ({ tx, data }) => {
+      const { id, ...fields } = data;
+      if (id) {
+        const before = await tx.serviceItem.findUnique({ where: { id } });
+        if (!before) throw new UserFacingError("Jasa tidak ditemukan.");
+        const slug = before.name === fields.name ? before.slug : await uniqueSlug(tx, "serviceItem", fields.name, id);
+        await tx.serviceItem.update({ where: { id }, data: { ...fields, slug } });
+        return { result: { id }, audit: { action: "service.update", entity: "service", entityId: id, diff: { before: { price: before.price, active: before.active }, after: fields } } };
+      }
+      const slug = await uniqueSlug(tx, "serviceItem", fields.name);
+      const created = await tx.serviceItem.create({ data: { ...fields, slug }, select: { id: true } });
+      return { result: created, audit: { action: "service.create", entity: "service", entityId: created.id, diff: fields } };
+    },
+  });
+  if (res.ok) revalidateCatalog();
+  return res;
+}
+
+export async function saveProduct(input: unknown): Promise<ActionResult<{ id: string }>> {
+  const res = await runAction({
+    input,
+    schema: productSchema,
+    permission: "catalog.write",
+    run: async ({ tx, data, user }) => {
+      const { id, costAvg, ...fields } = data;
+      const canCost = can(user.role, "stock.adjust");
+      const category = await tx.productCategory.findUnique({ where: { id: fields.categoryId }, select: { id: true } });
+      if (!category) throw new UserFacingError("Kategori tidak ditemukan.");
+      const dup = await tx.product.findFirst({
+        where: { id: id ? { not: id } : undefined, OR: [{ sku: fields.sku }, ...(fields.barcode ? [{ barcode: fields.barcode }] : [])] },
+        select: { sku: true, barcode: true },
+      });
+      if (dup) throw new UserFacingError(dup.sku === fields.sku ? `SKU ${fields.sku} sudah dipakai.` : "Barcode ini sudah dipakai produk lain.");
+      const costPatch = canCost && costAvg !== null ? { costAvg } : {};
+      if (id) {
+        const before = await tx.product.findUnique({ where: { id }, select: { name: true, slug: true, price: true, costAvg: true } });
+        if (!before) throw new UserFacingError("Produk tidak ditemukan.");
+        const slug = before.name === fields.name ? before.slug : await uniqueSlug(tx, "product", fields.name, id);
+        await tx.product.update({ where: { id }, data: { ...fields, ...costPatch, slug } });
+        return {
+          result: { id },
+          audit: {
+            action: "product.update",
+            entity: "product",
+            entityId: id,
+            diff: { before: { price: before.price, ...(canCost ? { costAvg: before.costAvg } : {}) }, after: { ...fields, ...costPatch } },
+          },
+        };
+      }
+      const slug = await uniqueSlug(tx, "product", fields.name);
+      const created = await tx.product.create({ data: { ...fields, ...costPatch, slug }, select: { id: true } });
+      return { result: created, audit: { action: "product.create", entity: "product", entityId: created.id, diff: { ...fields, ...costPatch } } };
+    },
+  });
+  if (res.ok) revalidateCatalog();
+  return res;
+}
+
+/** Penyesuaian stok manual (OWNER). Lewat lib/stock agar StockMovement tercatat dan stok tidak minus. */
+export async function adjustProductStock(input: unknown): Promise<ActionResult<{ onHand: number }>> {
+  const res = await runAction({
+    input,
+    schema: stockAdjustSchema,
+    permission: "stock.adjust",
+    run: async ({ tx, data, user }) => {
+      await adjustStock(tx, { productId: data.productId, qty: data.qty, type: "ADJUSTMENT", note: data.note, actorId: user.id });
+      const p = await tx.product.findUniqueOrThrow({ where: { id: data.productId }, select: { onHand: true } });
+      return { result: { onHand: p.onHand }, audit: { action: "stock.adjust", entity: "product", entityId: data.productId, diff: { qty: data.qty, note: data.note } } };
+    },
+  });
+  if (res.ok) revalidateCatalog();
+  return res;
+}
+
+function revalidateCatalog() {
+  revalidatePath("/admin/katalog");
+  revalidatePath("/");
+  revalidatePath("/layanan");
+  revalidatePath("/booking");
+  revalidatePath("/toko");
+  revalidatePath("/toko/p/[slug]", "page");
+}

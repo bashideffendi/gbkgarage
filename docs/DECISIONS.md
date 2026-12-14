@@ -2,6 +2,22 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## F2 selesai: bengkel inti (14 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D42 | **Driver storage lokal (`STORAGE_DRIVER=local`)** untuk pengembangan dan e2e: URL upload/unduh ditandatangani HMAC ke `/api/media-local`, file di `LOCAL_STORAGE_DIR`. Produksi tetap bucket S3. | E2E foto bisa jalan tanpa bucket. Disk Railway tidak permanen, jadi driver ini tidak boleh dipakai di Railway. |
+| D43 | **Foto disimpan dua versi: FULL (sisi panjang 1600 px) dan THUMB (400 px), masing-masing ≤ 200 KB, berbagi id dasar.** Item inspeksi menyimpan id FULL. | Daftar dan portal hanya memuat thumbnail sehingga hemat kuota dan kredit. |
+| D44 | **MEKANIK hanya melihat WO yang ditugaskan kepadanya** (papan, detail, polling, scan). Admin bisa menugaskan ulang kapan saja. | Matriks peran SPEC; menghindari mekanik mengubah WO orang lain. |
+| D45 | **Status `Selesai` (DONE) belum bisa dipilih di F2.** WO ditutup lewat nota lunas atau "Diambil, belum lunas" di F3. | SPEC 6.3: DONE butuh nota. |
+| D46 | **Ambil part hanya mencatat event di timeline.** Stok fisik berkurang saat WO `Siap diambil` (komit reservasi), sesuai SPEC 6.5. | Menghindari stok terpotong dua kali. |
+| D47 | **Part disetujui yang stoknya kurang tetap berstatus disetujui, WO pindah ke `Menunggu part`.** Saat dipindah kembali ke `Dikerjakan`, sistem memesan sisa part; kalau stok masih kurang, perpindahan ditolak. | Persetujuan pelanggan tidak hilang hanya karena stok; reservasi tetap tidak boleh minus. |
+| D48 | **Isi QR kartu WO = `GBK:<kode WO>`**, bukan URL. Ukuran kartu 85 × 55 mm. | Kartu yang tertinggal di mobil tidak membuka data apa pun tanpa login. |
+| D49 | **Harga modal produk boleh diisi OWNER di formulir produk** (sementara sampai pembelian F4 menghitung harga modal rata-rata). Penyesuaian stok manual khusus OWNER, lewat `adjustStock`. | Stok awal dan modal perlu bisa diisi sebelum impor CSV (F3) dan pembelian (F4). |
+| D50 | **Komponen paket jasa (`PackageComponent`) belum dibuat.** Paket diperlakukan seperti jasa biasa dengan satu harga. | Belum dibutuhkan alur F2; ditunda sampai ada kebutuhan nyata. |
+| D51 | **Tabel admin F2 memakai tabel biasa dengan pencarian server**, belum TanStack Table (sorting, filter kolom, simpan kolom). | Dipasang bersamaan di F7 (penyempurnaan) supaya konsisten di semua tabel. |
+| D52 | **E2E memakai ulang sesi per peran dalam satu worker.** | Login lewat form dibatasi 10 kali per menit; seluruh suite melebihi batas itu. |
+
 ## F1 selesai: push, cron, halaman publik (14 Des 2026)
 
 | # | Keputusan | Alasan |

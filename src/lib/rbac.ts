@@ -19,6 +19,25 @@ export const PERMISSIONS = {
   "booking.today": ALL,
   /** Kirim WA ke pelanggan dan catat di WaLog. */
   "wa.send": OWNER_ADMIN,
+  /** WO: lihat (MEKANIK hanya yang ditugaskan, difilter di query). */
+  "wo.read": ALL,
+  /** WO: check-in, tugaskan mekanik, batalkan, Cek akhir → Siap diambil. */
+  "wo.manage": OWNER_ADMIN,
+  /** WO: ubah status, catatan, foto, inspeksi (MEKANIK hanya WO yang ditugaskan). */
+  "wo.work": ALL,
+  /** Estimasi: beri harga, kirim, catat persetujuan lisan. */
+  "estimate.price": OWNER_ADMIN,
+  /** Estimasi: usulkan item tanpa harga. */
+  "estimate.propose": ALL,
+  /** Harga jual jasa/part (tidak ditampilkan ke MEKANIK). */
+  "price.read": OWNER_ADMIN,
+  "catalog.read": ALL,
+  "catalog.write": OWNER_ADMIN,
+  /** Penyesuaian stok manual. */
+  "stock.adjust": OWNER_ONLY,
+  /** Ambil part untuk WO (scan). */
+  "stock.pick": ALL,
+  "media.upload": ALL,
   "settings.business": OWNER_ADMIN,
   "settings.sensitive": OWNER_ONLY,
   "users.manage": OWNER_ONLY,

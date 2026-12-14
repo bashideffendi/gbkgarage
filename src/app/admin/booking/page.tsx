@@ -20,6 +20,7 @@ import { getAdminScheduleView, listBookings, listPendingBookings, type AdminBook
 import { addDays, isDateKey, weekdayOf, type BookingDay } from "@/modules/booking/service";
 import { listActiveServices } from "@/modules/catalog/queries";
 import { getSetting } from "@/modules/settings/queries";
+import { listMechanics } from "@/modules/workorder/queries";
 import { SETTING_KEYS, generationsSchema } from "@/modules/settings/schema";
 
 export const metadata: Metadata = { title: "Booking" };
@@ -44,12 +45,14 @@ export default async function BookingAdminPage({ searchParams }: Props) {
   const from = week ? weekStart : date;
   const to = week ? addDays(weekStart, 6) : date;
 
-  const [view, bookings, pending, services, generations] = await Promise.all([
+  const canCheckIn = can(user.role, "wo.manage");
+  const [view, bookings, pending, services, generations, mechanics] = await Promise.all([
     getAdminScheduleView(user, from, to, now),
     listBookings(user, from, to),
     listPendingBookings(user, now),
     listActiveServices(user),
     getSetting(SETTING_KEYS.generations, generationsSchema),
+    canCheckIn ? listMechanics() : Promise.resolve(undefined),
   ]);
   const genLabel = new Map((generations ?? []).map((g) => [g.code, g.label]));
   const step = week ? 7 : 1;
@@ -62,7 +65,7 @@ export default async function BookingAdminPage({ searchParams }: Props) {
   });
 
   return (
-    <BookingWaProvider>
+    <BookingWaProvider mechanics={mechanics}>
     <div className="space-y-6">
       <PageHeader
         title="Booking"
@@ -294,7 +297,7 @@ function BookingRow({ booking: b, genLabel, now, showDate }: { booking: AdminBoo
       </div>
       <BookingActions
         now={now}
-        booking={{ id: b.id, code: b.code, token: b.token, status: b.status, slotStart: b.slotStart, plate: b.vehicle.plate, waSent: b.waSent }}
+        booking={{ id: b.id, code: b.code, token: b.token, status: b.status, slotStart: b.slotStart, plate: b.vehicle.plate, waSent: b.waSent, customerName: b.customer.name, complaint: b.complaint }}
       />
     </li>
   );

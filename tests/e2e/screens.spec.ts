@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
+import { docPeriod } from "../../src/lib/doc-number";
+import { login } from "./helpers";
 
 // Screenshot untuk review checklist SPEC 11.8. Hanya jalan kalau diminta:
 //   SCREENSHOTS=1 pnpm test:e2e tests/e2e/screens.spec.ts
@@ -88,7 +90,7 @@ for (const size of SIZES) {
     await shot("admin-audit-gelap");
 
     await page.keyboard.press("Control+K");
-    await expect(page.getByPlaceholder("Ketik nama halaman atau perintah…")).toBeVisible();
+    await expect(page.getByPlaceholder(/Ketik nama halaman/)).toBeVisible();
     await page.waitForTimeout(300);
     await page.screenshot({ path: `test-results/screens/${size.name}-command-palette.png` });
     await page.keyboard.press("Escape");
@@ -98,5 +100,69 @@ for (const size of SIZES) {
       await page.waitForTimeout(300);
       await page.screenshot({ path: `test-results/screens/${size.name}-menu.png` });
     }
+  });
+}
+
+// F2: layar bengkel. Memakai WO yang dibuat f2-workshop.spec.ts (berjalan lebih dulu).
+for (const size of SIZES) {
+  test(`screenshot bengkel ${size.name}px`, async ({ page, browser }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const shot = (label: string, p = page) => p.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
+    const noHScroll = async (p = page) => expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+
+    await login(page, "ADMIN");
+    await expect(page).toHaveURL(/\/admin$/);
+    await shot("admin-hari-ini-bengkel");
+    await page.goto("/admin/bengkel");
+    await expect(page.getByRole("heading", { name: "Bengkel", exact: true })).toBeVisible();
+    await shot("admin-bengkel");
+
+    await page.keyboard.press("Control+K");
+    await page.getByPlaceholder(/Ketik nama halaman/).fill(`W${docPeriod(new Date())}-0001`);
+    await page.getByRole("option", { name: /^Buka W/ }).click();
+    await expect(page).toHaveURL(/\/admin\/wo\//);
+    const woPath = new URL(page.url()).pathname;
+    await expect(page.getByRole("heading", { name: "Inspeksi" })).toBeVisible();
+    await noHScroll();
+    await shot("admin-wo-detail");
+    const href = await page.getByRole("link", { name: "Halaman pelanggan" }).getAttribute("href");
+
+    await page.goto(`${woPath}/kartu`);
+    await shot("admin-wo-kartu");
+
+    await page.goto("/admin/katalog?tab=produk");
+    await noHScroll();
+    await shot("admin-katalog-produk");
+    await page.goto("/admin/katalog");
+    await shot("admin-katalog-jasa");
+
+    await page.evaluate(() => localStorage.setItem("theme", "dark"));
+    await page.goto("/admin/bengkel");
+    await expect(page.locator("html.dark")).toHaveCount(1);
+    await shot("admin-bengkel-gelap");
+    await page.goto(woPath);
+    await shot("admin-wo-detail-gelap");
+
+    // Pelanggan dan mekanik di HP (dan desktop untuk perbandingan).
+    const ctx = await browser.newContext(size.width < 768 ? { ...devices["Pixel 7"], viewport: { width: 360, height: 800 } } : { viewport: { width: size.width, height: size.height } });
+    const cp = await ctx.newPage();
+    await cp.goto(href!);
+    await expect(cp.getByRole("heading", { level: 1 })).toBeVisible();
+    await noHScroll(cp);
+    await shot("portal-servis", cp);
+    await cp.goto("/s/token-yang-salah-sama-sekali-tidak-berlaku-123456");
+    await shot("portal-servis-tidak-berlaku", cp);
+
+    const mp = await ctx.newPage();
+    await login(mp, "MEKANIK");
+    await expect(mp).toHaveURL(/\/admin$/);
+    await mp.goto("/admin/mekanik");
+    await noHScroll(mp);
+    await shot("mekanik-tugas", mp);
+    await mp.goto(woPath.replace("/admin/wo/", "/admin/mekanik/wo/"));
+    await noHScroll(mp);
+    await shot("mekanik-wo", mp);
+    await ctx.close();
   });
 }

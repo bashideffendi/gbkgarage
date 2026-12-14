@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <SidebarProvider defaultOpen={sidebarOpen}>
       <AppSidebar role={user.role} />
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur-sm sm:px-4">
+        <header data-admin-chrome className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur-sm sm:px-4">
           <SidebarTrigger aria-label="Buka atau tutup menu" />
           <div aria-hidden className="mx-1 h-5 w-px bg-border" />
           <CommandPalette role={user.role} />

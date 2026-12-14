@@ -11,6 +11,7 @@ export const SETTING_KEYS = {
   brand: "brand",
   generations: "vehicle.generations",
   waTemplates: "wa.templates",
+  inspectionTemplate: "inspection.template",
 } as const;
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Format jam HH:MM");

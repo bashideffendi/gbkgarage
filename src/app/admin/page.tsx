@@ -12,18 +12,23 @@ import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
 import { countPendingBookings, countTomorrowToRemind, listTodayBookings } from "@/modules/booking/queries";
 import { getTodaySummary } from "@/modules/crm/queries";
+import { countActiveByStatus } from "@/modules/workorder/queries";
+import { KANBAN_COLUMNS } from "@/modules/workorder/service";
 
 export const metadata: Metadata = { title: "Hari Ini" };
 
 export default async function TodayPage() {
   const user = await requireUser("/admin");
   const canManage = can(user.role, "booking.read");
-  const [summary, today, pending, remind] = await Promise.all([
+  const [summary, today, pending, remind, woCounts] = await Promise.all([
     getTodaySummary(user),
     listTodayBookings(user),
     canManage ? countPendingBookings(user) : Promise.resolve(0),
     canManage ? countTomorrowToRemind(user) : Promise.resolve(null),
+    countActiveByStatus(user),
   ]);
+  const woColumns = KANBAN_COLUMNS.map((c) => ({ ...c, count: c.includes.reduce((n, s) => n + (woCounts.get(s) ?? 0), 0) }));
+  const woTotal = woColumns.reduce((n, c) => n + c.count, 0);
   const expected = today.filter((b) => b.status === "PENDING" || b.status === "CONFIRMED").length;
 
   return (
@@ -44,6 +49,27 @@ export default async function TodayPage() {
         {summary ? <Stat label="Pelanggan" value={summary.customers} /> : null}
         {summary && !remind ? <Stat label="Kendaraan" value={summary.vehicles} /> : null}
       </div>
+
+      <section aria-labelledby="wo-heading" className="space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="wo-heading" className="text-sm font-medium">
+            {user.role === "MEKANIK" ? "WO kamu di bengkel" : "Di bengkel sekarang"} <span className="text-muted-foreground tabular">({woTotal})</span>
+          </h2>
+          <Link href={user.role === "MEKANIK" ? "/admin/mekanik" : "/admin/bengkel"} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            {user.role === "MEKANIK" ? "Mode mekanik" : "Buka papan"} <ArrowRightIcon className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {woColumns.map((c) => (
+            <li key={c.status}>
+              <Link href="/admin/bengkel" className="block rounded-md border bg-card px-3 py-2 hover:bg-muted/60">
+                <span className="block text-xl font-semibold tabular">{c.count}</span>
+                <span className="block truncate text-[12px] text-muted-foreground">{c.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="booking-heading" className="space-y-2">
         <div className="flex items-center justify-between gap-3">

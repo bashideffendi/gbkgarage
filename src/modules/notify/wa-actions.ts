@@ -5,7 +5,10 @@ import { runAction, type ActionResult } from "@/lib/action";
 import { db } from "@/lib/db";
 import { formatPhone } from "@/lib/phone";
 import { requirePermission } from "@/lib/session";
-import { buildWaLink, isWaDryRun, renderTemplate } from "@/lib/wa";
+import { buildWaLink, isWaDryRun, renderTemplate, type TemplateVars } from "@/lib/wa";
+import { absoluteUrl } from "@/config/site";
+import { formatRupiah } from "@/lib/money";
+import { formatPlate } from "@/lib/plate";
 import { bookingWaVars } from "@/modules/booking/wa";
 import { getSetting } from "@/modules/settings/queries";
 import { SETTING_KEYS } from "@/modules/settings/schema";
@@ -13,7 +16,7 @@ import { WA_TEMPLATE_KEYS, resolveTemplate, waTemplateOverridesSchema, type WaTe
 
 // Tim menekan tombol kirim sendiri (SPEC 0, prinsip 2). Aplikasi hanya menyiapkan teks + link wa.me, lalu mencatat WaLog.
 
-const ENTITIES = ["booking"] as const;
+const ENTITIES = ["booking", "workorder"] as const;
 
 const waTargetSchema = z.object({
   templateKey: z.enum(WA_TEMPLATE_KEYS as [WaTemplateKey, ...WaTemplateKey[]]),
@@ -33,12 +36,10 @@ export type WaDraft = {
   sentBefore: number;
 };
 
-export async function prepareWa(input: unknown): Promise<ActionResult<WaDraft>> {
-  const parsed = waTargetSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Pesan tidak dikenal." };
-  const { templateKey, entityId } = parsed.data;
-  try {
-    await requirePermission("wa.send");
+type WaContext = { customer: { name: string; phone: string; waOptOut: boolean }; vars: TemplateVars };
+
+async function loadContext(entity: (typeof ENTITIES)[number], entityId: string): Promise<WaContext | null> {
+  if (entity === "booking") {
     const booking = await db.booking.findUnique({
       where: { id: entityId },
       select: {
@@ -49,31 +50,64 @@ export async function prepareWa(input: unknown): Promise<ActionResult<WaDraft>> 
         vehicle: { select: { plate: true } },
       },
     });
-    if (!booking) return { ok: false, error: "Data booking tidak ditemukan." };
-    const [overrides, sentBefore] = await Promise.all([
-      getSetting(SETTING_KEYS.waTemplates, waTemplateOverridesSchema),
-      db.waLog.count({ where: { entity: "booking", entityId, templateKey } }),
-    ]);
-    const { text, missing } = renderTemplate(
-      resolveTemplate(templateKey, overrides),
-      bookingWaVars({
+    if (!booking) return null;
+    return {
+      customer: booking.customer,
+      vars: bookingWaVars({
         customerName: booking.customer.name,
         plate: booking.vehicle.plate,
         slotStart: booking.slotStart,
         token: booking.token,
         cancelReason: booking.cancelReason,
       }),
-    );
+    };
+  }
+  const wo = await db.workOrder.findUnique({
+    where: { id: entityId },
+    select: {
+      token: true,
+      customer: { select: { name: true, phone: true, waOptOut: true } },
+      vehicle: { select: { plate: true } },
+      estimates: { where: { status: { in: ["SENT", "RESPONDED"] } }, orderBy: { round: "desc" }, take: 1, select: { items: { select: { qty: true, unitPrice: true } } } },
+    },
+  });
+  if (!wo) return null;
+  const items = wo.estimates[0]?.items ?? [];
+  return {
+    customer: wo.customer,
+    vars: {
+      nama: wo.customer.name.split(" ")[0] ?? wo.customer.name,
+      plat: formatPlate(wo.vehicle.plate),
+      link: absoluteUrl(`/s/${wo.token}`),
+      jumlah_item: String(items.length),
+      total: formatRupiah(items.reduce((sum, i) => sum + (i.unitPrice ?? 0) * i.qty, 0)),
+    },
+  };
+}
+
+export async function prepareWa(input: unknown): Promise<ActionResult<WaDraft>> {
+  const parsed = waTargetSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Pesan tidak dikenal." };
+  const { templateKey, entity, entityId } = parsed.data;
+  try {
+    await requirePermission("wa.send");
+    const ctx = await loadContext(entity, entityId);
+    if (!ctx) return { ok: false, error: "Data tidak ditemukan." };
+    const [overrides, sentBefore] = await Promise.all([
+      getSetting(SETTING_KEYS.waTemplates, waTemplateOverridesSchema),
+      db.waLog.count({ where: { entity, entityId, templateKey } }),
+    ]);
+    const { text, missing } = renderTemplate(resolveTemplate(templateKey, overrides), ctx.vars);
     const dryRun = isWaDryRun();
     return {
       ok: true,
       data: {
         text,
-        link: dryRun ? null : buildWaLink(booking.customer.phone, text),
+        link: dryRun ? null : buildWaLink(ctx.customer.phone, text),
         dryRun,
-        phone: formatPhone(booking.customer.phone),
-        customerName: booking.customer.name,
-        optOut: booking.customer.waOptOut,
+        phone: formatPhone(ctx.customer.phone),
+        customerName: ctx.customer.name,
+        optOut: ctx.customer.waOptOut,
         missing,
         sentBefore,
       },
@@ -91,9 +125,12 @@ export async function logWaSent(input: unknown) {
     schema: waTargetSchema,
     permission: "wa.send",
     run: async ({ tx, data, user }) => {
-      const booking = await tx.booking.findUnique({ where: { id: data.entityId }, select: { customerId: true } });
+      const owner =
+        data.entity === "booking"
+          ? await tx.booking.findUnique({ where: { id: data.entityId }, select: { customerId: true } })
+          : await tx.workOrder.findUnique({ where: { id: data.entityId }, select: { customerId: true } });
       const log = await tx.waLog.create({
-        data: { templateKey: data.templateKey, customerId: booking?.customerId ?? null, entity: data.entity, entityId: data.entityId, sentById: user.id },
+        data: { templateKey: data.templateKey, customerId: owner?.customerId ?? null, entity: data.entity, entityId: data.entityId, sentById: user.id },
         select: { id: true },
       });
       return {

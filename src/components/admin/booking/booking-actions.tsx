@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClockIcon, CheckIcon, CopyIcon, MessageCircleIcon, MoreHorizontalIcon, UserXIcon, XIcon } from "lucide-react";
+import { CalendarClockIcon, CarFrontIcon, CheckIcon, CopyIcon, MessageCircleIcon, MoreHorizontalIcon, UserXIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { cancelBooking, confirmBooking, markNoShow } from "@/modules/booking/actions";
-import { useOpenBookingWa } from "./booking-wa-provider";
+import { useOpenBookingWa, useOpenCheckIn } from "./booking-wa-provider";
 import { CancelDialog } from "./cancel-dialog";
 import { RescheduleDialog } from "./reschedule-dialog";
 
@@ -26,12 +26,15 @@ export type BookingActionTarget = {
   slotStart: Date;
   plate: string;
   waSent: string[];
+  customerName: string;
+  complaint: string | null;
 };
 
 export function BookingActions({ booking, now }: { booking: BookingActionTarget; now: Date }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const openWa = useOpenBookingWa();
+  const openCheckIn = useOpenCheckIn();
   const setWa = (templateKey: "booking_confirmed" | "booking_rescheduled" | "booking_cancelled" | "booking_reminder") =>
     openWa({ bookingId: booking.id, templateKey });
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
@@ -40,6 +43,10 @@ export function BookingActions({ booking, now }: { booking: BookingActionTarget;
   const active = booking.status === "PENDING" || booking.status === "CONFIRMED";
   const past = now.getTime() >= booking.slotStart.getTime();
   const confirmedWaSent = booking.waSent.includes("booking_confirmed");
+  // Check-in dibuka mulai 2 jam sebelum slot (mobil sering datang lebih awal).
+  const canCheckIn = !!openCheckIn && active && now.getTime() >= booking.slotStart.getTime() - 2 * 3600_000;
+  const checkIn = () =>
+    openCheckIn?.({ bookingId: booking.id, code: booking.code, plate: booking.plate, customerName: booking.customerName, complaint: booking.complaint ?? "" });
 
   function confirm() {
     startTransition(async () => {
@@ -77,7 +84,12 @@ export function BookingActions({ booking, now }: { booking: BookingActionTarget;
 
   return (
     <div className="flex shrink-0 items-center gap-1.5">
-      {booking.status === "PENDING" ? (
+      {canCheckIn ? (
+        <Button size="sm" onClick={checkIn}>
+          <CarFrontIcon aria-hidden />
+          Check-in
+        </Button>
+      ) : booking.status === "PENDING" ? (
         <Button size="sm" variant="outline" onClick={confirm} disabled={pending}>
           {pending ? <Spinner /> : <CheckIcon aria-hidden />}
           Konfirmasi

@@ -1,6 +1,8 @@
 "use client";
 
-import { CalendarPlusIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react";
+import { CalendarPlusIcon, CarFrontIcon, FileSearchIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react";
+import { toast } from "sonner";
+import { resolveWoCode } from "@/modules/workorder/actions";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
@@ -21,7 +23,8 @@ import { navForRole } from "./nav";
 // Command palette: navigasi, aksi cepat, ganti tema. Pencarian pelanggan/plat/nota ditambah per fase.
 // Shortcut "g" lalu huruf (SPEC 7.11): g b = booking.
 
-const GO_SHORTCUTS: Record<string, string> = { b: "/admin/booking", h: "/admin" };
+const GO_SHORTCUTS: Record<string, string> = { b: "/admin/booking", h: "/admin", k: "/admin/bengkel", m: "/admin/mekanik" };
+const WO_CODE = /^W\d{4}-\d{1,4}$/i;
 
 function isTyping(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
@@ -29,6 +32,7 @@ function isTyping(target: EventTarget | null) {
 
 export function CommandPalette({ role }: { role: Role }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const items = useMemo(() => navForRole(role), [role]);
@@ -58,9 +62,10 @@ export function CommandPalette({ role }: { role: Role }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [items, router]);
 
-  function run(action: () => void) {
+  function run(action: () => void | Promise<void>) {
     setOpen(false);
-    action();
+    setQuery("");
+    void action();
   }
 
   return (
@@ -83,9 +88,26 @@ export function CommandPalette({ role }: { role: Role }) {
         description="Ketik nama halaman atau perintah."
       >
         <Command>
-          <CommandInput placeholder="Ketik nama halaman atau perintah…" />
+          <CommandInput placeholder="Ketik nama halaman, perintah, atau kode WO…" value={query} onValueChange={setQuery} />
           <CommandList>
           <CommandEmpty>Tidak ada yang cocok.</CommandEmpty>
+          {WO_CODE.test(query.trim()) ? (
+            <CommandGroup heading="Work order">
+              <CommandItem
+                value={query}
+                onSelect={() =>
+                  run(async () => {
+                    const res = await resolveWoCode(query.trim());
+                    if (!res.ok) toast.error(res.error);
+                    else router.push(role === "MEKANIK" ? `/admin/mekanik/wo/${res.data.id}` : `/admin/wo/${res.data.id}`);
+                  })
+                }
+              >
+                <FileSearchIcon aria-hidden />
+                Buka {query.trim().toUpperCase()}
+              </CommandItem>
+            </CommandGroup>
+          ) : null}
           <CommandGroup heading="Buka halaman">
             {items.map((item) => (
               <CommandItem
@@ -104,6 +126,12 @@ export function CommandPalette({ role }: { role: Role }) {
                 <CalendarPlusIcon aria-hidden />
                 Booking baru
               </CommandItem>
+              {can(role, "wo.manage") ? (
+                <CommandItem value="check-in walk-in mobil datang wo baru" onSelect={() => run(() => router.push("/admin/bengkel?checkin=1"))}>
+                  <CarFrontIcon aria-hidden />
+                  Check-in mobil datang
+                </CommandItem>
+              ) : null}
             </CommandGroup>
           ) : null}
           <CommandGroup heading="Tampilan">

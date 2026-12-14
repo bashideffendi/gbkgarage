@@ -24,6 +24,16 @@ export const WA_TEMPLATES = {
     vars: ["nama", "plat", "hari_tanggal", "jam", "alasan", "link_booking"],
     text: "Halo {nama}, mohon maaf, booking servis {plat} untuk {hari_tanggal} pukul {jam} WIB dibatalkan: {alasan}. Pilih jadwal lain di {link_booking} atau balas pesan ini.",
   },
+  vehicle_received: {
+    label: "Mobil diterima",
+    vars: ["nama", "plat", "link"],
+    text: "Mobil {plat} sudah diterima. Progres servis, hasil pemeriksaan, dan estimasi biaya bisa dilihat di {link}.",
+  },
+  estimate_ready: {
+    label: "Estimasi siap",
+    vars: ["nama", "plat", "jumlah_item", "total", "link"],
+    text: "Hasil pemeriksaan {plat} sudah ada: {jumlah_item} pekerjaan disarankan, estimasi {total}. Cek fotonya dan pilih pekerjaan yang disetujui di {link}. Pekerjaan tambahan baru dikerjakan setelah disetujui.",
+  },
 } as const satisfies Record<string, { label: string; vars: readonly string[]; text: string }>;
 
 export type WaTemplateKey = keyof typeof WA_TEMPLATES;

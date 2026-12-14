@@ -95,3 +95,8 @@ export function formatDuration(minutes: number): string {
   if (rest === 30) return `${hours},5 jam`;
   return `${hours} jam ${rest} menit`;
 }
+
+/** Nilai input datetime-local dalam WIB: "2026-12-15T09:00". */
+export function wibDateTimeInput(date: Date): string {
+  return new Date(date.getTime() + WIB_OFFSET_MS).toISOString().slice(0, 16);
+}

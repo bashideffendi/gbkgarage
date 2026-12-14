@@ -1,5 +1,5 @@
 import { db, isDbUnreachableAtBuild } from "@/lib/db";
-import { assertCan, type AuthUser } from "@/lib/rbac";
+import { assertCan, can, type AuthUser } from "@/lib/rbac";
 
 export type WebsiteService = {
   id: string;
@@ -57,4 +57,70 @@ export async function listActiveServices(user: AuthUser) {
     take: 200,
     select: { id: true, name: true, category: true, price: true, priceIsFrom: true, durationMin: true },
   });
+}
+
+export type CatalogPick = { id: string; kind: "LABOR" | "PART"; name: string; hint: string; price: number | null };
+
+/** Pilihan jasa & part untuk estimasi. Harga hanya untuk peran yang boleh melihat harga (MEKANIK tidak). */
+export async function listCatalogPicks(user: AuthUser): Promise<CatalogPick[]> {
+  assertCan(user, "catalog.read");
+  const showPrice = can(user.role, "price.read");
+  const [services, products] = await Promise.all([
+    db.serviceItem.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 300, select: { id: true, name: true, category: true, price: true } }),
+    db.product.findMany({ where: { active: true }, orderBy: { name: "asc" }, take: 1000, select: { id: true, name: true, sku: true, price: true } }),
+  ]);
+  return [
+    ...services.map((s) => ({ id: s.id, kind: "LABOR" as const, name: s.name, hint: s.category, price: showPrice ? s.price : null })),
+    ...products.map((p) => ({ id: p.id, kind: "PART" as const, name: p.name, hint: p.sku, price: showPrice ? p.price : null })),
+  ];
+}
+
+// ── Admin katalog ──
+
+export async function listAdminServices(user: AuthUser) {
+  assertCan(user, "catalog.write");
+  return db.serviceItem.findMany({
+    orderBy: [{ active: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+    take: 500,
+    select: { id: true, name: true, category: true, kind: true, price: true, priceIsFrom: true, durationMin: true, description: true, showOnWebsite: true, active: true },
+  });
+}
+export type AdminService = Awaited<ReturnType<typeof listAdminServices>>[number];
+
+/** Produk untuk admin. Harga modal (🔒) hanya untuk peran dengan cost.read. */
+export async function listAdminProducts(user: AuthUser, q?: string) {
+  assertCan(user, "catalog.write");
+  const showCost = can(user.role, "cost.read");
+  const term = q?.trim();
+  const rows = await db.product.findMany({
+    where: term ? { OR: [{ name: { contains: term, mode: "insensitive" } }, { sku: { contains: term, mode: "insensitive" } }, { barcode: term }] } : undefined,
+    orderBy: [{ active: "desc" }, { name: "asc" }],
+    take: 500,
+    select: {
+      id: true,
+      sku: true,
+      barcode: true,
+      name: true,
+      categoryId: true,
+      brand: true,
+      compatibleGenerations: true,
+      unit: true,
+      price: true,
+      costAvg: true,
+      onHand: true,
+      minStock: true,
+      weightGram: true,
+      description: true,
+      showInStore: true,
+      active: true,
+    },
+  });
+  const reserved = await db.stockReservation.groupBy({ by: ["productId"], where: { status: "ACTIVE", productId: { in: rows.map((r) => r.id) } }, _sum: { qty: true } });
+  const reservedMap = new Map(reserved.map((r) => [r.productId, r._sum.qty ?? 0]));
+  return rows.map(({ costAvg, ...r }) => ({ ...r, costAvg: showCost ? costAvg : null, reserved: reservedMap.get(r.id) ?? 0 }));
+}
+export type AdminProduct = Awaited<ReturnType<typeof listAdminProducts>>[number];
+
+export async function listProductCategories() {
+  return db.productCategory.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } });
 }

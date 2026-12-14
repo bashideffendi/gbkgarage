@@ -26,3 +26,4 @@ tests/e2e/.auth/
 *.log
 .DS_Store
 *.tsbuildinfo
+/.data

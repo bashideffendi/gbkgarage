@@ -54,6 +54,9 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: baseURL,
       WA_DRY_RUN: "true",
       CRON_SECRET: E2E_CRON_SECRET,
+      // Foto e2e disimpan di disk lokal (tanpa bucket), lihat DECISIONS D42.
+      STORAGE_DRIVER: "local",
+      LOCAL_STORAGE_DIR: ".data/e2e-media",
     },
   },
 });

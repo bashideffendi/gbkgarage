@@ -99,6 +99,59 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum WorkOrderStatus {
+  QUEUED
+  INSPECTING
+  AWAITING_APPROVAL
+  IN_PROGRESS
+  WAITING_PARTS
+  QC
+  READY
+  DONE
+  CANCELLED
+}
+
+enum WorkOrderEventType {
+  STATUS
+  NOTE
+  PHOTO
+}
+
+enum InspectionStatus {
+  OK
+  ATTENTION
+  URGENT
+  NOT_CHECKED
+}
+
+enum EstimateStatus {
+  DRAFT
+  SENT
+  RESPONDED
+}
+
+enum EstimateItemKind {
+  LABOR
+  PART
+}
+
+enum EstimatePriority {
+  URGENT
+  RECOMMENDED
+}
+
+enum EstimateDecision {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum RespondedVia {
+  PORTAL
+  PHONE
+  IN_PERSON
+}
+
 // ── Auth (Better Auth) ──
 
 model User {
@@ -118,6 +171,7 @@ model User {
   auditLogs     AuditLog[]
   notifications Notification[]
   pushSubs      PushSubscription[]
+  woAssignments WorkOrderMechanic[]
 
   @@map("user")
 }
@@ -320,10 +374,11 @@ model Customer {
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
-  vehicles Vehicle[]
-  orders   Order[]
-  bookings Booking[]
-  waLogs   WaLog[]
+  vehicles   Vehicle[]
+  orders     Order[]
+  bookings   Booking[]
+  waLogs     WaLog[]
+  workOrders WorkOrder[]
 
   @@index([name])
   @@map("customer")
@@ -345,7 +400,8 @@ model Vehicle {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  bookings Booking[]
+  bookings   Booking[]
+  workOrders WorkOrder[]
 
   @@index([customerId])
   @@map("vehicle")
@@ -371,8 +427,9 @@ model Booking {
   source         BookingSource @default(WEBSITE)
   confirmedAt    DateTime?
   cancelReason   String?
-  /// Diisi saat check-in (Fase 2).
+  /// Diisi saat check-in.
   workOrderId    String?       @unique
+  workOrder      WorkOrder?    @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -413,6 +470,148 @@ model ServiceItem {
 
   @@index([active, showOnWebsite, sortOrder])
   @@map("service_item")
+}
+
+// ── Work order, inspeksi, estimasi ──
+
+model WorkOrder {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  /// Token portal /s/. Berlaku sampai 90 hari setelah WO selesai (null = belum selesai).
+  token          String          @unique
+  tokenExpiresAt DateTime?
+  customerId     String
+  customer       Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vehicleId      String
+  vehicle        Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  odometerIn     Int
+  complaint      String
+  status         WorkOrderStatus @default(QUEUED)
+  /// Waktu status terakhir berubah (kartu Kanban: "sejak …").
+  statusAt       DateTime        @default(now())
+  promisedAt     DateTime?
+  startedAt      DateTime?
+  readyAt        DateTime?
+  pickedUpAt     DateTime?
+  pickedUpUnpaid Boolean         @default(false)
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  booking    Booking?
+  mechanics  WorkOrderMechanic[]
+  events     WorkOrderEvent[]
+  inspection Inspection?
+  estimates  Estimate[]
+
+  @@index([status, statusAt])
+  @@index([customerId])
+  @@index([vehicleId])
+  @@map("work_order")
+}
+
+model WorkOrderMechanic {
+  workOrderId String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([workOrderId, userId])
+  @@index([userId])
+  @@map("work_order_mechanic")
+}
+
+model WorkOrderEvent {
+  id          String             @id @default(cuid())
+  workOrderId String
+  workOrder   WorkOrder          @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  at          DateTime           @default(now())
+  type        WorkOrderEventType
+  fromStatus  WorkOrderStatus?
+  toStatus    WorkOrderStatus?
+  note        String?
+  /// Tampil di timeline /s/.
+  isPublic    Boolean            @default(false)
+  actorId     String?
+
+  @@index([workOrderId, at])
+  @@map("work_order_event")
+}
+
+model Inspection {
+  id              String    @id @default(cuid())
+  workOrderId     String    @unique
+  workOrder       WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  templateVersion Int
+  completedAt     DateTime?
+  completedById   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  items InspectionItem[]
+
+  @@map("inspection")
+}
+
+model InspectionItem {
+  id           String           @id @default(cuid())
+  inspectionId String
+  inspection   Inspection       @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  group        String
+  label        String
+  status       InspectionStatus @default(NOT_CHECKED)
+  note         String?
+  measurement  String?
+  /// Media FULL (maks. 4). Thumbnail: kunci yang sama dengan akhiran -thumb.
+  mediaIds     String[]         @default([])
+  sortOrder    Int
+  updatedAt    DateTime         @updatedAt
+
+  @@index([inspectionId, sortOrder])
+  @@map("inspection_item")
+}
+
+model Estimate {
+  id            String         @id @default(cuid())
+  workOrderId   String
+  workOrder     WorkOrder      @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  round         Int
+  status        EstimateStatus @default(DRAFT)
+  sentAt        DateTime?
+  respondedAt   DateTime?
+  respondedVia  RespondedVia?
+  responderName String?
+  responderIp   String?
+  responseNote  String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  items EstimateItem[]
+
+  @@unique([workOrderId, round])
+  @@map("estimate")
+}
+
+model EstimateItem {
+  id               String           @id @default(cuid())
+  estimateId       String
+  estimate         Estimate         @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+  kind             EstimateItemKind
+  serviceItemId    String?
+  productId        String?
+  description      String
+  qty              Int              @default(1)
+  /// Rupiah. null = usulan mekanik yang belum diberi harga.
+  unitPrice        Int?
+  priority         EstimatePriority @default(RECOMMENDED)
+  inspectionItemId String?
+  decision         EstimateDecision @default(PENDING)
+  proposedById     String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([estimateId])
+  @@map("estimate_item")
 }
 
 // ── Katalog & stok ──

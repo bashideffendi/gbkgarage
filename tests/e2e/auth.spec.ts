@@ -72,7 +72,7 @@ test("command palette terbuka dengan Ctrl+K dan membuka halaman", async ({ page 
   await login(page, "OWNER");
   await expect(page.getByRole("heading", { name: "Hari Ini", exact: true })).toBeVisible();
   await page.keyboard.press("Control+K");
-  const input = page.getByPlaceholder("Ketik nama halaman atau perintah…");
+  const input = page.getByPlaceholder(/Ketik nama halaman/);
   await expect(input).toBeVisible();
   await input.fill("audit");
   await page.keyboard.press("Enter");
