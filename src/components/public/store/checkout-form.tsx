@@ -163,7 +163,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
               current={fulfillment}
               icon={<TruckIcon aria-hidden />}
               title="Kirim ke alamat"
-              body="Cek ongkir langsung, atau bengkel yang mengisi."
+              body="Cek ongkir, atau bengkel yang mengisi."
               onSelect={() => setValues((prev) => ({ ...prev, fulfillment: "SHIP" }))}
             />
           </div>
@@ -191,7 +191,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold">Ongkir</p>
-                    <p className="text-[13px] text-muted-foreground">Cek tarif ke kotamu, atau lewati dan bengkel yang mengisi ongkir.</p>
+                    <p className="text-[13px] text-muted-foreground">Cek tarif ke kotamu, atau lewati.</p>
                   </div>
                   <Button type="button" variant="outline" onClick={checkOngkir} disabled={quote.status === "loading"}>
                     {quote.status === "loading" ? <Spinner /> : <TruckIcon aria-hidden />}

@@ -33,7 +33,7 @@ export default async function ReviewsPublicPage() {
         <div className="flex flex-col items-center gap-3 rounded-xl border bg-card px-6 py-14 text-center">
           <MessageSquareQuoteIcon className="size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">Belum ada ulasan yang tayang</p>
-          <p className="max-w-sm text-sm text-muted-foreground">Setelah servis, kamu akan menerima link untuk memberi ulasan lewat WhatsApp.</p>
+          <p className="max-w-sm text-sm text-muted-foreground">Link ulasan dikirim lewat WhatsApp setelah servis.</p>
           <Button asChild className="mt-2">
             <Link href="/booking">Booking Servis</Link>
           </Button>

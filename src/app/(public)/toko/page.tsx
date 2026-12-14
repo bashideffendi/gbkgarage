@@ -27,7 +27,7 @@ export default async function StorePage() {
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14">
       <PageIntro
         title="Sparepart Daihatsu Sirion"
-        description="Pilih generasi Sirion kamu untuk melihat part yang cocok. Pesan di sini, lalu pilih dikirim ke alamatmu atau diambil di bengkel."
+        description="Pilih generasi Sirion kamu. Dikirim atau ambil di bengkel."
       >
         {site.sampleFlags.includes("catalog") ? (
           <StatusChip tone="attention" className="mt-4">
@@ -43,7 +43,7 @@ export default async function StorePage() {
           <StateBox
             icon={<PackageOpenIcon aria-hidden />}
             title="Belum ada sparepart yang dijual online"
-            body="Tanyakan ketersediaan part langsung ke bengkel."
+            body="Tanya stok lewat WhatsApp."
           />
         ) : (
           <Suspense

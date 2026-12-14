@@ -35,7 +35,7 @@ export default async function ServicesPage() {
           as="h1"
           id="layanan-judul"
           title="Servis & Harga"
-          description="Harga bertanda “mulai” bisa bertambah sesuai kondisi mobil. Biaya tambahan selalu dikonfirmasi ke kamu sebelum dikerjakan."
+          description="Harga “mulai” bisa bertambah sesuai kondisi mobil. Biaya tambahan dikonfirmasi dulu."
         >
           {site.sampleFlags.includes("catalog") ? (
             <StatusChip tone="attention" className="mt-4">
@@ -59,7 +59,7 @@ export default async function ServicesPage() {
               <WrenchIcon />
             </EmptyMedia>
             <EmptyTitle>Daftar harga sedang disiapkan.</EmptyTitle>
-            <EmptyDescription>Tanyakan harga servis langsung lewat WhatsApp, atau pilih jam servis dan tulis keluhanmu.</EmptyDescription>
+            <EmptyDescription>Tanya harga lewat WhatsApp.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row flex-wrap justify-center">
             <WaButton href={waLink} />

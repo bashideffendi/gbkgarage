@@ -10,7 +10,7 @@ export function EmptyCart() {
     <div className="grid place-items-center rounded-md border border-dashed bg-card px-6 py-20 text-center">
       <ShoppingBagIcon className="size-7 text-muted-foreground" aria-hidden />
       <p className="mt-3 font-medium">Keranjang masih kosong</p>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">Cari part berdasarkan generasi Sirion kamu, lalu tambahkan ke keranjang.</p>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">Pilih part sesuai generasi Sirion kamu.</p>
       <Button asChild className="mt-6">
         <Link href="/toko">Belanja Sparepart</Link>
       </Button>

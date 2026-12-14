@@ -81,7 +81,7 @@ export function ServicePreview({ captionClassName }: { captionClassName?: string
           </ul>
         </div>
       </div>
-      <figcaption className={cn("mt-3 text-[13px] text-muted-foreground", captionClassName)}>Contoh tampilan halaman lacak servis.</figcaption>
+      <figcaption className={cn("mt-3 text-[13px] text-muted-foreground", captionClassName)}>Contoh halaman lacak servis.</figcaption>
     </figure>
   );
 }

@@ -10,7 +10,7 @@ export default function PhotoCreditsPage() {
     <div className="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14">
       <PageIntro
         title="Kredit Foto Produk"
-        description="Foto produk contoh di toko ini berasal dari Wikimedia Commons dengan lisensi bebas. Semua foto dipotong persegi dan dikompres. Foto akan diganti dengan foto produk asli bengkel."
+        description="Foto contoh dari Wikimedia Commons (lisensi bebas). Akan diganti foto asli bengkel."
       />
       <ul className="mt-10 divide-y rounded-md border bg-card">
         {Object.entries(SAMPLE_PHOTO_CREDITS).map(([src, credit]) => (

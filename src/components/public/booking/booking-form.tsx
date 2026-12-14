@@ -132,8 +132,8 @@ export function BookingForm({
 
         <Step number={1} title="Layanan dan keluhan" id="langkah-layanan">
           <fieldset aria-describedby={errors.serviceIds ? "layanan-error" : undefined}>
-            <legend className="sr-only">Pilih layanan, boleh lebih dari satu</legend>
-            <p className="text-[13px] text-muted-foreground">Boleh pilih lebih dari satu. Kalau belum yakin, cukup tulis keluhannya.</p>
+            <legend className="sr-only">Layanan</legend>
+            <p className="text-[13px] text-muted-foreground">Boleh lebih dari satu. Belum yakin? Tulis keluhannya saja.</p>
             <div className="mt-4 space-y-5">
               {groups.map(([category, list]) => (
                 <div key={category}>
@@ -308,7 +308,7 @@ export function BookingForm({
                 <FieldError errors={[errors.year]} />
               </Field>
             </div>
-            <FieldDescription>Nomor HP hanya dipakai bengkel untuk mengabari jadwal dan progres servis.</FieldDescription>
+            <FieldDescription>Hanya untuk mengabari jadwal dan progres servis.</FieldDescription>
           </FieldGroup>
         </Step>
 
@@ -375,7 +375,7 @@ export function BookingForm({
               {isSubmitting || done ? <Spinner /> : <CalendarCheckIcon aria-hidden />}
               Kirim Booking
             </Button>
-            <p className="mt-3 text-[13px] text-muted-foreground">Booking berstatus menunggu konfirmasi sampai bengkel mengonfirmasi lewat WhatsApp.</p>
+            <p className="mt-3 text-[13px] text-muted-foreground">Bengkel mengonfirmasi booking lewat WhatsApp.</p>
           </div>
         </div>
       </aside>

@@ -58,7 +58,7 @@ export default async function BookingPage({ searchParams }: Props) {
       <div className="mt-6">
         <PageIntro
           title="Booking Servis"
-          description="Pilih layanan dan jam yang masih kosong. Setelah dikirim, kamu langsung dapat link untuk cek status booking, dan bengkel mengonfirmasi lewat WhatsApp."
+          description="Pilih layanan dan jam. Bengkel mengonfirmasi lewat WhatsApp."
         />
       </div>
 
