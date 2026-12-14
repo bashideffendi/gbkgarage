@@ -12,7 +12,7 @@ import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE } from "@/lib/labels";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
 import { countPendingBookings, countTomorrowToRemind, listTodayBookings } from "@/modules/booking/queries";
-import { getTodaySummary } from "@/modules/crm/queries";
+import { countPendingReviews, countRemindersDue, getTodaySummary } from "@/modules/crm/queries";
 import { countActiveByStatus } from "@/modules/workorder/queries";
 import { countLowStock } from "@/modules/catalog/queries";
 import { countPendingProofs } from "@/modules/invoice/queries";
@@ -28,7 +28,7 @@ export default async function TodayPage() {
   const canManage = can(user.role, "booking.read");
   const todayKey = wibDateKey(new Date());
   const isOwner = can(user.role, "finance.read");
-  const [summary, today, pending, remind, woCounts, proofs, lowStock, orders, money, month] = await Promise.all([
+  const [summary, today, pending, remind, woCounts, proofs, lowStock, orders, money, month, remindersDue, reviewsPending] = await Promise.all([
     getTodaySummary(user),
     listTodayBookings(user),
     canManage ? countPendingBookings(user) : Promise.resolve(0),
@@ -39,6 +39,8 @@ export default async function TodayPage() {
     can(user.role, "order.manage") ? countOrdersNeedingAction() : Promise.resolve(0),
     isOwner ? todayFinance(user, todayKey, addDays(todayKey, 1)) : Promise.resolve(null),
     isOwner ? profitLossReport(user, { from: monthStart(todayKey), to: addDays(todayKey, 1) }) : Promise.resolve(null),
+    countRemindersDue(user),
+    countPendingReviews(user),
   ]);
   const woColumns = KANBAN_COLUMNS.map((c) => ({ ...c, count: c.includes.reduce((n, s) => n + (woCounts.get(s) ?? 0), 0) }));
   const woTotal = woColumns.reduce((n, c) => n + c.count, 0);
@@ -71,7 +73,9 @@ export default async function TodayPage() {
         {can(user.role, "payment.write") ? <Stat label="Bukti bayar menunggu" value={proofs} href="/admin/pembayaran" tone={proofs > 0 ? "attention" : undefined} /> : null}
         {can(user.role, "order.manage") ? <Stat label="Pesanan perlu diproses" value={orders} href="/admin/pesanan" tone={orders > 0 ? "attention" : undefined} /> : null}
         {can(user.role, "catalog.write") && lowStock > 0 ? <Stat label="Stok di bawah minimum" value={lowStock} href={can(user.role, "stock.read") ? "/admin/stok" : "/admin/katalog?tab=produk"} tone="attention" /> : null}
-        {summary ? <Stat label="Pelanggan" value={summary.customers} /> : null}
+        {remindersDue > 0 ? <Stat label="Pengingat servis perlu dikirim" value={remindersDue} href="/admin/pengingat" tone="attention" /> : null}
+        {reviewsPending > 0 ? <Stat label="Ulasan menunggu moderasi" value={reviewsPending} href="/admin/ulasan" tone="attention" /> : null}
+        {summary ? <Stat label="Pelanggan" value={summary.customers} href="/admin/pelanggan" /> : null}
         {summary && !remind ? <Stat label="Kendaraan" value={summary.vehicles} /> : null}
       </div>
 

@@ -1,4 +1,4 @@
-import { BadgeCheckIcon, BoxesIcon, ChartNoAxesColumnIcon, LandmarkIcon, CalendarDaysIcon, FactoryIcon, HardHatIcon, LayoutDashboardIcon, PackageIcon, ReceiptIcon, ScrollTextIcon, ShoppingBagIcon, ShoppingCartIcon, TruckIcon, WrenchIcon, type LucideIcon } from "lucide-react";
+import { BadgeCheckIcon, BellRingIcon, MegaphoneIcon, MessageSquareQuoteIcon, UsersIcon, BoxesIcon, ChartNoAxesColumnIcon, LandmarkIcon, CalendarDaysIcon, FactoryIcon, HardHatIcon, LayoutDashboardIcon, PackageIcon, ReceiptIcon, ScrollTextIcon, ShoppingBagIcon, ShoppingCartIcon, TruckIcon, WrenchIcon, type LucideIcon } from "lucide-react";
 import { can, type Permission, type Role } from "@/lib/rbac";
 
 // Menu dashboard. Item baru ditambahkan saat fiturnya dibangun (lihat fase di SPEC 14),
@@ -22,6 +22,10 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/nota", label: "Nota", icon: ReceiptIcon, permission: "invoice.read", keywords: ["invoice", "tagihan", "piutang", "cetak"] },
   { href: "/admin/pembayaran", label: "Pembayaran", icon: BadgeCheckIcon, permission: "payment.write", keywords: ["bukti bayar", "transfer", "qris", "verifikasi"] },
   { href: "/admin/pesanan", label: "Pesanan", icon: ShoppingBagIcon, permission: "order.manage", keywords: ["toko", "order", "ongkir", "resi", "kirim"] },
+  { href: "/admin/pelanggan", label: "Pelanggan", icon: UsersIcon, permission: "customer.read", keywords: ["crm", "customer", "kontak", "segmen", "poin"] },
+  { href: "/admin/pengingat", label: "Pengingat", icon: BellRingIcon, permission: "wa.send", keywords: ["reminder", "servis berkala", "tindak lanjut", "follow up"] },
+  { href: "/admin/kampanye", label: "Kampanye", icon: MegaphoneIcon, permission: "wa.send", keywords: ["broadcast", "promo", "wa massal"] },
+  { href: "/admin/ulasan", label: "Ulasan", icon: MessageSquareQuoteIcon, permission: "review.moderate", keywords: ["review", "rating", "testimoni", "moderasi"] },
   { href: "/admin/katalog", label: "Katalog", icon: PackageIcon, permission: "catalog.write", keywords: ["jasa", "part", "produk", "harga"] },
   { href: "/admin/stok", label: "Stok", icon: BoxesIcon, permission: "stock.read", keywords: ["mutasi", "opname", "reservasi", "minimum"] },
   { href: "/admin/pembelian", label: "Pembelian", icon: TruckIcon, permission: "purchase.manage", keywords: ["beli", "restock", "harga modal"] },

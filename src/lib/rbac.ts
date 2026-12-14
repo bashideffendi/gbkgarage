@@ -19,6 +19,10 @@ export const PERMISSIONS = {
   "booking.today": ALL,
   /** Kirim WA ke pelanggan dan catat di WaLog. */
   "wa.send": OWNER_ADMIN,
+  /** Moderasi ulasan (tayang/sembunyikan). */
+  "review.moderate": OWNER_ADMIN,
+  /** Anonimkan pelanggan (SPEC 10.4). */
+  "customer.anonymize": OWNER_ONLY,
   /** WO: lihat (MEKANIK hanya yang ditugaskan, difilter di query). */
   "wo.read": ALL,
   /** WO: check-in, tugaskan mekanik, batalkan, Cek akhir → Siap diambil. */

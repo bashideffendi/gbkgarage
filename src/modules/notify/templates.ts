@@ -64,6 +64,31 @@ export const WA_TEMPLATES = {
     vars: ["nama", "nomor_pesanan", "jam_buka", "link"],
     text: "Pesanan {nomor_pesanan} sudah siap diambil di GBK Garage. Jam buka: {jam_buka}. Detail: {link}",
   },
+  follow_up: {
+    label: "Tindak lanjut H+3",
+    vars: ["nama", "plat", "tanggal", "link"],
+    text: "Halo {nama}, bagaimana kondisi {plat} setelah servis tanggal {tanggal}? Kalau ada yang terasa kurang pas, balas pesan ini. Ulasan singkat juga bisa diisi di {link}.",
+  },
+  service_due: {
+    label: "Pengingat servis berkala",
+    vars: ["nama", "plat", "tanggal_terakhir", "odometer_terakhir", "perkiraan", "link_booking"],
+    text: "Halo {nama}, servis terakhir {plat} tanggal {tanggal_terakhir} di {odometer_terakhir} km. Servis berikutnya diperkirakan sekitar {perkiraan}. Pilih jadwal di {link_booking} atau balas pesan ini.",
+  },
+  declined_work: {
+    label: "Pekerjaan tertunda",
+    vars: ["nama", "plat", "tanggal", "daftar_pekerjaan", "link_booking"],
+    text: "Halo {nama}, saat servis {tanggal} ada pekerjaan yang ditunda untuk {plat}: {daftar_pekerjaan}. Kalau ingin dijadwalkan, pilih waktu di {link_booking}.",
+  },
+  customer_card: {
+    label: "Kartu pelanggan",
+    vars: ["nama", "plat", "link"],
+    text: "Ini kartu pelanggan GBK Garage untuk {plat}. Riwayat servis dan poin bisa dilihat di {link}. Link ini khusus untuk kamu, jangan dibagikan.",
+  },
+  campaign_general: {
+    label: "Kampanye umum",
+    vars: ["nama", "plat", "link_booking"],
+    text: "Halo {nama}, GBK Garage masih punya slot servis kosong minggu ini untuk {plat}. Pilih jadwal di {link_booking} atau balas pesan ini.",
+  },
 } as const satisfies Record<string, { label: string; vars: readonly string[]; text: string }>;
 
 export type WaTemplateKey = keyof typeof WA_TEMPLATES;

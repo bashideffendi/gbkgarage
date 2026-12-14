@@ -6,6 +6,7 @@ import { waLinkFor } from "@/components/public/public-shell";
 import { ServicePreview } from "@/components/public/service-preview";
 import { ProductGrid } from "@/components/public/store/store-browser";
 import { JsonLd } from "@/components/public/json-ld";
+import { ReviewCard, Stars } from "@/components/public/reviews";
 import { LocationBlock, SectionHeading, ServiceGroup } from "@/components/public/sections";
 import { Button } from "@/components/ui/button";
 import { PlateChip } from "@/components/ui/plate-chip";
@@ -13,6 +14,7 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { siteConfig } from "@/config/site";
 import { autoRepairJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { listPublishedReviews } from "@/modules/crm/portal";
 import { filterProducts, shortGenerationLabel } from "@/modules/catalog/compat";
 import { groupByCategory, listWebsiteServices } from "@/modules/catalog/queries";
 import { listStoreCatalog, type StoreProduct } from "@/modules/catalog/store-queries";
@@ -57,7 +59,7 @@ function pickFeatured(products: StoreProduct[], count: number) {
 }
 
 export default async function HomePage() {
-  const [site, services, catalog] = await Promise.all([getPublicSiteState(), listWebsiteServices(), listStoreCatalog()]);
+  const [site, services, catalog, reviews] = await Promise.all([getPublicSiteState(), listWebsiteServices(), listStoreCatalog(), listPublishedReviews(12)]);
   const { business, schedule, generations, sampleFlags } = site;
   const city = business?.city ?? siteConfig.city;
   const waLink = waLinkFor(site, WA_MESSAGE);
@@ -251,6 +253,40 @@ export default async function HomePage() {
             <Button asChild variant="outline" className="mt-4">
               <Link href="/booking">
                 Pilih layanan dan jam servis <ArrowRightIcon aria-hidden />
+              </Link>
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Ulasan terpilih: hanya yang berkomentar, tiga terbaru. */}
+      {reviews.items.some((r) => r.comment) ? (
+        <section aria-labelledby="ulasan-judul" className="border-b">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading id="ulasan-judul" title="Kata pelanggan" />
+              {reviews.average !== null ? (
+                <Link href="/ulasan" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+                  <Stars rating={Math.round(reviews.average)} />
+                  <span className="tabular">
+                    {reviews.average.toLocaleString("id-ID", { minimumFractionDigits: 1 })} dari {reviews.count.toLocaleString("id-ID")} ulasan
+                  </span>
+                </Link>
+              ) : null}
+            </div>
+            <ul className="mt-8 grid gap-4 md:grid-cols-3">
+              {reviews.items
+                .filter((r) => r.comment)
+                .slice(0, 3)
+                .map((r) => (
+                  <li key={r.id}>
+                    <ReviewCard review={r} />
+                  </li>
+                ))}
+            </ul>
+            <Button asChild variant="outline" className="mt-6">
+              <Link href="/ulasan">
+                Semua ulasan <ArrowRightIcon aria-hidden />
               </Link>
             </Button>
           </div>

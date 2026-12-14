@@ -356,3 +356,43 @@ for (const size of SIZES) {
     await shot("keuangan-dialog-pengeluaran");
   });
 }
+
+for (const size of [
+  { name: "360", width: 360, height: 780 },
+  { name: "1440", width: 1440, height: 900 },
+]) {
+  test(`screenshot crm ${size.name}px`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const shot = (label: string) => page.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
+    const noHScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+    // Halaman publik dulu (tanpa login).
+    await page.goto("/ulasan");
+    await expect(page.getByRole("heading", { name: "Ulasan pelanggan" })).toBeVisible();
+    await noHScroll();
+    await shot("ulasan-publik");
+    await login(page, "OWNER");
+    for (const [path, label, ready] of [
+      ["/admin/pelanggan", "crm-pelanggan", "Semua"],
+      ["/admin/pengingat?tab=riwayat", "crm-pengingat", "Riwayat"],
+      ["/admin/kampanye", "crm-kampanye", "Tidak datang > 6 bulan"],
+      ["/admin/ulasan?tab=PUBLISHED", "crm-ulasan", "Tayang"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByText(ready).first()).toBeVisible();
+      await noHScroll();
+      await shot(label);
+    }
+    await page.goto("/admin/pelanggan");
+    await page.getByRole("main").getByRole("listitem").first().getByRole("link").click();
+    await expect(page.getByRole("heading", { name: "Riwayat servis" })).toBeVisible();
+    await noHScroll();
+    await shot("crm-profil");
+    // Kartu pelanggan /k/ dari link di profil.
+    const href = await page.getByRole("link", { name: "Buka kartu" }).getAttribute("href");
+    await page.goto(href!);
+    await expect(page.getByText("Poin kamu")).toBeVisible();
+    await noHScroll();
+    await shot("kartu-pelanggan");
+  });
+}

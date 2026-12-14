@@ -7,6 +7,7 @@ import { deleteObject, isStorageConfigured } from "@/lib/storage";
 import { release } from "@/lib/stock";
 import { addDays } from "@/modules/booking/service";
 import { deliverPush, notifyRoles, type Note } from "@/modules/notify/service";
+import { generateReminders, type ReminderRun } from "@/modules/crm/reminders";
 import { morningSummaryText, type DailySummary } from "./service";
 
 // Tugas harian 06.00 WIB (SPEC 9). Idempoten: tercatat di CronRun(job, runDate), dan setiap langkah aman diulang.
@@ -20,6 +21,7 @@ export type DailyResult = DailySummary & {
   rateLimitsDeleted: number;
   orphanMediaDeleted: number;
   summaryPushed: boolean;
+  reminders?: ReminderRun;
   skipped?: boolean;
 };
 
@@ -71,13 +73,14 @@ async function summarize(now: Date): Promise<DailySummary> {
   const tomorrow = addDays(today, 1);
   const dayAfter = addDays(today, 2);
   const active = { in: ["PENDING", "CONFIRMED"] as ("PENDING" | "CONFIRMED")[] };
-  const [bookingsToday, pendingBookings, bookingsTomorrow, low] = await Promise.all([
+  const [bookingsToday, pendingBookings, bookingsTomorrow, low, remindersQueued] = await Promise.all([
     db.booking.count({ where: { status: active, slotStart: { gte: wibToUtc(today, "00:00"), lt: wibToUtc(tomorrow, "00:00") } } }),
     db.booking.count({ where: { status: "PENDING", slotStart: { gte: now } } }),
     db.booking.count({ where: { status: active, slotStart: { gte: wibToUtc(tomorrow, "00:00"), lt: wibToUtc(dayAfter, "00:00") } } }),
     db.$queryRaw<{ n: bigint }[]>(Prisma.sql`SELECT COUNT(*)::bigint AS n FROM product WHERE active AND "minStock" > 0 AND "onHand" < "minStock"`),
+    db.serviceReminder.count({ where: { status: "QUEUED", dueDate: { lt: wibToUtc(addDays(today, 8), "00:00") } } }),
   ]);
-  return { bookingsToday, pendingBookings, bookingsTomorrow, lowStock: Number(low[0]?.n ?? 0) };
+  return { bookingsToday, pendingBookings, bookingsTomorrow, lowStock: Number(low[0]?.n ?? 0), remindersQueued };
 }
 
 export async function runDaily(now = new Date()): Promise<DailyResult> {
@@ -94,12 +97,13 @@ export async function runDaily(now = new Date()): Promise<DailyResult> {
 
   const expiredOrders = await expireOrders(now);
   const { rateLimitsDeleted, orphanMediaDeleted } = await cleanup(now);
+  const reminders = await generateReminders(now);
   const summary = await summarize(now);
   const text = morningSummaryText(summary);
 
   // Push ringkasan + penanda selesai dalam satu transaksi: run ulang di hari yang sama tidak mengirim dua kali.
   let note = null as Note | null;
-  const result: DailyResult = { runDate, ...summary, expiredOrders, rateLimitsDeleted, orphanMediaDeleted, summaryPushed: false };
+  const result: DailyResult = { runDate, ...summary, expiredOrders, rateLimitsDeleted, orphanMediaDeleted, summaryPushed: false, reminders };
   await db.$transaction(async (tx) => {
     const claimed = await tx.cronRun.updateMany({ where: { job: DAILY_JOB, runDate, finishedAt: null }, data: { finishedAt: new Date() } });
     if (claimed.count === 0) return;

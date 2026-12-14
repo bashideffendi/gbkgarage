@@ -27,6 +27,9 @@ export function SiteFooter({ name, fullName, address }: { name: string; fullName
           <p className="font-medium text-foreground">Lainnya</p>
           <ul className="mt-3 space-y-2">
             <li>
+              <FooterLink href="/ulasan">Ulasan pelanggan</FooterLink>
+            </li>
+            <li>
               <FooterLink href="/keranjang">Keranjang</FooterLink>
             </li>
             <li>

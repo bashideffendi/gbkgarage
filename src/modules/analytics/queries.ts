@@ -13,7 +13,7 @@ const TZ = "Asia/Jakarta";
 export async function operationalStats(user: AuthUser, period: P) {
   assertCan(user, "analytics.read");
   const range = periodBounds(period);
-  const [unitsMonthly, sources, bookings, stages, estimate, services, parts, customers] = await Promise.all([
+  const [unitsMonthly, sources, bookings, stages, estimate, services, parts, customers, rating, reminders] = await Promise.all([
     // Unit masuk per bulan (WO yang tidak dibatalkan), dipisah dari booking vs walk-in.
     db.$queryRaw<Array<{ m: string; booking: bigint; walkin: bigint }>>(Prisma.sql`
       SELECT to_char(date_trunc('month', w."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE ${TZ}), 'YYYY-MM-DD') AS m,
@@ -54,6 +54,9 @@ export async function operationalStats(user: AuthUser, period: P) {
       )
       SELECT COUNT(*) FILTER (WHERE f.first_at >= ${range.gte}) AS fresh, COUNT(*) FILTER (WHERE f.first_at < ${range.gte}) AS returning
       FROM active a JOIN first f ON f."customerId" = a."customerId"`),
+    db.review.aggregate({ where: { submittedAt: range, rating: { not: null } }, _avg: { rating: true }, _count: true }),
+    // Pengingat yang dikirim di periode: berapa yang berujung servis/booking.
+    db.serviceReminder.groupBy({ by: ["status"], where: { sentAt: range }, _count: true }),
   ]);
   const months = monthsIn({ key: "", label: "", ...period }).map((m) => {
     const r = unitsMonthly.find((u) => u.m === m);
@@ -75,6 +78,12 @@ export async function operationalStats(user: AuthUser, period: P) {
     topServices: services.map((s) => ({ name: s.name, n: Number(s.n) })),
     topParts: parts.map((s) => ({ name: s.name, n: Number(s.n) })),
     customers: { fresh: Number(cust?.fresh ?? 0), returning: Number(cust?.returning ?? 0) },
+    rating: { average: rating._avg.rating === null ? null : Math.round(rating._avg.rating * 10) / 10, n: rating._count },
+    reminders: (() => {
+      const sent = reminders.reduce((n, r) => n + r._count, 0);
+      const booked = reminders.find((r) => r.status === "BOOKED")?._count ?? 0;
+      return { sent, booked, rate: sent === 0 ? null : Math.round((booked / sent) * 1000) / 10 };
+    })(),
   };
 }
 export type OperationalStats = Awaited<ReturnType<typeof operationalStats>>;

@@ -210,6 +210,7 @@ export async function changeWoStatus(input: unknown): Promise<ActionResult<{ sta
       if (data.to === "DONE") {
         patch.pickedUpAt = now;
         patch.tokenExpiresAt = woTokenExpiry(now);
+        await markVehicleServiced(tx, wo.id, now);
       }
       if (data.to === "CANCELLED") {
         await release(tx, "WORKORDER", wo.id);
@@ -240,6 +241,12 @@ async function assertCanFinish(tx: Tx, woId: string) {
   );
 }
 
+/** Servis terakhir kendaraan = saat WO selesai (dipakai pengingat servis, SPEC 6.9). */
+async function markVehicleServiced(tx: Tx, workOrderId: string, now: Date) {
+  const wo = await tx.workOrder.findUnique({ where: { id: workOrderId }, select: { vehicleId: true } });
+  if (wo) await tx.vehicle.update({ where: { id: wo.vehicleId }, data: { lastServiceAt: now } });
+}
+
 /** Mobil diambil sebelum lunas: WO selesai, nota tetap jadi piutang. */
 export async function pickUpUnpaid(input: unknown): Promise<ActionResult<null>> {
   const res = await runAction({
@@ -254,6 +261,7 @@ export async function pickUpUnpaid(input: unknown): Promise<ActionResult<null>> 
       if (!inv) throw new UserFacingError("Terbitkan nota dulu. Kalau sudah lunas, cukup pilih Selesai.");
       const now = new Date();
       await tx.workOrder.update({ where: { id: wo.id }, data: { pickedUpUnpaid: true, status: "DONE", statusAt: now, pickedUpAt: now, tokenExpiresAt: woTokenExpiry(now) } });
+      await markVehicleServiced(tx, wo.id, now);
       await addWoEvent(tx, { workOrderId: wo.id, type: "STATUS", actorId: user.id, fromStatus: "READY", toStatus: "DONE", isPublic: true, note: `Diambil, nota ${inv.code} belum lunas.` });
       await addWoEvent(tx, { workOrderId: wo.id, type: "NOTE", actorId: user.id, note: data.note });
       return { result: null, audit: { action: "workorder.pickup_unpaid", entity: "workorder", entityId: wo.id, diff: { invoice: inv.code, note: data.note } } };

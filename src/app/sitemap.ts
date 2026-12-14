@@ -10,6 +10,7 @@ const STATIC_PAGES: Array<{ path: string; priority: number; changeFrequency: "we
   { path: "/booking", priority: 0.9, changeFrequency: "monthly" },
   { path: "/toko", priority: 0.8, changeFrequency: "weekly" },
   { path: "/kontak", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ulasan", priority: 0.6, changeFrequency: "weekly" },
   { path: "/privasi", priority: 0.2, changeFrequency: "yearly" },
   { path: "/ketentuan", priority: 0.2, changeFrequency: "yearly" },
 ];

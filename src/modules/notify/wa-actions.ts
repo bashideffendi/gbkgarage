@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { runAction, type ActionResult } from "@/lib/action";
+import type { Tx } from "@/lib/db";
 import { db } from "@/lib/db";
 import { formatPhone } from "@/lib/phone";
 import { requirePermission } from "@/lib/session";
@@ -10,7 +11,7 @@ import { absoluteUrl } from "@/config/site";
 import { formatRupiah } from "@/lib/money";
 import { formatPlate } from "@/lib/plate";
 import { bookingWaVars } from "@/modules/booking/wa";
-import { formatDateTime, wibDateKey } from "@/lib/date";
+import { formatDateShort, formatDateTime, wibDateKey } from "@/lib/date";
 import { closingTimeOn, openingHoursText } from "@/modules/booking/service";
 import { getSetting } from "@/modules/settings/queries";
 import { SETTING_KEYS, scheduleSchema } from "@/modules/settings/schema";
@@ -18,12 +19,12 @@ import { WA_TEMPLATE_KEYS, resolveTemplate, waTemplateOverridesSchema, type WaTe
 
 // Tim menekan tombol kirim sendiri (SPEC 0, prinsip 2). Aplikasi hanya menyiapkan teks + link wa.me, lalu mencatat WaLog.
 
-const ENTITIES = ["booking", "workorder", "order"] as const;
+const ENTITIES = ["booking", "workorder", "order", "reminder", "customer", "campaign"] as const;
 
 const waTargetSchema = z.object({
   templateKey: z.enum(WA_TEMPLATE_KEYS as [WaTemplateKey, ...WaTemplateKey[]]),
   entity: z.enum(ENTITIES),
-  entityId: z.string().min(1).max(64),
+  entityId: z.string().min(1).max(130),
 });
 
 export type WaDraft = {
@@ -40,7 +41,84 @@ export type WaDraft = {
 
 type WaContext = { customer: { name: string; phone: string; waOptOut: boolean }; vars: TemplateVars };
 
+const firstName = (name: string) => name.split(" ")[0] ?? name;
+
+/** Variabel CRM dari kendaraan terakhir pelanggan (kartu, kampanye). */
+async function customerContext(customerId: string): Promise<WaContext | null> {
+  const c = await db.customer.findUnique({
+    where: { id: customerId },
+    select: {
+      name: true,
+      phone: true,
+      waOptOut: true,
+      cardToken: true,
+      vehicles: { orderBy: [{ lastServiceAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }], select: { plate: true, lastServiceAt: true, lastOdometer: true } },
+    },
+  });
+  if (!c) return null;
+  const v = c.vehicles[0];
+  return {
+    customer: c,
+    vars: {
+      nama: firstName(c.name),
+      plat: c.vehicles.map((x) => formatPlate(x.plate)).join(", "),
+      link: absoluteUrl(`/k/${c.cardToken}`),
+      link_booking: absoluteUrl("/booking"),
+      tanggal_terakhir: v?.lastServiceAt ? formatDateShort(v.lastServiceAt) : "",
+      odometer_terakhir: v?.lastOdometer ? v.lastOdometer.toLocaleString("id-ID") : "",
+      perkiraan: "dalam waktu dekat",
+    },
+  };
+}
+
+async function reminderContext(id: string): Promise<WaContext | null> {
+  const r = await db.serviceReminder.findUnique({
+    where: { id },
+    select: {
+      kind: true,
+      dueDate: true,
+      customer: { select: { name: true, phone: true, waOptOut: true } },
+      vehicle: { select: { plate: true, lastServiceAt: true, lastOdometer: true } },
+      workOrderId: true,
+    },
+  });
+  if (!r) return null;
+  const wo = r.workOrderId
+    ? await db.workOrder.findUnique({
+        where: { id: r.workOrderId },
+        select: {
+          token: true,
+          pickedUpAt: true,
+          review: { select: { token: true, status: true, tokenExpiresAt: true } },
+          estimates: { where: { respondedAt: { not: null } }, orderBy: { round: "desc" }, select: { respondedAt: true, items: { where: { decision: "DECLINED" }, select: { description: true } } } },
+        },
+      })
+    : null;
+  const declined = wo?.estimates.flatMap((e) => e.items.map((i) => i.description)) ?? [];
+  const reviewOpen = wo?.review && wo.review.status === "AWAITING" && wo.review.tokenExpiresAt > new Date();
+  return {
+    customer: r.customer,
+    vars: {
+      nama: firstName(r.customer.name),
+      plat: formatPlate(r.vehicle.plate),
+      tanggal: wo?.pickedUpAt ? formatDateShort(wo.pickedUpAt) : wo?.estimates[0]?.respondedAt ? formatDateShort(wo.estimates[0].respondedAt) : "",
+      link: reviewOpen ? absoluteUrl(`/r/${wo!.review!.token}`) : wo ? absoluteUrl(`/s/${wo.token}`) : "",
+      link_booking: absoluteUrl("/booking"),
+      tanggal_terakhir: r.vehicle.lastServiceAt ? formatDateShort(r.vehicle.lastServiceAt) : "",
+      odometer_terakhir: r.vehicle.lastOdometer ? r.vehicle.lastOdometer.toLocaleString("id-ID") : "",
+      perkiraan: formatDateShort(r.dueDate),
+      daftar_pekerjaan: [...new Set(declined)].slice(0, 5).join(", "),
+    },
+  };
+}
+
 async function loadContext(entity: (typeof ENTITIES)[number], entityId: string): Promise<WaContext | null> {
+  if (entity === "reminder") return reminderContext(entityId);
+  if (entity === "customer") return customerContext(entityId);
+  if (entity === "campaign") {
+    const [, customerId] = entityId.split(":");
+    return customerId ? customerContext(customerId) : null;
+  }
   if (entity === "booking") {
     const booking = await db.booking.findUnique({
       where: { id: entityId },
@@ -183,6 +261,30 @@ export async function prepareWa(input: unknown): Promise<ActionResult<WaDraft>> 
   }
 }
 
+/** Pelanggan pemilik entitas. Untuk pengingat & kampanye, statusnya sekaligus ditandai terkirim. */
+async function ownerOf(tx: Tx, entity: (typeof ENTITIES)[number], entityId: string, userId: string): Promise<{ customerId: string } | null> {
+  const now = new Date();
+  switch (entity) {
+    case "booking":
+      return tx.booking.findUnique({ where: { id: entityId }, select: { customerId: true } });
+    case "order":
+      return tx.order.findUnique({ where: { id: entityId }, select: { customerId: true } });
+    case "workorder":
+      return tx.workOrder.findUnique({ where: { id: entityId }, select: { customerId: true } });
+    case "customer":
+      return tx.customer.findUnique({ where: { id: entityId }, select: { id: true } }).then((c) => (c ? { customerId: c.id } : null));
+    case "reminder": {
+      await tx.serviceReminder.updateMany({ where: { id: entityId, status: "QUEUED" }, data: { status: "SENT", sentAt: now, sentById: userId } });
+      return tx.serviceReminder.findUnique({ where: { id: entityId }, select: { customerId: true } });
+    }
+    case "campaign": {
+      const [campaignId = "", customerId = ""] = entityId.split(":");
+      await tx.campaignRecipient.updateMany({ where: { campaignId, customerId, status: "QUEUED" }, data: { status: "SENT", sentAt: now } });
+      return { customerId };
+    }
+  }
+}
+
 /** Catat bahwa tim mengirim (atau menyalin) pesan WA. */
 export async function logWaSent(input: unknown) {
   return runAction({
@@ -190,12 +292,7 @@ export async function logWaSent(input: unknown) {
     schema: waTargetSchema,
     permission: "wa.send",
     run: async ({ tx, data, user }) => {
-      const owner =
-        data.entity === "booking"
-          ? await tx.booking.findUnique({ where: { id: data.entityId }, select: { customerId: true } })
-          : data.entity === "order"
-            ? await tx.order.findUnique({ where: { id: data.entityId }, select: { customerId: true } })
-            : await tx.workOrder.findUnique({ where: { id: data.entityId }, select: { customerId: true } });
+      const owner = await ownerOf(tx, data.entity, data.entityId, user.id);
       const log = await tx.waLog.create({
         data: { templateKey: data.templateKey, customerId: owner?.customerId ?? null, entity: data.entity, entityId: data.entityId, sentById: user.id },
         select: { id: true },

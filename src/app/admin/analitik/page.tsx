@@ -94,11 +94,13 @@ export default async function AnalyticsPage({ searchParams }: Props) {
     }
     return (
       <div className="space-y-6">
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           <Kpi label="Unit masuk" value={s.units.total.toLocaleString("id-ID")} delta={units} deltaText={signedNum(units.diff)} hint={`${s.units.booking} booking · ${s.units.walkin} walk-in`} />
           <Kpi label="Tingkat kedatangan booking" value={pct(s.arrival.rate)} delta={arrival} deltaText={arrival ? signedNum(arrival.diff, " poin") : undefined} hint={`n = ${s.arrival.n} booking · ${s.arrival.noShow} tidak datang`} />
           <Kpi label="Item estimasi disetujui" value={pct(s.approval.rate)} delta={approval} deltaText={approval ? signedNum(approval.diff, " poin") : undefined} hint={`n = ${s.approval.n} item`} />
           <Kpi label="Pelanggan baru" value={s.customers.fresh.toLocaleString("id-ID")} delta={newCust} deltaText={signedNum(newCust.diff)} hint={`${s.customers.returning} pelanggan kembali`} />
+          <Kpi label="Rata-rata rating" value={s.rating.average === null ? "—" : `${s.rating.average.toLocaleString("id-ID", { minimumFractionDigits: 1 })} / 5`} hint={`n = ${s.rating.n} ulasan`} />
+          <Kpi label="Pengingat jadi servis" value={pct(s.reminders.rate)} hint={`${s.reminders.booked} dari ${s.reminders.sent} pengingat terkirim`} />
         </dl>
         <section aria-labelledby="unit" className="space-y-2 rounded-md border bg-card p-3 sm:p-4">
           <ChartHeading id="unit" title="Unit masuk per bulan" n={`n = ${s.units.total} WO`} />

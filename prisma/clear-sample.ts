@@ -27,6 +27,11 @@ async function main() {
     await tx.order.updateMany({ where: { invoiceId: { in: invoiceIds } }, data: { invoiceId: null } });
     const invoices = await tx.invoice.deleteMany({ where: { id: { in: invoiceIds } } });
     await tx.stockReservation.deleteMany({ where: { refType: "WORKORDER", refId: { in: woIds } } });
+    // CRM (F6): ulasan & pengingat contoh. Kampanye yang penerimanya habis ikut dihapus.
+    const reviews = await tx.review.deleteMany({ where: { OR: [{ customerId: sample }, { workOrderId: { in: woIds } }] } });
+    await tx.serviceReminder.deleteMany({ where: { OR: [{ customerId: sample }, { vehicleId: sample }, { workOrderId: { in: woIds } }] } });
+    await tx.campaignRecipient.deleteMany({ where: { customerId: sample } });
+    await tx.campaign.deleteMany({ where: { recipients: { none: {} } } });
     // File di bucket untuk media ini ikut terhapus oleh pembersihan media yatim (cron harian).
     await tx.media.updateMany({ where: { ownerType: "workorder", ownerId: { in: woIds } }, data: { confirmedAt: null, ownerId: null, ownerType: null } });
     const workOrders = await tx.workOrder.deleteMany({ where: { id: { in: woIds } } });
@@ -61,7 +66,7 @@ async function main() {
     await tx.expenseCategory.deleteMany({ where: { id: sample, expenses: { none: {} } } });
     // Rekening contoh dihapus kalau sudah tidak dipakai. "Kas Tunai" (smp_acc_kas) sengaja dipertahankan: kasir butuh akun tunai.
     await tx.cashAccount.deleteMany({ where: { id: sample, NOT: { id: "smp_acc_kas" }, entries: { none: {} } } });
-    return { expenses: expenses.count, purchases: purchases.count, invoices: invoices.count, cashEntries: cash.count, workOrders: workOrders.count, bookings: bookings.count, orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
+    return { reviews: reviews.count, expenses: expenses.count, purchases: purchases.count, invoices: invoices.count, cashEntries: cash.count, workOrders: workOrders.count, bookings: bookings.count, orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
   });
   console.log("Data contoh dihapus:", result);
 }

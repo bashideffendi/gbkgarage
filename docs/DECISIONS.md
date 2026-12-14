@@ -2,6 +2,22 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## F6 selesai: CRM, loyalti, ulasan (14 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D86 | **Pengingat servis disimpan di tabel `ServiceReminder`** (jenis `PERIODIC` / `FOLLOW_UP` / `DECLINED_WORK`) dengan kunci unik (kendaraan, jenis, tanggal jatuh tempo). Cron harian mengisinya lewat `createMany skipDuplicates` dalam satu transaksi. Menjalankannya dua kali tidak menambah baris (integration test `crm-reminders`). | SPEC 6.9 dan kriteria F6: cron idempoten. |
+| D87 | **Jatuh tempo berkala = 6 bulan atau 5.000 km, mana yang lebih dulu.** Kilometer diperkirakan dari rata-rata km/hari riwayat odometer, minimal 2 catatan berjarak 7 hari. Pengingat masuk antrean 7 hari sebelum jatuh tempo. Yang terlambat lebih dari 60 hari tidak dibuat, karena sudah masuk segmen "Tidak datang > 6 bulan". `vehicle.lastServiceAt` diisi saat WO selesai/diambil. | Pengingat untuk servis yang sudah lama lewat lebih cocok dikirim lewat kampanye. |
+| D88 | **Pengingat antre ditutup otomatis (`BOOKED`)** kalau kendaraan sudah punya WO yang lebih baru dari WO sumber pengingat, atau booking yang akan datang. Perbandingannya memakai WO sumber, bukan jam pengingat dibuat. Tindak lanjut H+3 dibuat untuk WO yang diambil 3–10 hari lalu (ada jendela susulan 7 hari kalau cron sempat tidak jalan). Pekerjaan tertunda dibuat 30 hari setelah estimasi ditolak. | Pengingat tidak boleh terkirim ke pelanggan yang sudah kembali. Jendela susulan menutup celah kalau GitHub Actions sempat gagal. |
+| D89 | **Pengiriman tetap manual lewat `wa.me`** (WaSendDialog). Saat pesan dicatat, pengingat atau penerima kampanye otomatis ditandai `SENT`. Pelanggan `waOptOut` tidak masuk antrean maupun kampanye. | Tanpa WhatsApp API berbayar (CLAUDE.md). |
+| D90 | **Kampanye = snapshot penerima dari satu segmen saat dibuat** (maks. 500 orang), lalu dikirim satu per satu dengan progres tersimpan. Segmennya: jatuh tempo servis, tidak datang > 6 bulan, punya pekerjaan tertunda, dan pelanggan baru (kunjungan pertama dalam 30 hari terakhir). | Segmen berubah setiap hari, jadi daftar penerima dikunci supaya progresnya jelas. |
+| D91 | **Ulasan dibuat oleh cron bersama tindak lanjut**: satu `Review` `AWAITING` per WO, token 32+ karakter, berlaku 30 hari. Link `/r/` ikut dalam template `follow_up`. Kiriman pelanggan masuk `PENDING`, lalu ditayangkan atau disembunyikan oleh OWNER/ADMIN. Ulasan hanya bisa tayang kalau pelanggan mencentang izin. Nama yang tampil disingkat ("Budi S."). Plat dan nomor HP tidak pernah tampil. | SPEC 7.8. Privasi pelanggan dan moderasi sebelum tayang. |
+| D92 | **`/ulasan` dan bagian "Kata pelanggan" di beranda memakai ISR 5 menit** dan di-`revalidatePath` saat moderasi. Rata-rata rating dihitung dari ulasan yang tayang. Analitik menampilkan rata-rata rating semua ulasan yang masuk di periode itu (n disertakan) dan persentase pengingat terkirim yang berujung servis. | Halaman publik statis (batasan Railway). |
+| D93 | **Kartu pelanggan `/k/`**: kendaraan, perkiraan servis berikutnya, odometer, riwayat 10 WO terakhir (link `/s/` hanya kalau tokennya masih berlaku), poin dan nilainya, serta QR berisi link kartu itu sendiri. QR ini bisa discan dengan kamera HP mana pun di bengkel. Link bisa diganti (rotate) oleh admin. | SPEC 4.2. QR dengan isi internal butuh pemindai khusus, padahal kartunya dibuka pelanggan. |
+| D94 | **Anonimkan pelanggan (OWNER)** mengganti nama, HP, email, alamat, catatan, dan tag secara permanen, mengaktifkan `waOptOut`, dan memutar token kartu. Riwayat transaksi tetap ada untuk laporan. | Hak hapus data pribadi tanpa merusak pembukuan. |
+| D95 | **Seed contoh F6**: ulasan untuk ±35% WO selesai (sebagian masih menunggu moderasi), riwayat pengingat berkala (`SENT`/`BOOKED`), dan poin `EARN` untuk nota contoh yang lunas. Semua idempoten dan memakai ID `smp_*`. `db:clear-sample` ikut menghapusnya. Antrean pengingat hari ini dibuat oleh cron, bukan oleh seed. | Halaman CRM perlu isi untuk prototipe dan screenshot. |
+| D96 | **Shortcut baru**: `g c` membuka Pelanggan dan `g r` membuka Pengingat. "Hari Ini" menampilkan jumlah pengingat yang perlu dikirim dan ulasan yang menunggu moderasi. Nama pelanggan di detail WO menaut ke profilnya. | SPEC 7.11. |
+
 ## F5 selesai: keuangan & analitik (14 Des 2026)
 
 | # | Keputusan | Alasan |

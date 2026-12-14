@@ -22,7 +22,7 @@ test("OWNER masuk, melihat banner prototipe, dan membuka audit log", async ({ pa
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Hari Ini", exact: true })).toBeVisible();
   await expect(page.getByText("Mode prototipe.")).toBeVisible();
-  await expect(page.getByText("Pelanggan", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Pelanggan", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Audit log" }).click();
   await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();

@@ -10,7 +10,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { logWaSent, prepareWa, type WaDraft } from "@/modules/notify/wa-actions";
 import type { WaTemplateKey } from "@/modules/notify/templates";
 
-type Target = { templateKey: WaTemplateKey; entity: "booking" | "workorder" | "order"; entityId: string };
+export type WaTarget = { templateKey: WaTemplateKey; entity: "booking" | "workorder" | "order" | "reminder" | "customer" | "campaign"; entityId: string };
+type Target = WaTarget;
 
 /**
  * Pratinjau pesan WA lalu tim yang menekan kirim (SPEC 0, prinsip 2). Setiap kirim/salin dicatat di WaLog.

@@ -188,7 +188,13 @@ export default async function WoDetailPage({ params }: Props) {
           <section aria-label="Info WO" className="rounded-md border bg-card text-sm">
             <dl className="divide-y">
               <Row label="Pelanggan">
-                {wo.customer.name}
+                {can(user.role, "customer.read") ? (
+                  <Link href={`/admin/pelanggan/${wo.customer.id}`} className="hover:underline">
+                    {wo.customer.name}
+                  </Link>
+                ) : (
+                  wo.customer.name
+                )}
                 {wo.customer.phone ? <span className="block text-muted-foreground tabular">{formatPhone(wo.customer.phone)}</span> : null}
               </Row>
               <Row label="Odometer">

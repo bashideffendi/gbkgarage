@@ -7,6 +7,7 @@ import { SETTING_KEYS } from "@/modules/settings/schema";
 import type { Role } from "@/lib/rbac";
 import { buildSampleCustomers } from "./seed/sample/people";
 import { sampleProductCategories, sampleProducts } from "./seed/sample/products";
+import { seedCrm } from "./seed/sample/crm";
 import { seedHistory } from "./seed/sample/history";
 import { sampleServices } from "./seed/sample/services";
 import * as sample from "./seed/sample/settings";
@@ -170,6 +171,8 @@ async function main() {
   // Riwayat 12 bulan untuk laporan keuangan & analitik (F5).
   const history = await seedHistory(db);
   console.log(history.skipped ? "Riwayat contoh: sudah ada" : "Riwayat contoh:", history.skipped ? "" : history);
+  // Ulasan & riwayat pengingat (F6). Antrean pengingat hari ini dibuat oleh cron harian, bukan seed.
+  console.log("CRM contoh:", await seedCrm(db));
 }
 
 main()

@@ -219,6 +219,34 @@ enum CashEntryKind {
   ADJUSTMENT
 }
 
+enum ReviewStatus {
+  /// Link ulasan sudah dibuat, pelanggan belum mengisi.
+  AWAITING
+  /// Sudah diisi, menunggu moderasi.
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+enum ReminderKind {
+  PERIODIC
+  FOLLOW_UP
+  DECLINED_WORK
+}
+
+enum ReminderStatus {
+  QUEUED
+  SENT
+  BOOKED
+  SKIPPED
+}
+
+enum RecipientStatus {
+  QUEUED
+  SENT
+  SKIPPED
+}
+
 enum PointReason {
   EARN
   REDEEM
@@ -453,6 +481,9 @@ model Customer {
   workOrders         WorkOrder[]
   invoices           Invoice[]
   points             PointEntry[]
+  reviews            Review[]
+  reminders          ServiceReminder[]
+  campaignRecipients CampaignRecipient[]
 
   @@index([name])
   @@map("customer")
@@ -476,6 +507,7 @@ model Vehicle {
 
   bookings   Booking[]
   workOrders WorkOrder[]
+  reminders  ServiceReminder[]
 
   @@index([customerId])
   @@map("vehicle")
@@ -578,6 +610,7 @@ model WorkOrder {
   inspection Inspection?
   estimates  Estimate[]
   invoices   Invoice[]
+  review     Review?
 
   @@index([status, statusAt])
   @@index([customerId])
@@ -812,6 +845,7 @@ model Order {
   updatedAt      DateTime    @updatedAt
 
   items  OrderItem[]
+  review Review?
 
   @@index([status, createdAt])
   @@index([customerId])
@@ -1098,4 +1132,87 @@ model Expense {
 
   @@index([date])
   @@map("expense")
+}
+
+// ── Ulasan, pengingat, kampanye (F6) ──
+
+model Review {
+  id             String       @id @default(cuid())
+  /// Token portal /r/ (lib/token.ts), berlaku 30 hari.
+  token          String       @unique
+  tokenExpiresAt DateTime
+  workOrderId    String?      @unique
+  workOrder      WorkOrder?   @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  orderId        String?      @unique
+  order          Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  customerId     String
+  customer       Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  rating         Int?
+  comment        String?
+  /// Pelanggan mengizinkan ulasan tampil di website.
+  allowPublish   Boolean      @default(false)
+  status         ReviewStatus @default(AWAITING)
+  /// Nama singkat saat tayang, mis. "Budi S.".
+  publishedName  String?
+  submittedAt    DateTime?
+  moderatedById  String?
+  moderatedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([status, submittedAt])
+  @@index([customerId])
+  @@map("review")
+}
+
+model ServiceReminder {
+  id          String         @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle        @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  kind        ReminderKind
+  /// Tanggal jatuh tempo (00.00 WIB).
+  dueDate     DateTime
+  status      ReminderStatus @default(QUEUED)
+  /// WO asal (tindak lanjut / pekerjaan tertunda).
+  workOrderId String?
+  sentAt      DateTime?
+  sentById    String?
+  note        String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([vehicleId, kind, dueDate])
+  @@index([status, dueDate])
+  @@index([customerId])
+  @@map("service_reminder")
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  templateKey String
+  /// { segment } saat kampanye dibuat (penerima dibekukan saat itu).
+  filter      Json
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  recipients CampaignRecipient[]
+
+  @@map("campaign")
+}
+
+model CampaignRecipient {
+  campaignId String
+  campaign   Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  status     RecipientStatus @default(QUEUED)
+  sentAt     DateTime?
+
+  @@id([campaignId, customerId])
+  @@index([customerId])
+  @@map("campaign_recipient")
 }
