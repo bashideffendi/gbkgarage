@@ -95,7 +95,7 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
 
   // Tambah part dari katalog.
   await page.getByLabel("Cari atau tulis item").fill("Filter oli");
-  await page.getByRole("list", { name: "Saran dari katalog" }).getByRole("button", { name: /Filter oli/i }).first().click();
+  await page.getByRole("list", { name: "Saran dari katalog" }).getByRole("button", { name: /Filter oli/ }).first().click();
   await expect(draft.getByLabel("Nama item")).toHaveCount(2);
   await page.getByRole("button", { name: "Kirim estimasi" }).click();
   await expect(page.getByText(/Estimasi ronde 1 dikirim/).first()).toBeVisible();
@@ -114,7 +114,7 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
   // Default: item "Segera" tercentang. Setujui hanya Filter oli (sebagian): hapus centang jasa, centang filter.
   const urgentBox = cp.getByRole("checkbox").first();
   await urgentBox.uncheck();
-  await cp.getByRole("checkbox", { name: /Filter oli/i }).check();
+  await cp.getByRole("checkbox", { name: /Filter oli/ }).check();
   await cp.getByRole("button", { name: "Kirim jawaban" }).click();
   const dialog = cp.getByRole("dialog");
   await expect(dialog).toContainText("Setujui 1 pekerjaan senilai");

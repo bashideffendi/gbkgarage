@@ -6,7 +6,7 @@ import { login } from "./helpers";
 test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, browser }) => {
   await page.goto("/booking?layanan=ganti-oli-filter");
   await expect(page.getByRole("heading", { name: "Booking servis" })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: /Ganti oli/i })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Ganti oli/ })).toBeChecked();
 
   // Kosong → pesan di kolom yang perlu diperbaiki.
   await page.getByRole("button", { name: "Kirim booking" }).click();
@@ -68,7 +68,7 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
 
 test("pelanggan membatalkan booking dari link", async ({ page }) => {
   await page.goto("/booking");
-  await page.getByRole("checkbox", { name: /Tune up/i }).check({ force: true });
+  await page.getByRole("checkbox", { name: /Tune up/ }).check({ force: true });
   // Pilih tanggal terakhir yang buka supaya masih jauh dari batas pembatalan H-1.
   const dates = page.getByRole("radiogroup", { name: "Pilih tanggal" }).locator("label:not(:has(input[disabled]))");
   await dates.last().click();

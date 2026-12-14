@@ -308,7 +308,7 @@ for (const size of SIZES) {
     await expect(page).toHaveURL(/\/admin\/stok\/opname\//);
     await noHScroll();
     await shot("admin-opname");
-    await page.getByRole("button", { name: /Filter oli/i }).first().click();
+    await page.getByRole("button", { name: /Filter oli/ }).first().click();
     await shot("admin-opname-hitung");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Batalkan opname" }).click();
