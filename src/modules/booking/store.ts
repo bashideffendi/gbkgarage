@@ -101,10 +101,3 @@ export async function insertBooking(
   });
   return booking;
 }
-
-/** Notifikasi dashboard untuk OWNER + ADMIN aktif (satu baris per penerima, DECISIONS D6). */
-export async function notifyStaff(tx: Tx, note: { title: string; body: string; href: string | null }) {
-  const staff = await tx.user.findMany({ where: { active: true, role: { in: ["OWNER", "ADMIN"] } }, select: { id: true }, take: 20 });
-  if (staff.length === 0) return;
-  await tx.notification.createMany({ data: staff.map((u) => ({ userId: u.id, ...note })) });
-}

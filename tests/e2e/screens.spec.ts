@@ -13,6 +13,7 @@ const SIZES = [
 
 for (const size of SIZES) {
   test(`screenshot ${size.name}px`, async ({ page }) => {
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: size.width, height: size.height });
     const shot = (label: string) => page.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
 
@@ -21,12 +22,22 @@ for (const size of SIZES) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     await shot("publik-beranda");
 
+    for (const [path, label] of [
+      ["/layanan", "publik-layanan"],
+      ["/kontak", "publik-kontak"],
+      ["/ketentuan", "publik-ketentuan"],
+    ] as const) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+      await shot(label);
+    }
+
     await page.goto("/booking?layanan=servis-berkala");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     await shot("publik-booking");
 
     // Booking contoh untuk halaman /b/ dan dashboard booking.
-    await page.getByRole("radiogroup", { name: "Pilih jam" }).getByText("Tersedia").first().click();
+    await page.getByRole("radiogroup", { name: "Pilih jam" }).getByText(/^(Tersedia|Sisa \d+)$/).first().click();
     await page.getByLabel("Nama").fill("Budi Santoso");
     await page.getByLabel("Nomor HP (WhatsApp)").fill(`0857-2222-${size.width}`);
     await page.getByLabel("Plat nomor").fill(`AD ${size.width} SC`);
@@ -67,6 +78,10 @@ for (const size of SIZES) {
 
     await page.goto("/admin/booking");
     await shot("admin-booking-gelap");
+
+    await page.goto("/admin/notifikasi");
+    await expect(page.getByRole("heading", { name: "Notifikasi", exact: true })).toBeVisible();
+    await shot("admin-notifikasi-gelap");
 
     await page.goto("/admin/audit");
     await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();

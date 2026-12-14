@@ -296,3 +296,21 @@ export async function getAdminScheduleView(user: AuthUser, fromKey: string, toKe
   }
   return { schedule, days };
 }
+
+/** Daftar H-1 (SPEC 9): booking besok yang belum dikirimi WA pengingat. */
+export async function countTomorrowToRemind(user: AuthUser, now = new Date()): Promise<{ date: string; count: number }> {
+  assertCan(user, "booking.read");
+  const tomorrow = addDays(wibDateKey(now), 1);
+  const rows = await db.booking.findMany({
+    where: { status: { in: ["PENDING", "CONFIRMED"] }, slotStart: { gte: wibToUtc(tomorrow, "00:00"), lt: wibToUtc(addDays(tomorrow, 1), "00:00") } },
+    select: { id: true },
+    take: 200,
+  });
+  if (rows.length === 0) return { date: tomorrow, count: 0 };
+  const reminded = await db.waLog.findMany({
+    where: { entity: "booking", templateKey: "booking_reminder", entityId: { in: rows.map((r) => r.id) } },
+    select: { entityId: true },
+    distinct: ["entityId"],
+  });
+  return { date: tomorrow, count: rows.length - reminded.length };
+}

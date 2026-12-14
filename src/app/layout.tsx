@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: { default: siteConfig.fullName, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "GBK Garage", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -9,6 +9,8 @@ try {
 const PORT = 3100;
 const baseURL = `http://localhost:${PORT}`;
 const testDatabaseUrl = process.env.DATABASE_URL_TEST;
+/** Secret cron khusus e2e (bukan rahasia; server e2e hanya jalan lokal). */
+export const E2E_CRON_SECRET = "e2e-cron-secret-0123456789abcdef";
 
 if (!testDatabaseUrl) throw new Error("DATABASE_URL_TEST belum diatur (lihat .env.example).");
 
@@ -51,6 +53,7 @@ export default defineConfig({
       BETTER_AUTH_URL: baseURL,
       NEXT_PUBLIC_SITE_URL: baseURL,
       WA_DRY_RUN: "true",
+      CRON_SECRET: E2E_CRON_SECRET,
     },
   },
 });

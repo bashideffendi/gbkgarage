@@ -13,7 +13,7 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
   await expect(page.getByText("Isi nama minimal 2 huruf.")).toBeVisible();
 
   // Tanggal pertama yang masih ada slot sudah terpilih; pilih jam pertama yang tersedia.
-  await page.getByRole("radiogroup", { name: "Pilih jam" }).getByText("Tersedia").first().click();
+  await page.getByRole("radiogroup", { name: "Pilih jam" }).getByText(/^(Tersedia|Sisa \d+)$/).first().click();
   await page.getByLabel("Nama").fill("Pelanggan E2E Booking");
   await page.getByLabel("Nomor HP (WhatsApp)").fill("0857-1111-2222");
   await page.getByLabel("Plat nomor").fill("ad 9876 zz");
@@ -73,7 +73,7 @@ test("pelanggan membatalkan booking dari link", async ({ page }) => {
   // Pilih tanggal terakhir yang buka supaya masih jauh dari batas pembatalan H-1.
   const dates = page.getByRole("radiogroup", { name: "Pilih tanggal" }).locator("label:not(:has(input[disabled]))");
   await dates.last().click();
-  await page.getByRole("radiogroup", { name: "Pilih jam" }).getByText("Tersedia").first().click();
+  await page.getByRole("radiogroup", { name: "Pilih jam" }).getByText(/^(Tersedia|Sisa \d+)$/).first().click();
   await page.getByLabel("Nama").fill("Pembatal E2E");
   await page.getByLabel("Nomor HP (WhatsApp)").fill("0857-1111-3333");
   await page.getByLabel("Plat nomor").fill("AD 5555 QQ");

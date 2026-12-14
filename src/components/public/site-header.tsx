@@ -8,10 +8,10 @@ export type NavItem = { href: string; label: string };
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/booking", label: "Booking" },
-  { href: "/#layanan", label: "Servis dan harga" },
+  { href: "/layanan", label: "Servis dan harga" },
   { href: "/toko", label: "Sparepart" },
   { href: "/#cara-kerja", label: "Cara kerja" },
-  { href: "/#lokasi", label: "Lokasi" },
+  { href: "/kontak", label: "Kontak" },
 ];
 
 /** Wordmark sementara sampai logo GBK diterima (SPEC T3). */

@@ -1,0 +1,45 @@
+# Tugas harian 06.00 WIB (SPEC 9): pesanan kedaluwarsa, pembersihan, daftar H-1, ringkasan pagi.
+# Railway Free tidak punya cron, jadi GitHub Actions memanggil endpoint aplikasi.
+# Job idempoten: dipanggil dua kali di hari yang sama tidak menggandakan apa pun.
+#
+# GitHub Secrets yang dibutuhkan:
+#   APP_URL       URL produksi tanpa garis miring di akhir, mis. https://gbkgarage.id
+#   CRON_SECRET   sama dengan variabel CRON_SECRET di Railway
+
+name: daily
+
+on:
+  schedule:
+    - cron: "0 23 * * *" # 06.00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Panggil /api/cron/daily
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Secret APP_URL / CRON_SECRET belum diisi"; exit 1
+          fi
+          # Aplikasi dan DB tidur saat sepi: percobaan pertama bisa lambat, jadi coba ulang.
+          for i in 1 2 3 4; do
+            code=$(curl -sS -o response.json -w "%{http_code}" --max-time 90 \
+              -X POST -H "x-cron-secret: $CRON_SECRET" "$APP_URL/api/cron/daily" || echo "000")
+            echo "Percobaan $i: HTTP $code"
+            if [ "$code" = "200" ]; then cat response.json; exit 0; fi
+            sleep $((i * 20))
+          done
+          cat response.json 2>/dev/null || true
+          exit 1

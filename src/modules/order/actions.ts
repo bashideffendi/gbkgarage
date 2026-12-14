@@ -10,6 +10,7 @@ import { normalizePhone } from "@/lib/phone";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/session";
 import { reserve } from "@/lib/stock";
+import { deliverPush, notifyRoles } from "@/modules/notify/service";
 import { generateToken } from "@/lib/token";
 import { getCartProducts, type StoreProduct } from "@/modules/catalog/store-queries";
 import { checkoutSchema } from "./schema";
@@ -106,16 +107,7 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ token: 
 
       await reserve(tx, { items, refType: "ORDER", refId: order.id, expiresAt }, now);
 
-      const staff = await tx.user.findMany({
-        where: { active: true, role: { in: ["OWNER", "ADMIN"] } },
-        select: { id: true },
-        take: 20,
-      });
-      if (staff.length > 0) {
-        await tx.notification.createMany({
-          data: staff.map((u) => ({ userId: u.id, title: `Pesanan baru ${code}`, body: `${lines.length} jenis part`, href: null })),
-        });
-      }
+      const note = await notifyRoles(tx, ["OWNER", "ADMIN"], { title: `Pesanan baru ${code}`, body: `${lines.length} jenis part`, href: `/admin/pesanan` });
 
       await audit(tx, {
         actorId: null,
@@ -125,14 +117,15 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ token: 
         diff: { code, fulfillment: data.fulfillment, itemsTotal: totals.itemsTotal, lines: lines.length },
         ip,
       });
-      return { token, code };
+      return { token, code, note };
     });
+    await deliverPush(result.note);
 
     // Status stok di halaman toko (ISR) ikut diperbarui.
     revalidatePath("/toko");
     revalidatePath("/toko/p/[slug]", "page");
     revalidatePath("/");
-    return { ok: true, data: result };
+    return { ok: true, data: { token: result.token, code: result.code } };
   } catch (error) {
     if (error instanceof UserFacingError) return { ok: false, error: error.message };
     console.error("[checkout]", error);

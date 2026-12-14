@@ -1,23 +1,23 @@
-import { ArrowRightIcon, CalendarCheckIcon, ClockIcon, MapPinIcon } from "lucide-react";
+import { ArrowRightIcon, CalendarCheckIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { waLinkFor } from "@/components/public/public-shell";
 import { ServicePreview } from "@/components/public/service-preview";
 import { ProductGrid } from "@/components/public/store/store-browser";
-import { WaButton } from "@/components/public/wa-button";
+import { JsonLd } from "@/components/public/json-ld";
+import { LocationBlock, SectionHeading, ServiceGroup } from "@/components/public/sections";
 import { Button } from "@/components/ui/button";
 import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
 import { siteConfig } from "@/config/site";
-import { formatDuration } from "@/lib/date";
-import { formatRupiah } from "@/lib/money";
+import { autoRepairJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { filterProducts, shortGenerationLabel } from "@/modules/catalog/compat";
-import { groupByCategory, listWebsiteServices, type WebsiteService } from "@/modules/catalog/queries";
+import { groupByCategory, listWebsiteServices } from "@/modules/catalog/queries";
 import { listStoreCatalog, type StoreProduct } from "@/modules/catalog/store-queries";
 import { getPublicSiteState } from "@/modules/settings/queries";
-import { breakRows, openingHoursRows } from "@/modules/settings/schedule-format";
+import { openingHoursRows } from "@/modules/settings/schedule-format";
 
 // Halaman publik: ISR 5 menit. Di Railway, build memakai fallback (DB tidak terjangkau saat build), lalu diperbarui
 // di runtime. Setelah Setting, katalog jasa, atau produk diubah dari admin, panggil revalidatePath("/").
@@ -62,13 +62,13 @@ export default async function HomePage() {
   const city = business?.city ?? siteConfig.city;
   const waLink = waLinkFor(site, WA_MESSAGE);
   const hours = schedule ? openingHoursRows(schedule) : [];
-  const breaks = schedule ? breakRows(schedule) : [];
   const mainHours = hours.find((row) => row.value !== "Tutup");
   const gens = generations.map((g) => ({ code: g.code, label: g.label }));
   const featured = pickFeatured(catalog.products, 4);
 
   return (
     <>
+      <JsonLd data={autoRepairJsonLd(site)} />
       {/* Layar pertama: bengkel apa, di mana, dan langkah berikutnya (SPEC 7.1). */}
       <section aria-labelledby="judul" className="overflow-hidden border-b bg-card">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8 lg:pt-20 lg:pb-24">
@@ -258,62 +258,8 @@ export default async function HomePage() {
       ) : null}
 
       <section id="lokasi" aria-labelledby="lokasi-judul" className="scroll-mt-16 bg-card">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-          <div>
-            <SectionHeading id="lokasi-judul" title="Lokasi dan jam buka" />
-            <address className="mt-5 flex items-start gap-2 text-muted-foreground not-italic">
-              <MapPinIcon className="mt-1 size-4 shrink-0" aria-hidden />
-              <span>
-                {business?.address ?? city}
-                {business?.address ? (
-                  <>
-                    <br />
-                    {city}
-                  </>
-                ) : null}
-              </span>
-            </address>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <WaButton href={waLink} className="h-11 px-4 text-[15px]" />
-              {business?.mapsUrl ? (
-                <Button asChild size="lg" variant="outline" className="h-11 px-4 text-[15px]">
-                  <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
-                    Buka di Google Maps
-                  </a>
-                </Button>
-              ) : null}
-            </div>
-            {!waLink ? <p className="mt-3 text-[13px] text-muted-foreground">Nomor WhatsApp belum diatur.</p> : null}
-          </div>
-
-          {hours.length > 0 ? (
-            <div className="rounded-md border">
-              <p className="flex items-center gap-2 border-b px-4 py-3 text-sm font-semibold">
-                <ClockIcon className="size-4 text-muted-foreground" aria-hidden /> Jam buka
-              </p>
-              <dl className="divide-y text-sm">
-                {hours.map((row) => (
-                  <div key={row.label} className="flex justify-between gap-4 px-4 py-3">
-                    <dt className="text-muted-foreground">{row.label}</dt>
-                    <dd className={cn("font-medium tabular", row.value === "Tutup" && "text-muted-foreground")}>{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {breaks.length > 0 ? (
-                <div className="border-t bg-background/60 px-4 py-3 text-[13px] text-muted-foreground">
-                  <p className="font-medium text-foreground">Istirahat</p>
-                  <dl className="mt-1 space-y-0.5">
-                    {breaks.map((row) => (
-                      <div key={row.label} className="flex justify-between gap-4">
-                        <dt>{row.label}</dt>
-                        <dd className="tabular">{row.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <LocationBlock site={site} waLink={waLink} headingId="lokasi-judul" />
         </div>
       </section>
     </>
@@ -358,43 +304,5 @@ function HeroVisual() {
       </div>
       <figcaption className="sr-only">Contoh tampilan status servis di HP pelanggan.</figcaption>
     </figure>
-  );
-}
-
-function SectionHeading({ id, title, description, children }: { id: string; title: string; description?: string; children?: React.ReactNode }) {
-  return (
-    <div className="max-w-2xl">
-      <h2 id={id} className="text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[32px]">
-        {title}
-      </h2>
-      {description ? <p className="mt-3 text-pretty text-muted-foreground">{description}</p> : null}
-      {children}
-    </div>
-  );
-}
-
-function ServiceGroup({ category, items }: { category: string; items: WebsiteService[] }) {
-  return (
-    <section aria-label={category} className="overflow-hidden rounded-md border bg-card">
-      <h3 className="border-b px-4 py-3 text-sm font-semibold sm:px-5">{category}</h3>
-      <ul className="divide-y">
-        {items.map((service) => (
-          <li key={service.id} className="px-4 py-4 sm:px-5">
-            <div className="flex items-baseline justify-between gap-4">
-              <p className="min-w-0 font-medium">{service.name}</p>
-              <p className="shrink-0 text-right whitespace-nowrap">
-                {service.priceIsFrom ? <span className="mr-1 text-xs text-muted-foreground">mulai</span> : null}
-                <span className="font-semibold tabular">{formatRupiah(service.price)}</span>
-              </p>
-            </div>
-            {service.description ? <p className="mt-1 text-sm text-pretty text-muted-foreground sm:pr-28">{service.description}</p> : null}
-            <p className="mt-2 flex items-center gap-1 text-[13px] text-muted-foreground">
-              <ClockIcon className="size-3.5" aria-hidden />
-              Sekitar {formatDuration(service.durationMin)}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

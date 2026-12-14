@@ -31,7 +31,8 @@ import {
   checkSlot,
   type BookingDay,
 } from "./service";
-import { assertDateOpen, insertBooking, lockSlotAndAssertCapacity, notifyStaff, resolveServices, upsertCustomerVehicle } from "./store";
+import { deliverPush, notifyRoles } from "@/modules/notify/service";
+import { assertDateOpen, insertBooking, lockSlotAndAssertCapacity, resolveServices, upsertCustomerVehicle } from "./store";
 
 // Booking publik: honeypot + waktu isi + rate limit per IP (CLAUDE.md aturan 8). Aksi admin lewat runAction (aturan 5).
 
@@ -98,7 +99,7 @@ export async function createBooking(input: unknown): Promise<ActionResult<{ toke
         confirmed: false,
         now,
       });
-      await notifyStaff(tx, {
+      const note = await notifyRoles(tx, ["OWNER", "ADMIN"], {
         title: "Booking baru",
         body: pushBody(plate, slot.start),
         href: `/admin/booking?tanggal=${data.date}`,
@@ -111,9 +112,10 @@ export async function createBooking(input: unknown): Promise<ActionResult<{ toke
         diff: { code: booking.code, slotStart: slot.start.toISOString(), source: "WEBSITE", services: services.length },
         ip,
       });
-      return { token: booking.token, code: booking.code };
+      return { token: booking.token, code: booking.code, note };
     });
-    return { ok: true, data: result };
+    await deliverPush(result.note);
+    return { ok: true, data: { token: result.token, code: result.code } };
   } catch (error) {
     if (error instanceof UserFacingError) return { ok: false, error: error.message, fieldErrors: { time: [error.message] } };
     console.error("[booking]", error);
@@ -137,15 +139,17 @@ export async function cancelMyBooking(input: unknown): Promise<ActionResult<null
       });
       if (!booking || isTokenExpired(booking.tokenExpiresAt, now) || !canCustomerCancel(booking, now)) return false;
       await tx.booking.update({ where: { id: booking.id }, data: { status: "CANCELLED", cancelReason: "Dibatalkan pelanggan lewat link booking" } });
-      await notifyStaff(tx, {
+      const note = await notifyRoles(tx, ["OWNER", "ADMIN"], {
         title: `Booking ${booking.code} dibatalkan pelanggan`,
         body: pushBody(booking.vehicle.plate, booking.slotStart),
         href: `/admin/booking?tanggal=${wibDateKey(booking.slotStart)}`,
       });
       await audit(tx, { actorId: null, action: "booking.cancel_by_customer", entity: "booking", entityId: booking.id, diff: { status: [booking.status, "CANCELLED"] }, ip });
-      return true;
+      return note;
     });
-    return done ? { ok: true, data: null } : fail;
+    if (!done) return fail;
+    await deliverPush(done);
+    return { ok: true, data: null };
   } catch (error) {
     console.error("[booking.cancel]", error);
     return { ok: false, error: "Pembatalan belum tersimpan karena gangguan di server. Coba lagi." };

@@ -2,6 +2,17 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## F1 selesai: push, cron, halaman publik (14 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D36 | **Service worker ditulis tangan (`public/sw.js`), tanpa Serwist.** Isinya hanya `push` dan `notificationclick`, tanpa precache. Manifest dari `src/app/manifest.ts` (`start_url: /admin`). | Next 16 membangun dengan Turbopack; plugin Serwist butuh webpack/esbuild tambahan. Dashboard wajib login dan datanya harus segar, jadi precache halaman tidak berguna dan berisiko menampilkan data basi. Satu dependency lebih sedikit. |
+| D37 | **"Push diterima" (kriteria F1) diuji di `tests/integration/push-delivery.test.ts`** dengan `web-push` di-mock: notifikasi ke peran yang benar, isi tanpa data sensitif, dan langganan 410 dihapus. E2E menguji API langganan dan pusat notifikasi. | Browser headless tidak bisa menerima push dari FCM/APNs di CI. Bagian yang kita tulis (siapa penerima, payload, pembersihan) tetap teruji dengan DB sungguhan. |
+| D38 | **Teks `/privasi` dan `/ketentuan` disimpan di kode** (`modules/content/legal.ts`), belum di `ContentBlock`. Masa garansi jasa (7 hari / 1.000 km) dan aturan retur (3 hari) adalah **asumsi** yang wajib dikonfirmasi pemilik (T12). | Editor konten (`/admin/konten`) belum ada; teks hukum jarang berubah. Dipindah ke ContentBlock saat editor konten dibuat. |
+| D39 | **Daftar H-1** tampil sebagai kartu "Besok perlu diingatkan" di Hari Ini (jumlah booking besok yang belum dikirimi WA `booking_reminder`, menuju tampilan booking besok). Cron harian tidak menulis antrean terpisah. | Data dihitung langsung dari `Booking` + `WaLog`, jadi selalu akurat walau cron telat. Ringkasan pagi (push) tetap dikirim cron, sekali per tanggal lewat `CronRun`. |
+| D40 | **Tugas harian F1 baru mencakup**: pesanan kedaluwarsa → `EXPIRED` + lepas reservasi, hapus `RateLimit` kedaluwarsa dan `Media` tak terkonfirmasi > 24 jam, ringkasan pagi. Pengingat servis, tindak lanjut, dan `OngkirCache` ditambahkan saat modulnya dibuat (F4, F6). | Sesuai fase SPEC 14. |
+| D41 | **Langganan push dibatasi 10 perangkat per user**; yang paling lama tidak diperbarui dihapus. | Mencegah tabel membengkak dari browser yang berganti-ganti. |
+
 ## F1 booking (14 Des 2026)
 
 | # | Keputusan | Alasan |
@@ -13,8 +24,6 @@ Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Ya
 | D33 | **Panel "Menunggu konfirmasi" hanya untuk tanggal di luar tampilan**; booking di tanggal yang dilihat cukup tampil di slotnya. Tombol Konfirmasi per baris memakai varian outline. | Menghindari kartu ganda dan lebih dari satu tombol aksen per layar (11.8). |
 | D34 | **`PW_CHROMIUM_PATH`** (opsional) di `playwright.config.ts` untuk memakai Chromium yang sudah terpasang. | Sandbox cloud punya Chromium dengan versi berbeda dari `@playwright/test`. |
 | D35 | **`UserFacingError` dipindah ke `lib/errors.ts`** (masih diekspor ulang dari `lib/action.ts`). | Supaya logika DB (`lib/stock`, `modules/booking/store`) bisa diuji tanpa memuat auth/sesi. |
-
-**Belum dikerjakan dari F1:** Web Push + PWA (notifikasi saat ini hanya ke pusat notifikasi), `daily.yml` (daftar H-1 + ringkasan pagi), halaman `/layanan`, `/kontak`, `/privasi`, SEO (sitemap, JSON-LD), Lighthouse.
 
 ## Toko dimajukan dari Fase 4 (13 Des 2026)
 

@@ -1,6 +1,7 @@
 import { CheckIcon, MinusIcon, PackageCheckIcon, StoreIcon, TruckIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/public/json-ld";
 import { Breadcrumbs } from "@/components/public/page-intro";
 import { AddToCartPanel } from "@/components/public/store/add-to-cart";
 import { ProductImage, STOCK_TONE } from "@/components/public/store/product-card";
@@ -8,6 +9,7 @@ import { ProductGrid } from "@/components/public/store/store-browser";
 import { StatusChip } from "@/components/ui/status-chip";
 import { STOCK_STATUS_LABEL } from "@/lib/labels";
 import { formatRupiah } from "@/lib/money";
+import { productJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { compatibilityText, shortGenerationLabel } from "@/modules/catalog/compat";
 import { photoCredit } from "@/modules/catalog/sample-photos";
@@ -50,6 +52,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6">
+      <JsonLd data={productJsonLd(product)} />
       <Breadcrumbs
         items={[
           { href: "/toko", label: "Sparepart" },

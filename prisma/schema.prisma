@@ -117,6 +117,7 @@ model User {
   accounts      Account[]
   auditLogs     AuditLog[]
   notifications Notification[]
+  pushSubs      PushSubscription[]
 
   @@map("user")
 }
@@ -272,6 +273,35 @@ model WaLog {
 
   @@index([entity, entityId])
   @@map("wa_log")
+}
+
+/// Langganan Web Push per perangkat (SPEC 8.1).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("push_subscription")
+}
+
+/// Jejak tugas terjadwal: satu baris per (job, tanggal WIB) supaya job idempoten (SPEC 9).
+model CronRun {
+  id         String    @id @default(cuid())
+  job        String
+  runDate    String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  result     Json?
+
+  @@unique([job, runDate])
+  @@map("cron_run")
 }
 
 // ── CRM ──

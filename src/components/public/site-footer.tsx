@@ -30,6 +30,12 @@ export function SiteFooter({ name, fullName, address }: { name: string; fullName
               <FooterLink href="/keranjang">Keranjang</FooterLink>
             </li>
             <li>
+              <FooterLink href="/privasi">Kebijakan privasi</FooterLink>
+            </li>
+            <li>
+              <FooterLink href="/ketentuan">Ketentuan layanan</FooterLink>
+            </li>
+            <li>
               <FooterLink href="/toko/kredit-foto">Kredit foto produk</FooterLink>
             </li>
             <li>

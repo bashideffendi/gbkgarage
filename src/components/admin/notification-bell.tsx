@@ -92,6 +92,11 @@ export function NotificationBell({ items, unread }: { items: NotificationItem[];
             })}
           </ul>
         )}
+        <div className="border-t px-3 py-2">
+          <Link href="/admin/notifikasi" className="text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            Atur notifikasi push di perangkat ini
+          </Link>
+        </div>
       </PopoverContent>
     </Popover>
   );

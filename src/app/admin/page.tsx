@@ -10,7 +10,7 @@ import { formatDate, formatTime } from "@/lib/date";
 import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE } from "@/lib/labels";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
-import { countPendingBookings, listTodayBookings } from "@/modules/booking/queries";
+import { countPendingBookings, countTomorrowToRemind, listTodayBookings } from "@/modules/booking/queries";
 import { getTodaySummary } from "@/modules/crm/queries";
 
 export const metadata: Metadata = { title: "Hari Ini" };
@@ -18,10 +18,11 @@ export const metadata: Metadata = { title: "Hari Ini" };
 export default async function TodayPage() {
   const user = await requireUser("/admin");
   const canManage = can(user.role, "booking.read");
-  const [summary, today, pending] = await Promise.all([
+  const [summary, today, pending, remind] = await Promise.all([
     getTodaySummary(user),
     listTodayBookings(user),
     canManage ? countPendingBookings(user) : Promise.resolve(0),
+    canManage ? countTomorrowToRemind(user) : Promise.resolve(null),
   ]);
   const expected = today.filter((b) => b.status === "PENDING" || b.status === "CONFIRMED").length;
 
@@ -32,12 +33,16 @@ export default async function TodayPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Booking hari ini" value={expected} href={canManage ? "/admin/booking" : undefined} />
         {canManage ? <Stat label="Menunggu konfirmasi" value={pending} href="/admin/booking" tone={pending > 0 ? "attention" : undefined} /> : null}
-        {summary ? (
-          <>
-            <Stat label="Pelanggan" value={summary.customers} />
-            <Stat label="Kendaraan" value={summary.vehicles} />
-          </>
+        {remind ? (
+          <Stat
+            label="Besok perlu diingatkan"
+            value={remind.count}
+            href={`/admin/booking?tanggal=${remind.date}`}
+            tone={remind.count > 0 ? "attention" : undefined}
+          />
         ) : null}
+        {summary ? <Stat label="Pelanggan" value={summary.customers} /> : null}
+        {summary && !remind ? <Stat label="Kendaraan" value={summary.vehicles} /> : null}
       </div>
 
       <section aria-labelledby="booking-heading" className="space-y-2">
