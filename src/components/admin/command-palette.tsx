@@ -23,7 +23,7 @@ import { navForRole } from "./nav";
 // Command palette: navigasi, aksi cepat, ganti tema. Pencarian pelanggan/plat/nota ditambah per fase.
 // Shortcut "g" lalu huruf (SPEC 7.11): g b = booking.
 
-const GO_SHORTCUTS: Record<string, string> = { b: "/admin/booking", h: "/admin", k: "/admin/bengkel", m: "/admin/mekanik", n: "/admin/nota", o: "/admin/pesanan", p: "/admin/pembayaran", s: "/admin/kasir", t: "/admin/stok" };
+const GO_SHORTCUTS: Record<string, string> = { a: "/admin/analitik", b: "/admin/booking", h: "/admin", u: "/admin/keuangan", k: "/admin/bengkel", m: "/admin/mekanik", n: "/admin/nota", o: "/admin/pesanan", p: "/admin/pembayaran", s: "/admin/kasir", t: "/admin/stok" };
 const WO_CODE = /^W\d{4}-\d{1,4}$/i;
 
 function isTyping(target: EventTarget | null) {

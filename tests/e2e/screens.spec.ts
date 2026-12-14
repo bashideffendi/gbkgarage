@@ -326,4 +326,33 @@ for (const size of SIZES) {
     await page.goto("/admin/supplier");
     await shot("admin-supplier");
   });
+
+  test(`screenshot keuangan ${size.name}px`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const shot = (label: string) => page.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
+    const noHScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+    await login(page, "OWNER");
+    await noHScroll();
+    await shot("admin-hari-ini-owner");
+    for (const [path, label, ready] of [
+      ["/admin/keuangan?p=12-bulan", "keuangan-laba-rugi", "Tren per bulan"],
+      ["/admin/keuangan?t=kas", "keuangan-kas", "Per akun"],
+      ["/admin/keuangan?t=piutang", "keuangan-piutang", "Total piutang"],
+      ["/admin/keuangan?t=pengeluaran", "keuangan-pengeluaran", "Kategori"],
+      ["/admin/keuangan?t=akun", "keuangan-akun", "Total saldo"],
+      ["/admin/analitik", "analitik-operasional", "Unit masuk per bulan"],
+      ["/admin/analitik?t=keuangan", "analitik-keuangan", "Margin per kategori part"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByText(ready).first()).toBeVisible();
+      await page.waitForTimeout(600); // animasi grafik
+      await noHScroll();
+      await shot(label);
+    }
+    await page.goto("/admin/keuangan?t=pengeluaran");
+    await page.getByRole("button", { name: "Catat pengeluaran" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await shot("keuangan-dialog-pengeluaran");
+  });
 }

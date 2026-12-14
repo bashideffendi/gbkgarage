@@ -2,6 +2,21 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## F5 selesai: keuangan & analitik (14 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D76 | **Pengeluaran punya tabel sendiri (`Expense` + `ExpenseCategory`)** dan selalu disertai kas keluar `EXPENSE` di transaksi yang sama. Pengeluaran tidak dihapus: dibatalkan dengan alasan, lalu uangnya dikembalikan lewat entri `ADJUSTMENT` masuk pada tanggal pengeluaran aslinya. | Jejak audit tetap ada, dan arus kas di periode itu tetap bersih. |
+| D77 | **Periode laporan memakai tanggal WIB dengan batas akhir eksklusif.** Pilihannya: hari ini, 7 hari, bulan ini (bawaan), bulan lalu, 3 bulan, 12 bulan, tahun ini, atau rentang sendiri (maks. 2 tahun). Pembandingnya periode sebelumnya yang sama panjang. Untuk bulan berjalan, pembandingnya bulan lalu sampai tanggal yang sama. | Membandingkan bulan berjalan dengan satu bulan penuh akan selalu terlihat "turun". |
+| D78 | **Pendapatan = Σ baris nota (qty × harga − diskon baris) − diskon nota − nilai tukar poin**, dari nota `PAID`/`PARTIAL` menurut `issuedAt`. Nota `PARTIAL` dihitung penuh. Gaji = kas `PAYROLL` keluar dikurangi yang masuk. | SPEC 6.11 (akrual per tanggal terbit). Diskon dan poin mengurangi omzet, bukan beban. |
+| D79 | **Transfer antar akun = dua entri `TRANSFER` dengan `refId` yang sama. "Sesuaikan saldo" mencatat selisihnya sebagai `ADJUSTMENT`**, misalnya untuk saldo awal atau selisih hitung kas. Harus selalu ada minimal satu akun tunai yang aktif. | Saldo selalu bisa dirunut dari `CashEntry` (SPEC 6.11). |
+| D80 | **Riwayat contoh 12 bulan** dibuat di seed (`prisma/seed/sample/history.ts`, seeded, idempoten, ID `smp_h_*`). Isinya kira-kira 500 WO selesai beserta booking (termasuk yang tidak datang), estimasi, nota, pembayaran, pengeluaran bulanan, gaji contoh, setoran kas, dan saldo awal. Riwayat ini **tidak membuat mutasi stok** karena dianggap terjadi sebelum stok awal. Dua part sengaja tidak pernah terjual supaya contoh "stok lambat" terisi. | Laporan dan analitik perlu data untuk prototipe dan screenshot. Mengubah stok akan merusak angka stok contoh F4. |
+| D81 | **Analitik operasional terbuka untuk OWNER dan ADMIN (`analytics.read`); tab Keuangan dan semua angka rupiah memakai `finance.read` dan dicek di server.** Rata-rata rating baru tampil setelah fitur ulasan (F6). | Matriks SPEC 3 dan 7.9. |
+| D82 | **Stok lambat** = part aktif dengan stok > 0 yang tidak keluar (`SALE`/`WORKORDER`) dan tidak muncul di nota lunas selama 90 hari. Nilainya = stok × harga modal rata-rata saat ini. | SPEC 7.9. Nota ikut dihitung karena riwayat contoh tidak membuat mutasi stok. |
+| D83 | **Ekspor CSV memakai `GET /api/export/{laba-rugi,arus-kas,piutang,pengeluaran}`** dengan parameter periode yang sama. Format: pemisah titik koma, BOM UTF-8, angka rupiah polos. Sel yang diawali `=+-@` diberi tanda kutip tunggal supaya tidak dibaca sebagai formula. Tanpa login → 401, selain OWNER → 403. | Mudah dibuka di Excel versi Indonesia, dan aman dari formula injection. |
+| D84 | **Grafik memakai Recharts**: ComposedChart untuk omzet/laba dan bar bertumpuk untuk booking vs walk-in. Daftar teratas cukup batang HTML. Warna diambil dari token `--chart-*`, jadi otomatis ikut dark mode. Grafik di Ringkasan keuangan selalu menampilkan minimal 6 bulan. | Stack CLAUDE.md. Tren tidak terbaca kalau datanya cuma satu batang. |
+| D85 | **"Hari Ini" versi OWNER** menambah omzet, laba kotor, dan kas masuk hari ini, serta laba bersih bulan berjalan. Shortcut `g u` membuka Keuangan, `g a` membuka Analitik. | SPEC 14 F5. |
+
 ## F4 selesai: toko & inventaris (14 Des 2026)
 
 | # | Keputusan | Alasan |

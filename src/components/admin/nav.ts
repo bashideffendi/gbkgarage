@@ -1,4 +1,4 @@
-import { BadgeCheckIcon, BoxesIcon, CalendarDaysIcon, FactoryIcon, HardHatIcon, LayoutDashboardIcon, PackageIcon, ReceiptIcon, ScrollTextIcon, ShoppingBagIcon, ShoppingCartIcon, TruckIcon, WrenchIcon, type LucideIcon } from "lucide-react";
+import { BadgeCheckIcon, BoxesIcon, ChartNoAxesColumnIcon, LandmarkIcon, CalendarDaysIcon, FactoryIcon, HardHatIcon, LayoutDashboardIcon, PackageIcon, ReceiptIcon, ScrollTextIcon, ShoppingBagIcon, ShoppingCartIcon, TruckIcon, WrenchIcon, type LucideIcon } from "lucide-react";
 import { can, type Permission, type Role } from "@/lib/rbac";
 
 // Menu dashboard. Item baru ditambahkan saat fiturnya dibangun (lihat fase di SPEC 14),
@@ -26,6 +26,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/stok", label: "Stok", icon: BoxesIcon, permission: "stock.read", keywords: ["mutasi", "opname", "reservasi", "minimum"] },
   { href: "/admin/pembelian", label: "Pembelian", icon: TruckIcon, permission: "purchase.manage", keywords: ["beli", "restock", "harga modal"] },
   { href: "/admin/supplier", label: "Supplier", icon: FactoryIcon, permission: "purchase.manage", keywords: ["pemasok", "distributor"] },
+  { href: "/admin/keuangan", label: "Keuangan", icon: LandmarkIcon, permission: "finance.read", keywords: ["laba rugi", "kas", "pengeluaran", "piutang", "transfer", "akun", "ekspor"] },
+  { href: "/admin/analitik", label: "Analitik", icon: ChartNoAxesColumnIcon, permission: "analytics.read", keywords: ["grafik", "statistik", "laporan", "kpi"] },
   { href: "/admin/audit", label: "Audit log", icon: ScrollTextIcon, permission: "audit.read", keywords: ["riwayat", "aktivitas"] },
 ];
 

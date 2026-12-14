@@ -65,6 +65,10 @@ export const PERMISSIONS = {
   "audit.read": OWNER_ONLY,
   "cost.read": OWNER_ONLY,
   "finance.read": OWNER_ONLY,
+  /** Akun kas, pengeluaran, transfer antar akun, penyesuaian saldo. */
+  "finance.write": OWNER_ONLY,
+  /** Analitik operasional (jumlah, waktu, rasio). Tab keuangan memakai finance.read. */
+  "analytics.read": OWNER_ADMIN,
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

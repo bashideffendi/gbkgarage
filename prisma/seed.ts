@@ -7,6 +7,7 @@ import { SETTING_KEYS } from "@/modules/settings/schema";
 import type { Role } from "@/lib/rbac";
 import { buildSampleCustomers } from "./seed/sample/people";
 import { sampleProductCategories, sampleProducts } from "./seed/sample/products";
+import { seedHistory } from "./seed/sample/history";
 import { sampleServices } from "./seed/sample/services";
 import * as sample from "./seed/sample/settings";
 
@@ -165,6 +166,10 @@ async function main() {
     });
   }
   console.log(`Pelanggan contoh: ${customers.length}, kendaraan: ${customers.reduce((n, c) => n + c.vehicles.length, 0)}`);
+
+  // Riwayat 12 bulan untuk laporan keuangan & analitik (F5).
+  const history = await seedHistory(db);
+  console.log(history.skipped ? "Riwayat contoh: sudah ada" : "Riwayat contoh:", history.skipped ? "" : history);
 }
 
 main()

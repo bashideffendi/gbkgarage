@@ -55,9 +55,13 @@ async function main() {
     const customers = await tx.customer.deleteMany({ where: { id: sample } });
     const users = await tx.user.deleteMany({ where: { id: sample } });
     const services = await tx.serviceItem.deleteMany({ where: { id: sample } });
+    // Pengeluaran contoh (kas keluarnya ber-ID smp_ sudah terhapus di atas) dan kategori contoh yang tidak dipakai lagi.
+    const expenses = await tx.expense.deleteMany({ where: { id: sample } });
+    await tx.cashEntry.deleteMany({ where: { id: sample } });
+    await tx.expenseCategory.deleteMany({ where: { id: sample, expenses: { none: {} } } });
     // Rekening contoh dihapus kalau sudah tidak dipakai. "Kas Tunai" (smp_acc_kas) sengaja dipertahankan: kasir butuh akun tunai.
     await tx.cashAccount.deleteMany({ where: { id: sample, NOT: { id: "smp_acc_kas" }, entries: { none: {} } } });
-    return { purchases: purchases.count, invoices: invoices.count, cashEntries: cash.count, workOrders: workOrders.count, bookings: bookings.count, orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
+    return { expenses: expenses.count, purchases: purchases.count, invoices: invoices.count, cashEntries: cash.count, workOrders: workOrders.count, bookings: bookings.count, orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
   });
   console.log("Data contoh dihapus:", result);
 }

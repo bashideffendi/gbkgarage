@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
-import { formatDate, formatTime } from "@/lib/date";
+import { formatDate, formatTime, wibDateKey } from "@/lib/date";
+import { formatRupiah } from "@/lib/money";
 import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE } from "@/lib/labels";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
@@ -16,6 +17,8 @@ import { countActiveByStatus } from "@/modules/workorder/queries";
 import { countLowStock } from "@/modules/catalog/queries";
 import { countPendingProofs } from "@/modules/invoice/queries";
 import { countOrdersNeedingAction } from "@/modules/order/queries";
+import { profitLossReport, todayFinance } from "@/modules/finance/queries";
+import { addDays, monthStart } from "@/modules/finance/service";
 import { KANBAN_COLUMNS } from "@/modules/workorder/service";
 
 export const metadata: Metadata = { title: "Hari Ini" };
@@ -23,7 +26,9 @@ export const metadata: Metadata = { title: "Hari Ini" };
 export default async function TodayPage() {
   const user = await requireUser("/admin");
   const canManage = can(user.role, "booking.read");
-  const [summary, today, pending, remind, woCounts, proofs, lowStock, orders] = await Promise.all([
+  const todayKey = wibDateKey(new Date());
+  const isOwner = can(user.role, "finance.read");
+  const [summary, today, pending, remind, woCounts, proofs, lowStock, orders, money, month] = await Promise.all([
     getTodaySummary(user),
     listTodayBookings(user),
     canManage ? countPendingBookings(user) : Promise.resolve(0),
@@ -32,6 +37,8 @@ export default async function TodayPage() {
     countPendingProofs(user),
     countLowStock(user),
     can(user.role, "order.manage") ? countOrdersNeedingAction() : Promise.resolve(0),
+    isOwner ? todayFinance(user, todayKey, addDays(todayKey, 1)) : Promise.resolve(null),
+    isOwner ? profitLossReport(user, { from: monthStart(todayKey), to: addDays(todayKey, 1) }) : Promise.resolve(null),
   ]);
   const woColumns = KANBAN_COLUMNS.map((c) => ({ ...c, count: c.includes.reduce((n, s) => n + (woCounts.get(s) ?? 0), 0) }));
   const woTotal = woColumns.reduce((n, c) => n + c.count, 0);
@@ -40,6 +47,15 @@ export default async function TodayPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Hari Ini" description={formatDate(new Date())} />
+
+      {money && month ? (
+        <section aria-label="Keuangan hari ini" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <MoneyStat label="Omzet hari ini" value={money.revenue} hint={`${money.invoices} nota`} />
+          <MoneyStat label="Laba kotor hari ini" value={money.grossProfit} />
+          <MoneyStat label="Kas masuk hari ini" value={money.cashIn} />
+          <MoneyStat label="Laba bersih bulan ini" value={month.netProfit} hint={`Omzet ${formatRupiah(month.revenue)}`} href="/admin/keuangan" />
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Booking hari ini" value={expected} href={canManage ? "/admin/booking" : undefined} />
@@ -138,6 +154,23 @@ function Stat({ label, value, href, tone }: { label: string; value: number; href
     <>
       <p className="text-[13px] text-muted-foreground">{label}</p>
       <p className={`tabular mt-1 text-right text-xl font-semibold ${tone === "attention" ? "text-attention" : ""}`}>{value.toLocaleString("id-ID")}</p>
+    </>
+  );
+  return href ? (
+    <Link href={href} className="rounded-md border bg-card px-4 py-3 outline-none transition-colors hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50">
+      {body}
+    </Link>
+  ) : (
+    <div className="rounded-md border bg-card px-4 py-3">{body}</div>
+  );
+}
+
+function MoneyStat({ label, value, hint, href }: { label: string; value: number; hint?: string; href?: string }) {
+  const body = (
+    <>
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className={`tabular mt-1 text-right text-lg font-semibold sm:text-xl ${value < 0 ? "text-urgent" : ""}`}>{formatRupiah(value)}</p>
+      {hint ? <p className="text-right text-[12px] text-muted-foreground tabular">{hint}</p> : null}
     </>
   );
   return href ? (

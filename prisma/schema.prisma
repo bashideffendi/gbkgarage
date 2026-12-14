@@ -446,13 +446,13 @@ model Customer {
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
-  vehicles   Vehicle[]
-  orders     Order[]
-  bookings   Booking[]
-  waLogs     WaLog[]
-  workOrders WorkOrder[]
-  invoices   Invoice[]
-  points     PointEntry[]
+  vehicles           Vehicle[]
+  orders             Order[]
+  bookings           Booking[]
+  waLogs             WaLog[]
+  workOrders         WorkOrder[]
+  invoices           Invoice[]
+  points             PointEntry[]
 
   @@index([name])
   @@map("customer")
@@ -729,12 +729,12 @@ model Product {
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
 
-  movements    StockMovement[]
-  reservations StockReservation[]
-  orderItems   OrderItem[]
-  invoiceItems InvoiceItem[]
+  movements     StockMovement[]
+  reservations  StockReservation[]
+  orderItems    OrderItem[]
+  invoiceItems  InvoiceItem[]
   purchaseItems PurchaseItem[]
-  opnameItems  StockOpnameItem[]
+  opnameItems   StockOpnameItem[]
 
   @@index([categoryId])
   @@index([active, showInStore])
@@ -811,7 +811,7 @@ model Order {
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
-  items OrderItem[]
+  items  OrderItem[]
 
   @@index([status, createdAt])
   @@index([customerId])
@@ -835,29 +835,29 @@ model OrderItem {
 // ── Nota & pembayaran ──
 
 model Invoice {
-  id             String          @id @default(cuid())
-  code           String          @unique
+  id             String        @id @default(cuid())
+  code           String        @unique
   source         InvoiceSource
   /// Satu WO boleh punya beberapa nota, tetapi hanya satu yang tidak VOID (dicek di aksi).
   workOrderId    String?
-  workOrder      WorkOrder?      @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  workOrder      WorkOrder?    @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
   customerId     String?
-  customer       Customer?       @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  status         InvoiceStatus   @default(DRAFT)
-  subtotal       Int             @default(0)
-  discount       Int             @default(0)
-  pointsRedeemed Int             @default(0)
-  pointsValue    Int             @default(0)
-  total          Int             @default(0)
-  paidTotal      Int             @default(0)
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  status         InvoiceStatus @default(DRAFT)
+  subtotal       Int           @default(0)
+  discount       Int           @default(0)
+  pointsRedeemed Int           @default(0)
+  pointsValue    Int           @default(0)
+  total          Int           @default(0)
+  paidTotal      Int           @default(0)
   note           String?
   issuedAt       DateTime?
   paidAt         DateTime?
   voidedAt       DateTime?
   voidReason     String?
   createdById    String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   items    InvoiceItem[]
   payments Payment[]
@@ -933,6 +933,7 @@ model CashAccount {
   entries   CashEntry[]
   payments  Payment[]
   purchases Purchase[]
+  expenses  Expense[]
 
   @@map("cash_account")
 }
@@ -1063,4 +1064,38 @@ model OngkirCache {
   expiresAt DateTime
 
   @@map("ongkir_cache")
+}
+
+// ── Keuangan (F5) ──
+
+model ExpenseCategory {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  sortOrder Int       @default(0)
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  expenses  Expense[]
+
+  @@map("expense_category")
+}
+
+/// 🔒 Pengeluaran operasional (bukan pembelian stok). Kas keluar EXPENSE dengan refId = id ini.
+model Expense {
+  id             String          @id @default(cuid())
+  date           DateTime
+  categoryId     String
+  category       ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  amount         Int
+  accountId      String
+  account        CashAccount     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  note           String?
+  receiptMediaId String?
+  actorId        String?
+  /// Dibatalkan: kas keluarnya dibalik (ADJUSTMENT IN), baris tetap ada untuk jejak.
+  voidedAt       DateTime?
+  voidReason     String?
+  createdAt      DateTime        @default(now())
+
+  @@index([date])
+  @@map("expense")
 }
