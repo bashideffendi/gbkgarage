@@ -1,7 +1,9 @@
 import { db, isDbUnreachableAtBuild } from "@/lib/db";
+import { assertCan, type AuthUser } from "@/lib/rbac";
 
 export type WebsiteService = {
   id: string;
+  slug: string;
   name: string;
   category: string;
   price: number;
@@ -20,6 +22,7 @@ export async function listWebsiteServices(): Promise<WebsiteService[]> {
       take: 100,
       select: {
         id: true,
+        slug: true,
         name: true,
         category: true,
         price: true,
@@ -43,4 +46,15 @@ export function groupByCategory<T extends { category: string }>(items: T[]): Arr
     else groups.set(item.category, [item]);
   }
   return [...groups].map(([category, list]) => ({ category, items: list }));
+}
+
+/** Semua jasa aktif (termasuk yang tidak tampil di website) untuk formulir tim. */
+export async function listActiveServices(user: AuthUser) {
+  assertCan(user, "booking.read");
+  return db.serviceItem.findMany({
+    where: { active: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    take: 200,
+    select: { id: true, name: true, category: true, price: true, priceIsFrom: true, durationMin: true },
+  });
 }

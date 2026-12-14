@@ -21,11 +21,14 @@ async function main() {
     await tx.stockMovement.deleteMany({ where: sampleProducts });
     const products = await tx.product.deleteMany({ where: { id: sample } });
     await tx.productCategory.deleteMany({ where: { id: sample, products: { none: {} } } });
+    // Booking dan log WA milik pelanggan/kendaraan contoh.
+    const bookings = await tx.booking.deleteMany({ where: { OR: [{ customerId: sample }, { vehicleId: sample }] } });
+    await tx.waLog.deleteMany({ where: { customerId: sample } });
     const vehicles = await tx.vehicle.deleteMany({ where: { id: sample } });
     const customers = await tx.customer.deleteMany({ where: { id: sample } });
     const users = await tx.user.deleteMany({ where: { id: sample } });
     const services = await tx.serviceItem.deleteMany({ where: { id: sample } });
-    return { orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
+    return { bookings: bookings.count, orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
   });
   console.log("Data contoh dihapus:", result);
 }

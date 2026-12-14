@@ -1,21 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-type RoleKey = "OWNER" | "ADMIN" | "MEKANIK";
-
-function credentials(role: RoleKey) {
-  const email = process.env[`SEED_${role}_EMAIL`];
-  const password = process.env[`SEED_${role}_PASSWORD`];
-  if (!email || !password) throw new Error(`SEED_${role}_EMAIL / SEED_${role}_PASSWORD belum diatur.`);
-  return { email, password };
-}
-
-async function login(page: Page, role: RoleKey, path = "/masuk") {
-  const { email, password } = credentials(role);
-  await page.goto(path);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Kata sandi").fill(password);
-  await page.getByRole("button", { name: "Masuk" }).click();
-}
+import { expect, test } from "@playwright/test";
+import { credentials, login } from "./helpers";
 
 test("tanpa login, /admin diarahkan ke halaman masuk", async ({ page }) => {
   await page.goto("/admin/audit");

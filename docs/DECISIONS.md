@@ -2,6 +2,20 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## F1 booking (14 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D29 | **Template WA tambahan `booking_rescheduled` dan `booking_cancelled`** di luar tabel SPEC 8.2. Teks awal ada di `modules/notify/templates.ts`; Setting `wa.templates` hanya menyimpan template yang diubah OWNER. | Admin perlu mengabari jadwal ulang dan pembatalan dari bengkel. Editor template menyusul di Pengaturan. |
+| D30 | **Generasi "Belum tahu"** (`LAINNYA`) boleh dipilih di formulir booking. | Banyak pemilik tidak hafal generasinya; tim melengkapinya saat check-in. |
+| D31 | **Data pelanggan/kendaraan yang sudah ada tidak ditimpa dari booking publik** (dicocokkan lewat nomor HP dan plat). Plat milik pelanggan lain tetap dipakai sebagai kendaraan booking. | Formulir publik tidak boleh mengubah data CRM; tim merapikan di admin. Tidak ada data yang dibuka ke publik dari pencocokan ini. |
+| D32 | **Uji konkurensi slot** di `tests/integration/` (Vitest + Postgres sungguhan lewat `DATABASE_URL_TEST`, dilewati kalau tidak ada). Terbukti gagal tanpa `pg_advisory_xact_lock`. | Kriteria F1. Unit test tanpa DB tidak bisa membuktikan kunci transaksi. |
+| D33 | **Panel "Menunggu konfirmasi" hanya untuk tanggal di luar tampilan**; booking di tanggal yang dilihat cukup tampil di slotnya. Tombol Konfirmasi per baris memakai varian outline. | Menghindari kartu ganda dan lebih dari satu tombol aksen per layar (11.8). |
+| D34 | **`PW_CHROMIUM_PATH`** (opsional) di `playwright.config.ts` untuk memakai Chromium yang sudah terpasang. | Sandbox cloud punya Chromium dengan versi berbeda dari `@playwright/test`. |
+| D35 | **`UserFacingError` dipindah ke `lib/errors.ts`** (masih diekspor ulang dari `lib/action.ts`). | Supaya logika DB (`lib/stock`, `modules/booking/store`) bisa diuji tanpa memuat auth/sesi. |
+
+**Belum dikerjakan dari F1:** Web Push + PWA (notifikasi saat ini hanya ke pusat notifikasi), `daily.yml` (daftar H-1 + ringkasan pagi), halaman `/layanan`, `/kontak`, `/privasi`, SEO (sitemap, JSON-LD), Lighthouse.
+
 ## Toko dimajukan dari Fase 4 (13 Des 2026)
 
 | # | Keputusan | Alasan |

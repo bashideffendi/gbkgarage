@@ -12,6 +12,13 @@ export const PERMISSIONS = {
   "dashboard.view": ALL,
   "customer.read": OWNER_ADMIN,
   "customer.write": OWNER_ADMIN,
+  /** Daftar booking lengkap (nama, nomor HP) dan aksi booking. */
+  "booking.read": OWNER_ADMIN,
+  "booking.write": OWNER_ADMIN,
+  /** Jadwal booking hari ini tanpa data kontak (MEKANIK). */
+  "booking.today": ALL,
+  /** Kirim WA ke pelanggan dan catat di WaLog. */
+  "wa.send": OWNER_ADMIN,
   "settings.business": OWNER_ADMIN,
   "settings.sensitive": OWNER_ONLY,
   "users.manage": OWNER_ONLY,

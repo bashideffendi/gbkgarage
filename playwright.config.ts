@@ -30,7 +30,13 @@ export default defineConfig({
     {
       name: "desktop",
       // Lokal memakai Edge bawaan Windows; CI memasang Chromium sendiri.
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel: process.env.CI ? undefined : "msedge" },
+      // PW_CHROMIUM_PATH: pakai Chromium yang sudah terpasang (mis. sandbox cloud) tanpa `playwright install`.
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        channel: process.env.CI || process.env.PW_CHROMIUM_PATH ? undefined : "msedge",
+        launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : undefined,
+      },
     },
   ],
   webServer: {

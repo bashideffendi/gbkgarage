@@ -70,6 +70,19 @@ enum ReservationStatus {
   COMMITTED
 }
 
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CANCELLED
+  NO_SHOW
+}
+
+enum BookingSource {
+  WEBSITE
+  ADMIN
+}
+
 enum Fulfillment {
   SHIP
   PICKUP
@@ -246,6 +259,21 @@ model Notification {
   @@map("notification")
 }
 
+/// Setiap klik "Kirim WA" oleh tim (SPEC 0, prinsip 2): supaya tim tahu pesan mana yang sudah dikirim.
+model WaLog {
+  id          String    @id @default(cuid())
+  templateKey String
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  entity      String
+  entityId    String
+  sentById    String
+  at          DateTime  @default(now())
+
+  @@index([entity, entityId])
+  @@map("wa_log")
+}
+
 // ── CRM ──
 
 model Customer {
@@ -264,6 +292,8 @@ model Customer {
 
   vehicles Vehicle[]
   orders   Order[]
+  bookings Booking[]
+  waLogs   WaLog[]
 
   @@index([name])
   @@map("customer")
@@ -285,8 +315,50 @@ model Vehicle {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
+  bookings Booking[]
+
   @@index([customerId])
   @@map("vehicle")
+}
+
+// ── Booking ──
+
+model Booking {
+  id             String        @id @default(cuid())
+  code           String        @unique
+  /// Token portal /b/ (lib/token.ts). Berlaku sampai 7 hari setelah jadwal.
+  token          String        @unique
+  tokenExpiresAt DateTime
+  customerId     String
+  customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vehicleId      String
+  vehicle        Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  slotStart      DateTime
+  slotMinutes    Int
+  serviceItemIds String[]      @default([])
+  complaint      String?
+  status         BookingStatus @default(PENDING)
+  source         BookingSource @default(WEBSITE)
+  confirmedAt    DateTime?
+  cancelReason   String?
+  /// Diisi saat check-in (Fase 2).
+  workOrderId    String?       @unique
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([slotStart, status])
+  @@index([customerId])
+  @@index([vehicleId])
+  @@map("booking")
+}
+
+/// Tanggal tutup (libur, acara). Kunci = tanggal WIB "YYYY-MM-DD".
+model BlockedDate {
+  date      String   @id
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@map("blocked_date")
 }
 
 // ── Bengkel ──

@@ -1,4 +1,4 @@
-import { LayoutDashboardIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
+import { CalendarDaysIcon, LayoutDashboardIcon, ScrollTextIcon, type LucideIcon } from "lucide-react";
 import { can, type Permission, type Role } from "@/lib/rbac";
 
 // Menu dashboard. Item baru ditambahkan saat fiturnya dibangun (lihat fase di SPEC 14),
@@ -15,6 +15,7 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Hari Ini", icon: LayoutDashboardIcon, permission: "dashboard.view", keywords: ["beranda", "dashboard"] },
+  { href: "/admin/booking", label: "Booking", icon: CalendarDaysIcon, permission: "booking.read", keywords: ["jadwal", "slot", "konfirmasi"] },
   { href: "/admin/audit", label: "Audit log", icon: ScrollTextIcon, permission: "audit.read", keywords: ["riwayat", "aktivitas"] },
 ];
 

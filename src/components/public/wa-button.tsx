@@ -7,12 +7,13 @@ type WaButtonProps = {
   href: string | null;
   variant?: "default" | "outline";
   className?: string;
+  label?: string;
 };
 
-export function WaButton({ href, variant = "default", className }: WaButtonProps) {
+export function WaButton({ href, variant = "default", className, label = "Chat WhatsApp" }: WaButtonProps) {
   const content = (
     <>
-      <MessageCircleIcon aria-hidden /> Chat WhatsApp
+      <MessageCircleIcon aria-hidden /> {label}
     </>
   );
   if (!href) {

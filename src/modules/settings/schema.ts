@@ -10,6 +10,7 @@ export const SETTING_KEYS = {
   bank: "payment.accounts",
   brand: "brand",
   generations: "vehicle.generations",
+  waTemplates: "wa.templates",
 } as const;
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Format jam HH:MM");

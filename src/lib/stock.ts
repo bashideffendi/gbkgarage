@@ -1,5 +1,5 @@
 import type { ReservationRefType, StockMovementType } from "@/generated/prisma/client";
-import { UserFacingError } from "./action";
+import { UserFacingError } from "./errors";
 import type { Db, Tx } from "./db";
 
 // Satu-satunya pintu perubahan stok (CLAUDE.md aturan 4, SPEC 6.5).

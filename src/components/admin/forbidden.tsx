@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 
-export function Forbidden() {
+export function Forbidden({ description = "Halaman ini hanya untuk Pemilik. Minta Pemilik membukanya kalau datanya diperlukan." }: { description?: string }) {
   return (
     <Empty className="border">
       <EmptyHeader>
@@ -11,7 +11,7 @@ export function Forbidden() {
           <LockIcon />
         </EmptyMedia>
         <EmptyTitle>Tidak punya akses</EmptyTitle>
-        <EmptyDescription>Halaman ini hanya untuk Pemilik. Minta Pemilik membukanya kalau datanya diperlukan.</EmptyDescription>
+        <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button asChild variant="outline" size="sm">

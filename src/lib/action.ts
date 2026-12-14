@@ -2,6 +2,7 @@ import { z } from "zod";
 import { audit, type AuditEntry } from "./audit";
 import { db, type Tx } from "./db";
 import { ForbiddenError, UnauthorizedError, type AuthUser, type Permission } from "./rbac";
+import { UserFacingError } from "./errors";
 import { getClientIp, requirePermission } from "./session";
 
 // Pola wajib setiap mutasi (CLAUDE.md aturan 5): Zod → requirePermission() → transaksi → audit().
@@ -10,8 +11,7 @@ export type ActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
 
-/** Kesalahan bisnis yang pesannya aman ditampilkan ke pengguna. */
-export class UserFacingError extends Error {}
+export { UserFacingError };
 
 type RunOutput<T> = {
   result: T;

@@ -1,51 +1,110 @@
-import { CalendarDaysIcon } from "lucide-react";
+import { ArrowRightIcon, CalendarDaysIcon } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { formatDate } from "@/lib/date";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { PlateChip } from "@/components/ui/plate-chip";
+import { StatusChip } from "@/components/ui/status-chip";
+import { formatDate, formatTime } from "@/lib/date";
+import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE } from "@/lib/labels";
+import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
+import { countPendingBookings, listTodayBookings } from "@/modules/booking/queries";
 import { getTodaySummary } from "@/modules/crm/queries";
 
 export const metadata: Metadata = { title: "Hari Ini" };
 
 export default async function TodayPage() {
   const user = await requireUser("/admin");
-  const summary = await getTodaySummary(user);
+  const canManage = can(user.role, "booking.read");
+  const [summary, today, pending] = await Promise.all([
+    getTodaySummary(user),
+    listTodayBookings(user),
+    canManage ? countPendingBookings(user) : Promise.resolve(0),
+  ]);
+  const expected = today.filter((b) => b.status === "PENDING" || b.status === "CONFIRMED").length;
 
   return (
     <div className="space-y-6">
       <PageHeader title="Hari Ini" description={formatDate(new Date())} />
 
-      {summary ? (
-        <dl className="grid grid-cols-2 gap-3 sm:max-w-md">
-          <Stat label="Pelanggan" value={summary.customers} />
-          <Stat label="Kendaraan" value={summary.vehicles} />
-        </dl>
-      ) : null}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat label="Booking hari ini" value={expected} href={canManage ? "/admin/booking" : undefined} />
+        {canManage ? <Stat label="Menunggu konfirmasi" value={pending} href="/admin/booking" tone={pending > 0 ? "attention" : undefined} /> : null}
+        {summary ? (
+          <>
+            <Stat label="Pelanggan" value={summary.customers} />
+            <Stat label="Kendaraan" value={summary.vehicles} />
+          </>
+        ) : null}
+      </div>
 
       <section aria-labelledby="booking-heading" className="space-y-2">
-        <h2 id="booking-heading" className="text-sm font-medium">
-          Booking hari ini
-        </h2>
-        <Empty className="border bg-card">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CalendarDaysIcon />
-            </EmptyMedia>
-            <EmptyTitle>Belum ada booking untuk hari ini.</EmptyTitle>
-            <EmptyDescription>Booking online dan perintah kerja akan tampil di sini setelah fiturnya aktif.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="booking-heading" className="text-sm font-medium">
+            Jadwal booking hari ini
+          </h2>
+          {canManage && today.length > 0 ? (
+            <Link href="/admin/booking" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              Kelola <ArrowRightIcon className="size-3.5" aria-hidden />
+            </Link>
+          ) : null}
+        </div>
+        {today.length === 0 ? (
+          <Empty className="border bg-card">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <CalendarDaysIcon />
+              </EmptyMedia>
+              <EmptyTitle>Belum ada booking untuk hari ini.</EmptyTitle>
+              <EmptyDescription>
+                {canManage ? "Booking dari website masuk otomatis. Booking lewat telepon atau WA bisa dicatat dari halaman Booking." : "Jadwal mobil yang datang hari ini tampil di sini."}
+              </EmptyDescription>
+            </EmptyHeader>
+            {canManage ? (
+              <EmptyContent>
+                <Button asChild size="sm">
+                  <Link href="/admin/booking?baru=1">Buat booking</Link>
+                </Button>
+              </EmptyContent>
+            ) : null}
+          </Empty>
+        ) : (
+          <ol className="divide-y rounded-md border bg-card">
+            {today.map((b) => (
+              <li key={b.id} className="flex items-start gap-3 px-4 py-3">
+                <span className="w-12 shrink-0 pt-0.5 text-sm font-semibold tabular">{formatTime(b.time)}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <PlateChip plate={b.plate} />
+                    {b.customerName ? <span className="text-sm font-medium">{b.customerName}</span> : null}
+                  </div>
+                  {b.services.length > 0 ? <p className="mt-1 text-sm">{b.services.join(", ")}</p> : null}
+                  {b.complaint ? <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">{b.complaint}</p> : null}
+                </div>
+                <StatusChip tone={BOOKING_STATUS_TONE[b.status]}>{BOOKING_STATUS_LABEL[b.status]}</StatusChip>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-md border bg-card px-4 py-3">
-      <dt className="text-[13px] text-muted-foreground">{label}</dt>
-      <dd className="tabular mt-1 text-right text-xl font-semibold">{value.toLocaleString("id-ID")}</dd>
-    </div>
+function Stat({ label, value, href, tone }: { label: string; value: number; href?: string; tone?: "attention" }) {
+  const body = (
+    <>
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className={`tabular mt-1 text-right text-xl font-semibold ${tone === "attention" ? "text-attention" : ""}`}>{value.toLocaleString("id-ID")}</p>
+    </>
+  );
+  return href ? (
+    <Link href={href} className="rounded-md border bg-card px-4 py-3 outline-none transition-colors hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50">
+      {body}
+    </Link>
+  ) : (
+    <div className="rounded-md border bg-card px-4 py-3">{body}</div>
   );
 }

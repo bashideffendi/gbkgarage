@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ClockIcon, MapPinIcon } from "lucide-react";
+import { ArrowRightIcon, CalendarCheckIcon, ClockIcon, MapPinIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -90,7 +90,9 @@ export default async function HomePage() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 px-5 text-[15px]">
-                <a href="#layanan">Cek harga servis</a>
+                <Link href="/booking">
+                  <CalendarCheckIcon aria-hidden /> Booking servis
+                </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 px-5 text-[15px]">
                 <Link href="/toko">
@@ -99,16 +101,10 @@ export default async function HomePage() {
               </Button>
             </div>
             <p className="mt-4 text-[13px] text-muted-foreground">
-              {waLink ? (
-                <>
-                  Booking online menyusul.{" "}
-                  <a href={waLink} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-4">
-                    Booking lewat WhatsApp
-                  </a>
-                </>
-              ) : (
-                "Booking online menyusul. Nomor WhatsApp belum diatur."
-              )}
+              Pilih jam yang masih kosong, tanpa antre telepon.{" "}
+              <a href="#layanan" className="font-medium text-foreground underline underline-offset-4">
+                Cek harga servis
+              </a>
             </p>
 
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-6 text-sm sm:grid-cols-3">
@@ -252,6 +248,11 @@ export default async function HomePage() {
                 <ServiceGroup key={group.category} category={group.category} items={group.items} />
               ))}
             </div>
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/booking">
+                Pilih layanan dan jam servis <ArrowRightIcon aria-hidden />
+              </Link>
+            </Button>
           </div>
         </section>
       ) : null}
@@ -282,6 +283,7 @@ export default async function HomePage() {
                 </Button>
               ) : null}
             </div>
+            {!waLink ? <p className="mt-3 text-[13px] text-muted-foreground">Nomor WhatsApp belum diatur.</p> : null}
           </div>
 
           {hours.length > 0 ? (

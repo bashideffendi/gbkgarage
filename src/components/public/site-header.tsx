@@ -7,6 +7,7 @@ import { WaButton } from "./wa-button";
 export type NavItem = { href: string; label: string };
 
 export const NAV_ITEMS: NavItem[] = [
+  { href: "/booking", label: "Booking" },
   { href: "/#layanan", label: "Servis dan harga" },
   { href: "/toko", label: "Sparepart" },
   { href: "/#cara-kerja", label: "Cara kerja" },

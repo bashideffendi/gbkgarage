@@ -1,9 +1,9 @@
 "use client";
 
-import { MoonIcon, SearchIcon, SunIcon } from "lucide-react";
+import { CalendarPlusIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -15,27 +15,48 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
-import type { Role } from "@/lib/rbac";
+import { can, type Role } from "@/lib/rbac";
 import { navForRole } from "./nav";
 
-// Kerangka command palette (F0): navigasi + ganti tema. Aksi cepat dan pencarian ditambah per fase.
+// Command palette: navigasi, aksi cepat, ganti tema. Pencarian pelanggan/plat/nota ditambah per fase.
+// Shortcut "g" lalu huruf (SPEC 7.11): g b = booking.
+
+const GO_SHORTCUTS: Record<string, string> = { b: "/admin/booking", h: "/admin" };
+
+function isTyping(target: EventTarget | null) {
+  return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+}
 
 export function CommandPalette({ role }: { role: Role }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
-  const items = navForRole(role);
+  const items = useMemo(() => navForRole(role), [role]);
 
   useEffect(() => {
+    let goPressedAt = 0;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         setOpen((value) => !value);
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
+      const key = event.key.toLowerCase();
+      if (key === "g") {
+        goPressedAt = Date.now();
+        return;
+      }
+      const href = GO_SHORTCUTS[key];
+      if (href && Date.now() - goPressedAt < 1200 && items.some((item) => item.href === href)) {
+        event.preventDefault();
+        goPressedAt = 0;
+        router.push(href);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [items, router]);
 
   function run(action: () => void) {
     setOpen(false);
@@ -77,6 +98,14 @@ export function CommandPalette({ role }: { role: Role }) {
               </CommandItem>
             ))}
           </CommandGroup>
+          {can(role, "booking.write") ? (
+            <CommandGroup heading="Aksi cepat">
+              <CommandItem value="booking baru buat jadwal telepon" onSelect={() => run(() => router.push("/admin/booking?baru=1"))}>
+                <CalendarPlusIcon aria-hidden />
+                Booking baru
+              </CommandItem>
+            </CommandGroup>
+          ) : null}
           <CommandGroup heading="Tampilan">
             <CommandItem
               value="ganti tema gelap terang"

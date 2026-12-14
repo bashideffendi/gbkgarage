@@ -68,3 +68,26 @@ export const STOCK_STATUS_LABEL = {
   LOW: "Stok terbatas",
   OUT: "Habis",
 } as const;
+
+export const BOOKING_STATUS_LABEL = {
+  PENDING: "Menunggu konfirmasi",
+  CONFIRMED: "Terkonfirmasi",
+  CHECKED_IN: "Sudah datang",
+  CANCELLED: "Dibatalkan",
+  NO_SHOW: "Tidak datang",
+} as const;
+
+export type BookingStatusKey = keyof typeof BOOKING_STATUS_LABEL;
+
+export const BOOKING_STATUS_TONE: Record<BookingStatusKey, "ok" | "attention" | "urgent" | "info" | "neutral"> = {
+  PENDING: "attention",
+  CONFIRMED: "info",
+  CHECKED_IN: "ok",
+  CANCELLED: "neutral",
+  NO_SHOW: "urgent",
+};
+
+export const BOOKING_SOURCE_LABEL = {
+  WEBSITE: "Website",
+  ADMIN: "Dibuat tim",
+} as const;
