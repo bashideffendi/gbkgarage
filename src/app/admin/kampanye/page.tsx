@@ -38,7 +38,7 @@ export default async function CampaignsPage() {
               <MegaphoneIcon />
             </EmptyMedia>
             <EmptyTitle>Belum ada kampanye</EmptyTitle>
-            <EmptyDescription>Mulai dari segmen &quot;Tidak datang &gt; 6 bulan&quot; untuk mengajak pelanggan kembali servis.</EmptyDescription>
+            <EmptyDescription>Mulai dari segmen &quot;Tidak datang &gt; 6 bulan&quot;.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (

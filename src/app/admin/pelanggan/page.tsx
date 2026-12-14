@@ -65,30 +65,62 @@ export default async function CustomersPage({ searchParams }: Props) {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="divide-y rounded-md border bg-card">
-          {data.items.map((c) => (
-            <li key={c.id}>
-              <Link href={`/admin/pelanggan/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted/50">
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{c.name}</span>
-                  <span className="block text-[13px] text-muted-foreground tabular">
-                    {formatPhone(c.phone)}
-                    {c.waOptOut ? " · tidak mau dikirimi WA" : ""}
-                  </span>
-                </span>
-                <span className="flex flex-wrap gap-1">
-                  {c.vehicles.slice(0, 3).map((v) => (
-                    <PlateChip key={v.plate} plate={v.plate} />
-                  ))}
-                </span>
-                <span className="w-full text-[12px] text-muted-foreground tabular sm:w-40 sm:text-right">
-                  {c._count.workOrders} kunjungan · {c.points.toLocaleString("id-ID")} poin
-                  <span className="block">{c.lastVisit ? `Terakhir ${formatDateShort(c.lastVisit)}` : "Belum pernah servis"}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-md border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/40 text-left text-[12px] text-muted-foreground">
+              <tr className="h-9">
+                <th scope="col" className="px-4 font-medium">Pelanggan</th>
+                <th scope="col" className="hidden px-4 font-medium md:table-cell">Kendaraan</th>
+                <th scope="col" className="hidden px-4 text-right font-medium sm:table-cell">Kunjungan</th>
+                <th scope="col" className="hidden px-4 text-right font-medium sm:table-cell">Servis Terakhir</th>
+                <th scope="col" className="px-4 text-right font-medium">Poin</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {data.items.map((c) => (
+                <tr key={c.id} className="relative transition-colors hover:bg-muted/50 has-[a:focus-visible]:bg-muted/60">
+                  <td className="px-4 py-2.5">
+                    <div className="flex items-center gap-3">
+                      <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-accent-foreground">
+                        {initials(c.name)}
+                      </span>
+                      <div className="min-w-0">
+                        <Link href={`/admin/pelanggan/${c.id}`} className="block truncate font-medium outline-none after:absolute after:inset-0">
+                          {c.name}
+                        </Link>
+                        <span className="block text-[12px] text-muted-foreground tabular">
+                          {formatPhone(c.phone)}
+                          {c.waOptOut ? " · tidak mau dikirimi WA" : ""}
+                        </span>
+                        {c.vehicles.length > 0 ? (
+                          <span className="mt-1 flex flex-wrap gap-1 md:hidden">
+                            {c.vehicles.slice(0, 2).map((v) => (
+                              <PlateChip key={v.plate} plate={v.plate} />
+                            ))}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="hidden px-4 py-2.5 md:table-cell">
+                    <span className="flex flex-wrap gap-1">
+                      {c.vehicles.slice(0, 3).map((v) => (
+                        <PlateChip key={v.plate} plate={v.plate} />
+                      ))}
+                      {c.vehicles.length > 3 ? <span className="text-[12px] text-muted-foreground">+{c.vehicles.length - 3}</span> : null}
+                      {c.vehicles.length === 0 ? <span className="text-muted-foreground">—</span> : null}
+                    </span>
+                  </td>
+                  <td className="hidden px-4 py-2.5 text-right tabular sm:table-cell">{c._count.workOrders.toLocaleString("id-ID")}</td>
+                  <td className="hidden px-4 py-2.5 text-right whitespace-nowrap text-muted-foreground tabular sm:table-cell">
+                    {c.lastVisit ? formatDateShort(c.lastVisit) : "—"}
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-medium tabular">{c.points.toLocaleString("id-ID")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {data.pages > 1 ? (
         <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
@@ -103,6 +135,11 @@ export default async function CustomersPage({ searchParams }: Props) {
   );
 }
 
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "?") + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "")).toUpperCase();
+}
+
 function chip(active: boolean) {
-  return cn("rounded-md border px-2.5 py-1 text-[13px]", active ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground");
+  return cn("rounded-sm border px-2.5 py-1 text-[13px] transition-colors", active ? "border-foreground/80 bg-foreground text-background" : "bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground");
 }

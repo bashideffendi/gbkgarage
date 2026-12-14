@@ -13,11 +13,21 @@ export type NavItem = {
   keywords?: string[];
 };
 
+/** Kelompok menu di sidebar, urut seperti alur kerja bengkel. */
+export const NAV_GROUPS = [
+  { id: "ops", label: "Operasional", hrefs: ["/admin", "/admin/booking", "/admin/bengkel", "/admin/mekanik", "/admin/kasir"] },
+  { id: "sales", label: "Penjualan", hrefs: ["/admin/nota", "/admin/pembayaran", "/admin/pesanan"] },
+  { id: "crm", label: "Pelanggan", hrefs: ["/admin/pelanggan", "/admin/pengingat", "/admin/kampanye", "/admin/ulasan"] },
+  { id: "inv", label: "Inventori", hrefs: ["/admin/katalog", "/admin/stok", "/admin/pembelian", "/admin/supplier"] },
+  { id: "biz", label: "Bisnis", hrefs: ["/admin/keuangan", "/admin/analitik", "/admin/tim"] },
+  { id: "sys", label: "Sistem", hrefs: ["/admin/pengaturan", "/admin/audit"] },
+] as const;
+
 export const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Hari Ini", icon: LayoutDashboardIcon, permission: "dashboard.view", keywords: ["beranda", "dashboard"] },
   { href: "/admin/booking", label: "Booking", icon: CalendarDaysIcon, permission: "booking.read", keywords: ["jadwal", "slot", "konfirmasi"] },
   { href: "/admin/bengkel", label: "Bengkel", icon: WrenchIcon, permission: "wo.read", keywords: ["wo", "work order", "kanban", "papan", "check-in"] },
-  { href: "/admin/mekanik", label: "Mode mekanik", icon: HardHatIcon, permission: "wo.work", keywords: ["tugas", "scan", "inspeksi"] },
+  { href: "/admin/mekanik", label: "Mode Mekanik", icon: HardHatIcon, permission: "wo.work", keywords: ["tugas", "scan", "inspeksi"] },
   { href: "/admin/kasir", label: "Kasir", icon: ShoppingCartIcon, permission: "counter.sell", keywords: ["jual", "pos", "barcode", "penjualan"] },
   { href: "/admin/nota", label: "Nota", icon: ReceiptIcon, permission: "invoice.read", keywords: ["invoice", "tagihan", "piutang", "cetak"] },
   { href: "/admin/pembayaran", label: "Pembayaran", icon: BadgeCheckIcon, permission: "payment.write", keywords: ["bukti bayar", "transfer", "qris", "verifikasi"] },
@@ -34,9 +44,19 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/analitik", label: "Analitik", icon: ChartNoAxesColumnIcon, permission: "analytics.read", keywords: ["grafik", "statistik", "laporan", "kpi"] },
   { href: "/admin/tim", label: "Tim", icon: ContactIcon, permission: "hr.self", keywords: ["absensi", "absen", "karyawan", "gaji", "kasbon", "slip", "sdm"] },
   { href: "/admin/pengaturan", label: "Pengaturan", icon: SettingsIcon, permission: "settings.business", keywords: ["profil", "jam buka", "jadwal", "rekening", "qris", "template wa", "pengguna", "akun", "kata sandi", "generasi", "loyalti"] },
-  { href: "/admin/audit", label: "Audit log", icon: ScrollTextIcon, permission: "audit.read", keywords: ["riwayat", "aktivitas"] },
+  { href: "/admin/audit", label: "Audit Log", icon: ScrollTextIcon, permission: "audit.read", keywords: ["riwayat", "aktivitas"] },
 ];
 
 export function navForRole(role: Role): NavItem[] {
   return NAV_ITEMS.filter((item) => can(role, item.permission));
+}
+
+/** Menu per kelompok; kelompok tanpa item yang boleh diakses tidak ditampilkan. */
+export function navGroupsForRole(role: Role): { id: string; label: string; items: NavItem[] }[] {
+  const items = navForRole(role);
+  return NAV_GROUPS.map((g) => ({
+    id: g.id,
+    label: g.label,
+    items: g.hrefs.map((h) => items.find((i) => i.href === h)).filter((i): i is NavItem => Boolean(i)),
+  })).filter((g) => g.items.length > 0);
 }

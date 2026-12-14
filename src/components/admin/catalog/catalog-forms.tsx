@@ -73,7 +73,7 @@ export function ServiceSheet({ service, trigger }: { service?: AdminService; tri
         </Button>
       ) : (
         <Button onClick={() => setOpen(true)}>
-          <PlusIcon aria-hidden /> Jasa baru
+          <PlusIcon aria-hidden /> Jasa Baru
         </Button>
       )}
       <Sheet open={open} onOpenChange={setOpen}>
@@ -185,7 +185,7 @@ export function ProductSheet({
         </Button>
       ) : (
         <Button onClick={() => setOpen(true)}>
-          <PackagePlusIcon aria-hidden /> Produk baru
+          <PackagePlusIcon aria-hidden /> Produk Baru
         </Button>
       )}
       <Sheet open={open} onOpenChange={setOpen}>
@@ -343,7 +343,7 @@ export function StockAdjustButton({ product }: { product: Pick<AdminProduct, "id
         <DialogContent className="sm:max-w-sm">
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
             <DialogHeader>
-              <DialogTitle>Sesuaikan stok</DialogTitle>
+              <DialogTitle>Sesuaikan Stok</DialogTitle>
               <DialogDescription>
                 {product.name}: stok sekarang <strong className="tabular">{product.onHand}</strong> {product.unit}.
               </DialogDescription>

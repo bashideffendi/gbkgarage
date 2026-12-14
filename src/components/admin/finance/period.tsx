@@ -75,18 +75,29 @@ export function Kpi({
   const bad = delta ? (invert ? delta.dir === "up" : delta.dir === "down") : false;
   const Icon = delta?.dir === "up" ? ArrowUpIcon : delta?.dir === "down" ? ArrowDownIcon : MinusIcon;
   return (
-    <div className="rounded-md border bg-card p-3">
-      <dt className="text-[12px] text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-lg font-semibold tabular sm:text-xl">{value}</dd>
-      {delta ? (
-        <dd className={cn("mt-0.5 flex items-center gap-1 text-[12px] tabular", good && "text-ok", bad && "text-urgent", !good && !bad && "text-muted-foreground")}>
-          <Icon className="size-3" aria-hidden />
-          <span className="sr-only">{delta.dir === "up" ? "naik" : delta.dir === "down" ? "turun" : "sama"}</span>
-          {deltaText}
-          {delta.pct !== null ? ` (${delta.pct > 0 ? "+" : ""}${delta.pct.toLocaleString("id-ID")}%)` : null}
+    <div className="min-w-0 px-4 py-3.5">
+      <dt className="truncate text-[13px] text-muted-foreground">{label}</dt>
+      <dd className="mt-1.5 truncate text-xl font-semibold tracking-tight tabular sm:text-[22px]">{value}</dd>
+      {delta || hint ? (
+        <dd className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
+          {delta ? (
+            <span
+              className={cn(
+                "inline-flex items-center gap-0.5 rounded-sm px-1 py-px font-medium tabular",
+                good && "bg-ok-subtle text-ok",
+                bad && "bg-urgent-subtle text-urgent",
+                !good && !bad && "bg-muted text-muted-foreground",
+              )}
+            >
+              <Icon className="size-3" aria-hidden />
+              <span className="sr-only">{delta.dir === "up" ? "naik" : delta.dir === "down" ? "turun" : "sama"}</span>
+              {delta.pct !== null ? `${Math.abs(delta.pct).toLocaleString("id-ID")}%` : deltaText}
+            </span>
+          ) : null}
+          {delta && delta.pct !== null && deltaText ? <span className="tabular">{deltaText}</span> : null}
+          {hint ? <span className="truncate">{hint}</span> : null}
         </dd>
       ) : null}
-      {hint ? <dd className="mt-0.5 text-[12px] text-muted-foreground">{hint}</dd> : null}
     </div>
   );
 }

@@ -223,7 +223,7 @@ export default async function WoDetailPage({ params }: Props) {
           {wo.reservations.length > 0 ? (
             <section aria-labelledby="part">
               <h2 id="part" className="mb-2 text-base font-semibold">
-                Part dipesan
+                Part Dipesan
               </h2>
               <ul className="divide-y rounded-md border bg-card text-sm">
                 {wo.reservations.map((r) => (
@@ -242,7 +242,7 @@ export default async function WoDetailPage({ params }: Props) {
 
           <section aria-labelledby="riwayat">
             <h2 id="riwayat" className="mb-2 text-base font-semibold">
-              Riwayat & catatan
+              Riwayat & Catatan
             </h2>
             {!closed ? <NoteForm workOrderId={wo.id} canPublic={canManage} /> : null}
             <ol className="mt-3 space-y-3 border-l pl-4">

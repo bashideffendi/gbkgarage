@@ -84,7 +84,7 @@ export function StoreBrowser({
             <p className="mt-3 font-medium">Belum ada part untuk pilihan ini</p>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">Coba kategori lain, atau tampilkan semua part untuk generasi ini.</p>
             <Button type="button" variant="outline" className="mt-5" onClick={() => update("kategori", null)}>
-              Tampilkan semua kategori
+              Tampilkan Semua Kategori
             </Button>
           </div>
         )}

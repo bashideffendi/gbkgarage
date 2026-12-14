@@ -60,10 +60,10 @@ export function CartView() {
           ) : null}
           <Button asChild={!blocked && itemCount > 0} size="lg" disabled={blocked || itemCount === 0} className="mt-5 h-11 w-full text-[15px]">
             {blocked || itemCount === 0 ? (
-              <span>Lanjut ke checkout</span>
+              <span>Lanjut ke Checkout</span>
             ) : (
               <Link href="/checkout">
-                Lanjut ke checkout <ArrowRightIcon aria-hidden />
+                Lanjut ke Checkout <ArrowRightIcon aria-hidden />
               </Link>
             )}
           </Button>

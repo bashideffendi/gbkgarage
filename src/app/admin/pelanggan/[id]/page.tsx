@@ -60,7 +60,7 @@ export default async function CustomerProfilePage({ params }: Props) {
           </div>
           {canWrite ? (
             <div className="flex flex-wrap gap-1.5">
-              <WaButton target={{ templateKey: "customer_card", entity: "customer", entityId: c.id }} title="Kirim kartu pelanggan" label="Kirim kartu" />
+              <WaButton target={{ templateKey: "customer_card", entity: "customer", entityId: c.id }} title="Kirim kartu pelanggan" label="Kirim Kartu" />
               <CustomerEditDialog customer={c} />
             </div>
           ) : null}
@@ -93,7 +93,7 @@ export default async function CustomerProfilePage({ params }: Props) {
           </Section>
 
           {c.pending.length ? (
-            <Section id="tertunda" title="Pekerjaan tertunda">
+            <Section id="tertunda" title="Pekerjaan Tertunda">
               <ul className="divide-y rounded-md border border-attention/40 bg-attention-subtle/40 text-sm">
                 {c.pending.map((p, i) => (
                   <li key={i} className="flex flex-wrap items-center gap-x-3 px-4 py-2">
@@ -108,7 +108,7 @@ export default async function CustomerProfilePage({ params }: Props) {
             </Section>
           ) : null}
 
-          <Section id="riwayat" title="Riwayat servis">
+          <Section id="riwayat" title="Riwayat Servis">
             {c.workOrders.length === 0 ? (
               <p className="rounded-md border bg-card px-4 py-6 text-center text-sm text-muted-foreground">Belum pernah servis. Riwayat muncul setelah check-in pertama.</p>
             ) : (
@@ -142,14 +142,14 @@ export default async function CustomerProfilePage({ params }: Props) {
         </div>
 
         <aside className="space-y-6">
-          <Section id="kontak" title="Kontak & catatan">
+          <Section id="kontak" title="Kontak & Catatan">
             <dl className="space-y-2 rounded-md border bg-card p-4 text-sm">
               <Row label="Email" value={c.email} />
               <Row label="Alamat" value={c.address} />
               <Row label="Catatan" value={c.notes} />
             </dl>
           </Section>
-          <Section id="kartu" title="Kartu pelanggan">
+          <Section id="kartu" title="Kartu Pelanggan">
             <div className="space-y-2 rounded-md border bg-card p-4 text-sm">
               <a href={`/k/${c.cardToken}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-primary hover:underline">
                 Buka kartu <ExternalLinkIcon className="size-3.5" aria-hidden />
@@ -183,7 +183,7 @@ export default async function CustomerProfilePage({ params }: Props) {
               </ul>
             )}
           </Section>
-          <Section id="wa" title="Pesan WA terkirim">
+          <Section id="wa" title="Pesan WA Terkirim">
             {c.waLogs.length === 0 ? (
               <p className="rounded-md border bg-card px-4 py-4 text-sm text-muted-foreground">Belum ada pesan yang dicatat.</p>
             ) : (

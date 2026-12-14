@@ -21,7 +21,7 @@ test("OWNER masuk, melihat banner prototipe, dan membuka audit log", async ({ pa
   await login(page, "OWNER", "/masuk?next=https://contoh.invalid/");
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Hari Ini", exact: true })).toBeVisible();
-  await expect(page.getByText("Mode prototipe.")).toBeVisible();
+  await expect(page.getByText("Mode prototipe", { exact: true })).toBeVisible();
   await expect(page.getByRole("main").getByText("Pelanggan", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Audit log" }).click();
@@ -54,7 +54,7 @@ test("MEKANIK tidak melihat ringkasan pelanggan", async ({ page }) => {
 test("keluar menutup sesi", async ({ page }) => {
   await login(page, "ADMIN");
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("button", { name: /Menu akun/ }).click();
+  await page.getByRole("button", { name: /Menu akun/i }).click();
   await page.getByRole("menuitem", { name: "Keluar" }).click();
   await expect(page).toHaveURL(/\/masuk$/);
   await page.goto("/admin");

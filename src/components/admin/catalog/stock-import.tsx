@@ -53,7 +53,7 @@ export function StockImportButton() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
-            <SheetTitle>Impor stok awal</SheetTitle>
+            <SheetTitle>Impor Stok Awal</SheetTitle>
             <SheetDescription>
               Kolom: <code>sku, nama, kategori, harga, stok</code> (wajib) dan <code>modal, minimum, barcode, satuan</code> (opsional). Pemisah koma atau titik koma. SKU yang sudah ada
               diperbarui, dan stoknya disetel ke angka di file.
@@ -94,7 +94,7 @@ export function StockImportButton() {
           </div>
           <SheetFooter>
             <Button disabled={pending || !summary || summary.errors.length > 0} onClick={apply}>
-              {pending && summary ? <Spinner /> : null} Terapkan impor
+              {pending && summary ? <Spinner /> : null} Terapkan Impor
             </Button>
           </SheetFooter>
         </SheetContent>

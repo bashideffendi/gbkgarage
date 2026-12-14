@@ -87,14 +87,14 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               <ChartNoAxesColumnIcon />
             </EmptyMedia>
             <EmptyTitle>Belum ada data di periode ini</EmptyTitle>
-            <EmptyDescription>Analitik terisi otomatis dari booking dan work order. Coba pilih periode yang lebih panjang.</EmptyDescription>
+            <EmptyDescription>Coba periode yang lebih panjang.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
     }
     return (
       <div className="space-y-6">
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <dl className="kpi-grid grid grid-cols-2 lg:grid-cols-3">
           <Kpi label="Unit masuk" value={s.units.total.toLocaleString("id-ID")} delta={units} deltaText={signedNum(units.diff)} hint={`${s.units.booking} booking · ${s.units.walkin} walk-in`} />
           <Kpi label="Tingkat kedatangan booking" value={pct(s.arrival.rate)} delta={arrival} deltaText={arrival ? signedNum(arrival.diff, " poin") : undefined} hint={`n = ${s.arrival.n} booking · ${s.arrival.noShow} tidak datang`} />
           <Kpi label="Item estimasi disetujui" value={pct(s.approval.rate)} delta={approval} deltaText={approval ? signedNum(approval.diff, " poin") : undefined} hint={`n = ${s.approval.n} item`} />
@@ -103,27 +103,24 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           <Kpi label="Pengingat jadi servis" value={pct(s.reminders.rate)} hint={`${s.reminders.booked} dari ${s.reminders.sent} pengingat terkirim`} />
         </dl>
         <section aria-labelledby="unit" className="space-y-2 rounded-md border bg-card p-3 sm:p-4">
-          <ChartHeading id="unit" title="Unit masuk per bulan" n={`n = ${s.units.total} WO`} />
+          <ChartHeading id="unit" title="Unit Masuk per Bulan" n={`n = ${s.units.total} WO`} />
           <UnitsChart data={s.units.months} />
         </section>
         <section aria-labelledby="tahap" className="space-y-2">
-          <ChartHeading id="tahap" title="Rata-rata waktu per tahap" n={`n = ${s.stages.n} WO selesai`} />
-          <dl className="grid grid-cols-3 gap-3">
+          <ChartHeading id="tahap" title="Rata-rata Waktu per Tahap" n={`n = ${s.stages.n} WO selesai`} />
+          <dl className="kpi-grid grid grid-cols-1 sm:grid-cols-3">
             {[
               { label: "Antre → mulai dikerjakan", value: s.stages.queue },
               { label: "Dikerjakan → siap diambil", value: s.stages.work },
               { label: "Siap → diambil", value: s.stages.pickup },
             ].map((x) => (
-              <div key={x.label} className="rounded-md border bg-card p-3">
-                <dt className="text-[12px] text-muted-foreground">{x.label}</dt>
-                <dd className="mt-1 text-lg font-semibold tabular">{hours(x.value)}</dd>
-              </div>
+              <Kpi key={x.label} label={x.label} value={hours(x.value)} />
             ))}
           </dl>
         </section>
         <div className="grid gap-6 lg:grid-cols-2">
-          <TopList id="jasa" title="Jasa terbanyak" unit="kali" rows={s.topServices} empty="Belum ada jasa di nota lunas." />
-          <TopList id="part" title="Part terlaris" unit="pcs" rows={s.topParts} empty="Belum ada part terjual." />
+          <TopList id="jasa" title="Jasa Terbanyak" unit="kali" rows={s.topServices} empty="Belum ada jasa di nota lunas." />
+          <TopList id="part" title="Part Terlaris" unit="pcs" rows={s.topParts} empty="Belum ada part terjual." />
         </div>
         <p className="text-[12px] text-muted-foreground">Rata-rata rating ulasan tampil di sini setelah fitur ulasan aktif.</p>
       </div>
@@ -148,24 +145,24 @@ export default async function AnalyticsPage({ searchParams }: Props) {
     ];
     return (
       <div className="space-y-6">
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="kpi-grid grid grid-cols-2 lg:grid-cols-4">
           {k.map((x) => {
             const d = delta(x.v, x.p);
             return <Kpi key={x.label} label={x.label} value={formatRupiah(x.v)} delta={d} deltaText={signedRp(d.diff)} hint={x.hint} />;
           })}
         </dl>
         <section aria-labelledby="omzet" className="space-y-2 rounded-md border bg-card p-3 sm:p-4">
-          <ChartHeading id="omzet" title="Omzet dan laba per bulan" n={`n = ${months.reduce((s, m) => s + m.invoices, 0)} nota`} />
+          <ChartHeading id="omzet" title="Omzet dan Laba per Bulan" n={`n = ${months.reduce((s, m) => s + m.invoices, 0)} nota`} />
           <RevenueChart data={months} />
         </section>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="kpi-grid grid grid-cols-2 lg:grid-cols-4">
           <Kpi label="Nilai estimasi disetujui" value={formatRupiah(f.approvalValue.approved)} hint={`dari ${formatRupiah(f.approvalValue.offered)} ditawarkan`} />
           <Kpi label="Piutang berjalan" value={formatRupiah(recv.total)} hint={`${recv.items.length} nota`} />
           <Kpi label="Stok lambat (90 hari)" value={formatRupiah(f.slow.value)} hint={`${f.slow.count} jenis part, nilai modal`} />
           <Kpi label="Beban operasional" value={formatRupiah(pl.opex)} hint={`Gaji ${formatRupiah(pl.payroll)}`} />
         </dl>
         <section aria-labelledby="margin" className="space-y-2">
-          <ChartHeading id="margin" title="Margin per kategori part" n={`n = ${f.margins.length} kategori`} />
+          <ChartHeading id="margin" title="Margin per Kategori Part" n={`n = ${f.margins.length} kategori`} />
           {f.margins.length === 0 ? (
             <p className="rounded-md border bg-card px-4 py-6 text-center text-sm text-muted-foreground">Belum ada part terjual di periode ini.</p>
           ) : (
@@ -194,7 +191,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           )}
         </section>
         <section aria-labelledby="lambat" className="space-y-2">
-          <ChartHeading id="lambat" title="Stok lambat" n="tidak keluar 90 hari terakhir" />
+          <ChartHeading id="lambat" title="Stok Lambat" n="tidak keluar 90 hari terakhir" />
           {f.slow.items.length === 0 ? (
             <p className="rounded-md border bg-card px-4 py-6 text-center text-sm text-muted-foreground">Semua part bergerak dalam 90 hari terakhir.</p>
           ) : (

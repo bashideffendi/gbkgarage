@@ -126,7 +126,7 @@ export function EstimateApproval({ token, estimateId, items }: { token: string; 
           </p>
         </div>
         <Button className="h-11" onClick={() => setConfirmOpen(true)}>
-          <CheckIcon aria-hidden /> Kirim jawaban
+          <CheckIcon aria-hidden /> Kirim Jawaban
         </Button>
       </div>
 

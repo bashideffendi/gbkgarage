@@ -43,7 +43,7 @@ export default async function PurchasePage({ params }: Props) {
       {!p.paidAt ? (
         <section aria-labelledby="bayar" className="space-y-2 rounded-md border border-attention/40 bg-attention-subtle/40 p-4">
           <h2 id="bayar" className="text-sm font-semibold">
-            Utang ke supplier {formatRupiah(p.total)}
+            Utang ke Supplier {formatRupiah(p.total)}
           </h2>
           <PayPurchase purchaseId={p.id} accounts={accounts} />
         </section>

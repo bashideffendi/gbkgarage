@@ -151,7 +151,7 @@ export function PushSettings() {
         </Button>
       ) : (
         <Button onClick={enable} disabled={isPending}>
-          Aktifkan notifikasi
+          Aktifkan Notifikasi
         </Button>
       )}
     </div>

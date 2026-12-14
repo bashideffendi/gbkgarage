@@ -373,7 +373,7 @@ export function BookingForm({
           <div className="border-t px-5 py-4">
             <Button type="submit" size="lg" disabled={isSubmitting || done} className="h-11 w-full text-[15px]">
               {isSubmitting || done ? <Spinner /> : <CalendarCheckIcon aria-hidden />}
-              Kirim booking
+              Kirim Booking
             </Button>
             <p className="mt-3 text-[13px] text-muted-foreground">Booking berstatus menunggu konfirmasi sampai bengkel mengonfirmasi lewat WhatsApp.</p>
           </div>

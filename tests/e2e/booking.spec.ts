@@ -6,7 +6,7 @@ import { login } from "./helpers";
 test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, browser }) => {
   await page.goto("/booking?layanan=ganti-oli-filter");
   await expect(page.getByRole("heading", { name: "Booking servis" })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: /Ganti oli/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Ganti oli/i })).toBeChecked();
 
   // Kosong → pesan di kolom yang perlu diperbaiki.
   await page.getByRole("button", { name: "Kirim booking" }).click();
@@ -25,8 +25,8 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
   await expect(page).toHaveURL(/\/b\/[A-Za-z0-9_-]{43}$/);
   const bookingUrl = page.url();
   const token = bookingUrl.split("/b/")[1]!;
-  await expect(page.getByRole("heading", { name: /^B\d{4}-\d{4}$/ })).toBeVisible();
-  const code = (await page.getByRole("heading", { name: /^B\d{4}-\d{4}$/ }).textContent())!.trim();
+  await expect(page.getByRole("heading", { name: /^B\d{4}-\d{4}$/i })).toBeVisible();
+  const code = (await page.getByRole("heading", { name: /^B\d{4}-\d{4}$/i }).textContent())!.trim();
   await expect(page.getByText("Menunggu konfirmasi", { exact: true })).toBeVisible();
   await expect(page.getByText("AD 9876 ZZ")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
@@ -40,7 +40,7 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
   const admin = await browser.newPage();
   await login(admin, "ADMIN");
   await expect(admin).toHaveURL(/\/admin$/);
-  await admin.getByRole("button", { name: /^Notifikasi/ }).click();
+  await admin.getByRole("button", { name: /^Notifikasi/i }).click();
   await expect(admin.getByText("Booking baru").first()).toBeVisible();
   await admin.keyboard.press("Escape");
 
@@ -68,7 +68,7 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
 
 test("pelanggan membatalkan booking dari link", async ({ page }) => {
   await page.goto("/booking");
-  await page.getByRole("checkbox", { name: /Tune up/ }).check({ force: true });
+  await page.getByRole("checkbox", { name: /Tune up/i }).check({ force: true });
   // Pilih tanggal terakhir yang buka supaya masih jauh dari batas pembatalan H-1.
   const dates = page.getByRole("radiogroup", { name: "Pilih tanggal" }).locator("label:not(:has(input[disabled]))");
   await dates.last().click();

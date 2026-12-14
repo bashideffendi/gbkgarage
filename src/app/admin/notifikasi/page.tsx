@@ -12,7 +12,7 @@ export default async function NotificationSettingsPage() {
       <PageHeader title="Notifikasi" description="Atur notifikasi push untuk perangkat yang sedang kamu pakai." />
       <PushSettings />
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">Pakai di iPhone</h2>
+        <h2 className="text-base font-semibold">Pakai di IPhone</h2>
         <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
           <li>Buka dashboard ini di Safari.</li>
           <li>Ketuk tombol Bagikan (kotak dengan panah ke atas).</li>

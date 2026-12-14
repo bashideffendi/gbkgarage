@@ -123,11 +123,11 @@ export function WoShareActions({ workOrderId, token, waKeys }: { workOrderId: st
         </Button>
       ))}
       <Button variant="outline" size="sm" onClick={copy}>
-        <CopyIcon aria-hidden /> Salin link pelanggan
+        <CopyIcon aria-hidden /> Salin Link Pelanggan
       </Button>
       <Button variant="outline" size="sm" asChild>
         <a href={`/s/${token}`} target="_blank" rel="noopener noreferrer">
-          <ExternalLinkIcon aria-hidden /> Halaman pelanggan
+          <ExternalLinkIcon aria-hidden /> Halaman Pelanggan
         </a>
       </Button>
       <Button variant="outline" size="sm" asChild>
@@ -269,7 +269,7 @@ export function NoteForm({ workOrderId, canPublic }: { workOrderId: string; canP
           <span />
         )}
         <Button size="sm" type="submit" disabled={pending || note.trim().length === 0}>
-          Simpan catatan
+          Simpan Catatan
         </Button>
       </div>
     </form>

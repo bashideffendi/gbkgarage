@@ -51,7 +51,7 @@ export function SupplierDialog({ supplier }: { supplier?: SupplierValue }) {
         </Button>
       ) : (
         <Button onClick={() => setOpen(true)}>
-          <PlusIcon aria-hidden /> Supplier baru
+          <PlusIcon aria-hidden /> Supplier Baru
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>

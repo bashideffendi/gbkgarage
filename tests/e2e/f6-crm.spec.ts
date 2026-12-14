@@ -88,7 +88,7 @@ test("ADMIN melihat pengingat & profil pelanggan; MEKANIK ditolak", async ({
   await expect(row.first()).toBeVisible();
   await admin.goto("/admin/pelanggan");
   await expect(admin.getByRole("heading", { name: "Pelanggan" })).toBeVisible();
-  await admin.getByRole("main").getByRole("listitem").first().getByRole("link").click();
+  await admin.getByRole("main").getByRole("row").nth(1).getByRole("link").first().click();
   await expect(
     admin.getByRole("heading", { name: "Riwayat servis" }),
   ).toBeVisible();
@@ -120,20 +120,20 @@ test("pelanggan mengisi ulasan lewat /r/ dari HP", async ({ browser }) => {
     expect(reviewToken).not.toBe("");
     await page.goto(`/r/${reviewToken}`);
     await expect(
-      page.getByRole("heading", { name: /bagaimana servisnya/ }),
+      page.getByRole("heading", { name: /bagaimana servisnya/i }),
     ).toBeVisible();
     // Tanpa bintang → pesan galat, tidak terkirim.
     await page.getByRole("button", { name: "Kirim ulasan" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Pilih bintang" })).toBeVisible();
-    await page.getByRole("radio", { name: /^5 bintang/ }).click();
+    await page.getByRole("radio", { name: /^5 bintang/i }).click();
     await page.getByLabel(/Ceritakan pengalamanmu/).fill(comment);
     await expect(
-      page.getByRole("checkbox", { name: /Boleh ditampilkan/ }),
+      page.getByRole("checkbox", { name: /Boleh ditampilkan/i }),
     ).toBeChecked();
     await page.waitForTimeout(3_000); // waktu isi minimum (anti-bot)
     await page.getByRole("button", { name: "Kirim ulasan" }).click();
     // Setelah terkirim, halaman menampilkan konfirmasi (dari form, atau render ulang server).
-    await expect(page.getByRole("heading", { name: /Terima kasih!|Ulasanmu sudah kami terima/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Terima kasih!|Ulasanmu sudah kami terima/i })).toBeVisible();
     // Link yang sama tidak bisa dipakai dua kali.
     await page.reload();
     await expect(

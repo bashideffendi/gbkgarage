@@ -79,12 +79,12 @@ export function NewBookingSheet({
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <PlusIcon aria-hidden /> Booking baru
+        <PlusIcon aria-hidden /> Booking Baru
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-lg">
           <SheetHeader className="border-b">
-            <SheetTitle>Booking baru</SheetTitle>
+            <SheetTitle>Booking Baru</SheetTitle>
             <SheetDescription>Untuk booking lewat telepon atau WA. Langsung terkonfirmasi.</SheetDescription>
           </SheetHeader>
           <form id="booking-baru" onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6 p-4">
@@ -181,7 +181,7 @@ export function NewBookingSheet({
           <SheetFooter className="border-t">
             <Button type="submit" form="booking-baru" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : null}
-              Simpan booking
+              Simpan Booking
             </Button>
           </SheetFooter>
         </SheetContent>

@@ -230,7 +230,7 @@ export function BankForm({ initial, qrisUrl }: { initial: BankSettings | null; q
           ))}
           {accounts.length < 5 ? (
             <Button type="button" variant="outline" size="sm" onClick={() => setAccounts([...accounts, { bank: "", number: "", holder: "" }])}>
-              <PlusIcon aria-hidden /> Tambah rekening
+              <PlusIcon aria-hidden /> Tambah Rekening
             </Button>
           ) : null}
           <Err msg={errors.accounts} />
@@ -297,7 +297,7 @@ export function GenerationsForm({ initial }: { initial: Generation[] }) {
             </div>
           ))}
           <Button type="button" variant="outline" size="sm" onClick={() => setItems([...items, { code: "", label: "", fromYear: String(new Date().getFullYear()), toYear: "" }])}>
-            <PlusIcon aria-hidden /> Tambah generasi
+            <PlusIcon aria-hidden /> Tambah Generasi
           </Button>
           <Err msg={errors.items} />
         </div>
@@ -375,7 +375,7 @@ export function SampleDoneButton({ flag, label }: { flag: string; label: string 
       label="Tandai sudah asli"
       icon={<CheckIcon aria-hidden />}
       title={`Tandai "${label}" sudah asli?`}
-      description="Penanda data contoh untuk kelompok ini dihapus dari banner dashboard dan halaman publik."
+      description="Penanda data contoh kelompok ini akan dihapus."
       confirmLabel="Tandai"
       pending={pending}
       onConfirm={(close) => run(() => markSampleDone({ flag }), "Penanda contoh dihapus.", close)}
@@ -391,7 +391,7 @@ function PasswordReveal({ result, onClose }: { result: { email: string; password
     <Dialog open={!!result} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Kata sandi sementara</DialogTitle>
+          <DialogTitle>Kata Sandi Sementara</DialogTitle>
           <DialogDescription>Berikan ke pemilik akun. Kata sandi ini hanya tampil sekali dan wajib diganti saat pertama masuk.</DialogDescription>
         </DialogHeader>
         {result ? (
@@ -438,12 +438,12 @@ export function CreateUserDialog() {
           setOpen(true);
         }}
       >
-        <UserPlusIcon aria-hidden /> Tambah akun
+        <UserPlusIcon aria-hidden /> Tambah Akun
       </Button>
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title="Tambah akun tim"
+        title="Tambah Akun Tim"
         description="Kata sandi sementara dibuat otomatis dan wajib diganti saat pertama masuk."
         formId="user-create"
         pending={pending}

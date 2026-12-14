@@ -91,7 +91,7 @@ export default async function BookingAdminPage({ searchParams }: Props) {
             </Link>
           </Button>
           <Button asChild variant="outline" size="sm" disabled={date === today}>
-            <Link href={viewHref(today)}>Hari ini</Link>
+            <Link href={viewHref(today)}>Hari Ini</Link>
           </Button>
           <Button asChild variant="outline" size="icon-sm" aria-label={week ? "Minggu berikutnya" : "Hari berikutnya"}>
             <Link href={viewHref(addDays(date, step))}>
@@ -122,7 +122,7 @@ export default async function BookingAdminPage({ searchParams }: Props) {
       {pendingElsewhere.length > 0 ? (
         <section aria-labelledby="perlu-konfirmasi" className="rounded-md border border-attention/40 bg-card">
           <h2 id="perlu-konfirmasi" className="flex items-center justify-between gap-3 border-b px-4 py-3 text-sm font-semibold">
-            <span>Menunggu konfirmasi di tanggal lain</span>
+            <span>Menunggu Konfirmasi di Tanggal Lain</span>
             <span className="rounded-full bg-attention-subtle px-2 py-0.5 text-xs text-attention tabular">{pendingElsewhere.length}</span>
           </h2>
           <ul className="divide-y">
@@ -140,7 +140,7 @@ export default async function BookingAdminPage({ searchParams }: Props) {
               <SettingsIcon />
             </EmptyMedia>
             <EmptyTitle>Jam buka dan slot belum diatur.</EmptyTitle>
-            <EmptyDescription>Atur jam buka, panjang slot, dan kapasitas di Pengaturan supaya booking bisa diterima.</EmptyDescription>
+            <EmptyDescription>Atur jam buka dan slot di Pengaturan.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : week ? (
@@ -236,7 +236,7 @@ function DayView({
       {outside.length > 0 ? (
         <section aria-labelledby="luar-slot" className="rounded-md border bg-card">
           <h2 id="luar-slot" className="border-b px-4 py-3 text-sm font-semibold">
-            Di luar jam slot
+            Di Luar Jam Slot
           </h2>
           <ul className="divide-y">
             {outside.map((b) => (
@@ -249,7 +249,7 @@ function DayView({
       {inactive.length > 0 ? (
         <section aria-labelledby="batal" className="rounded-md border bg-card">
           <h2 id="batal" className="border-b px-4 py-3 text-sm font-semibold text-muted-foreground">
-            Batal dan tidak datang
+            Batal dan Tidak Datang
           </h2>
           <ul className="divide-y opacity-80">
             {inactive.map((b) => (

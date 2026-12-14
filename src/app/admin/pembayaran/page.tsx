@@ -23,7 +23,7 @@ export default async function PaymentsPage() {
   const [rows, accounts] = await Promise.all([listPendingProofs(user), listCashAccounts(user)]);
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader title="Verifikasi pembayaran" description="Cocokkan bukti dengan mutasi rekening atau riwayat QRIS sebelum menerima." />
+      <PageHeader title="Verifikasi Pembayaran" description="Cocokkan dengan mutasi rekening atau riwayat QRIS sebelum menerima." />
       {rows.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
@@ -31,11 +31,11 @@ export default async function PaymentsPage() {
               <BadgeCheckIcon />
             </EmptyMedia>
             <EmptyTitle>Tidak ada bukti yang menunggu</EmptyTitle>
-            <EmptyDescription>Bukti transfer dan QRIS dari pelanggan muncul di sini, dan kamu mendapat notifikasi saat ada yang baru.</EmptyDescription>
+            <EmptyDescription>Bukti transfer dan QRIS baru muncul di sini.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild variant="outline">
-              <Link href="/admin/nota?f=piutang">Lihat nota belum lunas</Link>
+              <Link href="/admin/nota?f=piutang">Lihat Nota Belum Lunas</Link>
             </Button>
           </EmptyContent>
         </Empty>

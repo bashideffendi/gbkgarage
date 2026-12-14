@@ -98,10 +98,10 @@ export default async function BookingStatusPage({ params }: Props) {
             ) : null}
             {active ? (
               <div className="flex flex-wrap gap-2 border-t px-5 py-4">
-                <WaButton href={waLink} className="h-11" label="Kabari bengkel via WA" />
+                <WaButton href={waLink} className="h-11" label="Kabari Bengkel via WA" />
                 <Button asChild variant="outline" className="h-11">
                   <a href={`/b/${token}/kalender.ics`} download>
-                    <CalendarPlusIcon aria-hidden /> Tambah ke kalender
+                    <CalendarPlusIcon aria-hidden /> Tambah ke Kalender
                   </a>
                 </Button>
                 {booking.canCancel ? <CancelBookingButton token={token} when={when} /> : null}
@@ -130,7 +130,7 @@ export default async function BookingStatusPage({ params }: Props) {
 
           <section aria-labelledby="pekerjaan" className="rounded-md border bg-card">
             <h2 id="pekerjaan" className="flex items-center gap-2 border-b px-5 py-4 font-semibold">
-              <WrenchIcon className="size-4" aria-hidden /> Yang perlu dikerjakan
+              <WrenchIcon className="size-4" aria-hidden /> Yang Perlu Dikerjakan
             </h2>
             {booking.services.length > 0 ? (
               <ul className="divide-y">
@@ -156,7 +156,7 @@ export default async function BookingStatusPage({ params }: Props) {
         <aside className="space-y-6">
           <section aria-labelledby="lokasi" className="rounded-md border bg-card p-5">
             <h2 id="lokasi" className="font-semibold">
-              Lokasi bengkel
+              Lokasi Bengkel
             </h2>
             <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
               <MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -194,7 +194,7 @@ export default async function BookingStatusPage({ params }: Props) {
 
           <section aria-labelledby="pemesan" className="rounded-md border bg-card p-5 text-sm">
             <h2 id="pemesan" className="font-semibold">
-              Atas nama
+              Atas Nama
             </h2>
             <p className="mt-2 text-muted-foreground">{booking.customerName}</p>
           </section>

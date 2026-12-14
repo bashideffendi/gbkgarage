@@ -37,7 +37,7 @@ export default async function CatalogPage({ searchParams }: Props) {
       <nav aria-label="Jenis katalog" className="flex gap-1 border-b">
         {[
           { key: "jasa", label: "Jasa", icon: WrenchIcon },
-          { key: "produk", label: "Produk & stok", icon: PackageIcon },
+          { key: "produk", label: "Produk & Stok", icon: PackageIcon },
         ].map((t) => (
           <Link
             key={t.key}

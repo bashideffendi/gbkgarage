@@ -12,7 +12,7 @@ export function EmptyCart() {
       <p className="mt-3 font-medium">Keranjang masih kosong</p>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">Cari part berdasarkan generasi Sirion kamu, lalu tambahkan ke keranjang.</p>
       <Button asChild className="mt-6">
-        <Link href="/toko">Belanja sparepart</Link>
+        <Link href="/toko">Belanja Sparepart</Link>
       </Button>
     </div>
   );

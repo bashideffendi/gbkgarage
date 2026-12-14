@@ -357,7 +357,7 @@ export function Counter({ items }: { items: CounterItem[] }) {
       <Sheet open={scan} onOpenChange={setScan}>
         <SheetContent side="bottom" className="max-h-[92svh] overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Scan barcode part</SheetTitle>
+            <SheetTitle>Scan Barcode Part</SheetTitle>
             <SheetDescription>Arahkan kamera ke barcode. Setiap kode yang terbaca langsung masuk keranjang.</SheetDescription>
           </SheetHeader>
           <div className="px-4 pb-6">{scan ? <CameraScanner onResult={byCode} /> : null}</div>

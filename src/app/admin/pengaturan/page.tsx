@@ -63,7 +63,7 @@ export default async function SettingsPage({ searchParams }: Props) {
 
   const tabs: Array<{ key: Tab; label: string; icon: React.ReactNode }> = [
     { key: "profil", label: "Profil", icon: <BuildingIcon aria-hidden className="size-4" /> },
-    { key: "jadwal", label: "Jam buka", icon: <ClockIcon aria-hidden className="size-4" /> },
+    { key: "jadwal", label: "Jam Buka", icon: <ClockIcon aria-hidden className="size-4" /> },
     ...(sensitive ? [{ key: "pembayaran" as const, label: "Pembayaran", icon: <LandmarkIcon aria-hidden className="size-4" /> }] : []),
     { key: "template", label: "Template WA", icon: <MessageSquareTextIcon aria-hidden className="size-4" /> },
     ...(manageUsers ? [{ key: "pengguna" as const, label: "Pengguna", icon: <UsersIcon aria-hidden className="size-4" /> }] : []),
@@ -74,7 +74,7 @@ export default async function SettingsPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Pengaturan" description="Data bengkel yang tampil di website, jadwal booking, pembayaran, dan akun tim." />
+      <PageHeader title="Pengaturan" description="Profil, jadwal, pembayaran, dan akun tim." />
       <nav aria-label="Tab" className="flex w-fit max-w-full flex-wrap gap-1 rounded-md border bg-card p-0.5 text-sm">
         {tabs.map((t) => (
           <Link
@@ -106,7 +106,7 @@ function SampleNote({ show, what }: { show: boolean; what: string }) {
 async function ProfileTab({ sampleWa }: { sampleWa: boolean }) {
   const business = await getSetting(SETTING_KEYS.business, businessProfileSchema);
   return (
-    <Section title="Profil bengkel" description="Tampil di website, nota, dan pesan WA.">
+    <Section title="Profil Bengkel" description="Tampil di website, nota, dan pesan WA.">
       <SampleNote show={sampleWa} what="nomor WhatsApp" />
       <BusinessForm initial={business} />
     </Section>
@@ -116,7 +116,7 @@ async function ProfileTab({ sampleWa }: { sampleWa: boolean }) {
 async function ScheduleTab({ sample }: { sample: boolean }) {
   const schedule = await getSetting(SETTING_KEYS.schedule, scheduleSchema);
   return (
-    <Section title="Jam buka & slot booking" description="Slot booking online dihitung dari jam buka, istirahat, durasi slot, dan kapasitas. Booking yang sudah ada tidak berubah.">
+    <Section title="Jam Buka & Slot Booking" description="Slot online mengikuti pengaturan ini. Booking yang sudah ada tidak berubah.">
       <SampleNote show={sample} what="jam buka" />
       <ScheduleForm initial={schedule ?? EMPTY_SCHEDULE} />
     </Section>
@@ -126,7 +126,7 @@ async function ScheduleTab({ sample }: { sample: boolean }) {
 async function PaymentTab({ sample }: { sample: boolean }) {
   const bank = await getSetting(SETTING_KEYS.bank, bankSchema);
   return (
-    <Section title="Rekening & QRIS" description="Ditampilkan di halaman bayar pelanggan (/s dan /o). Pelanggan mengunggah bukti bayar setelah transfer.">
+    <Section title="Rekening & QRIS" description="Tampil di halaman bayar pelanggan.">
       <SampleNote show={sample} what="rekening" />
       <BankForm initial={bank} qrisUrl={bank?.qrisMediaKey ? mediaUrl(bank.qrisMediaKey) : null} />
     </Section>
@@ -136,7 +136,7 @@ async function PaymentTab({ sample }: { sample: boolean }) {
 async function TemplateTab() {
   const overrides = await getSetting(SETTING_KEYS.waTemplates, waTemplateOverridesSchema);
   return (
-    <Section title="Template pesan WhatsApp" description="Teks yang disiapkan saat tim menekan tombol WA. Variabel dalam kurung kurawal diisi otomatis.">
+    <Section title="Template Pesan WhatsApp" description="Variabel dalam {kurung kurawal} terisi otomatis.">
       <div className="space-y-3">
         {WA_TEMPLATE_KEYS.map((key) => (
           <WaTemplateEditor key={key} templateKey={key} label={WA_TEMPLATES[key].label} vars={WA_TEMPLATES[key].vars} defaultText={WA_TEMPLATES[key].text} current={overrides?.[key] ?? WA_TEMPLATES[key].text} />
@@ -149,7 +149,7 @@ async function TemplateTab() {
 async function UsersTab({ user }: { user: Awaited<ReturnType<typeof requireUser>> }) {
   const users = await listUsers(user);
   return (
-    <Section title="Akun tim" description="Akun nonaktif tidak bisa masuk, tapi riwayat kerjanya tetap tersimpan.">
+    <Section title="Akun Tim" description="Akun nonaktif tidak bisa masuk; riwayatnya tetap tersimpan.">
       <div className="flex justify-end">
         <CreateUserDialog />
       </div>
@@ -185,10 +185,10 @@ async function OtherTab({ flags, canMark }: { flags: string[]; canMark: boolean 
   const pending = MANUAL_FLAGS.filter((f) => flags.includes(f));
   return (
     <div className="space-y-5">
-      <Section title="Generasi Sirion" description="Pilihan generasi di form kendaraan, booking, dan kecocokan sparepart. Kode yang sudah dipakai kendaraan tidak bisa dihapus.">
+      <Section title="Generasi Sirion" description="Dipakai di kendaraan, booking, dan kecocokan part. Kode yang terpakai tidak bisa dihapus.">
         <GenerationsForm initial={generations ?? []} />
       </Section>
-      <Section title="Poin loyalti" description="Aturan poin saat ini (belum bisa diubah dari aplikasi; lihat DECISIONS D57).">
+      <Section title="Poin Loyalti" description="Aturan poin yang berlaku saat ini.">
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="rounded-md border p-3">
             <dt className="text-muted-foreground">Dapat poin</dt>
@@ -205,7 +205,7 @@ async function OtherTab({ flags, canMark }: { flags: string[]; canMark: boolean 
         </dl>
       </Section>
       {pending.length > 0 ? (
-        <Section title="Data contoh lainnya" description="Kelompok ini tidak punya form di Pengaturan. Tandai setelah isinya diganti dengan yang asli.">
+        <Section title="Data Contoh Lainnya" description="Tandai setelah isinya diganti data asli.">
           <ul className="divide-y rounded-md border">
             {pending.map((f) => (
               <li key={f} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">

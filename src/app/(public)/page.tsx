@@ -93,12 +93,12 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 px-5 text-[15px]">
                 <Link href="/booking">
-                  <CalendarCheckIcon aria-hidden /> Booking servis
+                  <CalendarCheckIcon aria-hidden /> Booking Servis
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 px-5 text-[15px]">
                 <Link href="/toko">
-                  Belanja sparepart <ArrowRightIcon aria-hidden />
+                  Belanja Sparepart <ArrowRightIcon aria-hidden />
                 </Link>
               </Button>
             </div>
@@ -144,7 +144,7 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 id="pilih-generasi" className="text-[20px] font-semibold tracking-[-0.01em] sm:text-[24px]">
-                  Pilih generasi Sirion kamu
+                  Pilih Generasi Sirion Kamu
                 </h2>
                 <p className="mt-1.5 text-muted-foreground">Langsung lihat sparepart yang cocok untuk mobilmu.</p>
               </div>
@@ -220,7 +220,7 @@ export default async function HomePage() {
               </SectionHeading>
               <Button asChild variant="outline">
                 <Link href="/toko">
-                  Lihat semua sparepart <ArrowRightIcon aria-hidden />
+                  Lihat Semua Sparepart <ArrowRightIcon aria-hidden />
                 </Link>
               </Button>
             </div>
@@ -252,7 +252,7 @@ export default async function HomePage() {
             </div>
             <Button asChild variant="outline" className="mt-4">
               <Link href="/booking">
-                Pilih layanan dan jam servis <ArrowRightIcon aria-hidden />
+                Pilih Layanan dan Jam Servis <ArrowRightIcon aria-hidden />
               </Link>
             </Button>
           </div>
@@ -286,7 +286,7 @@ export default async function HomePage() {
             </ul>
             <Button asChild variant="outline" className="mt-6">
               <Link href="/ulasan">
-                Semua ulasan <ArrowRightIcon aria-hidden />
+                Semua Ulasan <ArrowRightIcon aria-hidden />
               </Link>
             </Button>
           </div>

@@ -81,7 +81,7 @@ test("admin membuat dan menerbitkan nota dari WO siap diambil", async ({ page })
   // Harga modal tidak pernah tampil untuk ADMIN.
   await expect(page.getByText(/Modal Rp/)).toHaveCount(0);
   await expect(page.getByText(/Laba kotor/)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Batalkan nota|Buang draf/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Batalkan nota|Buang draf/i })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Terbitkan nota" }).click();
   await expect(page.getByText("Belum dibayar").first()).toBeVisible();
@@ -98,7 +98,7 @@ test("pelanggan mengunggah bukti transfer dari /s/ di HP", async ({ browser }) =
   const context = await browser.newContext({ ...devices["Pixel 7"], locale: "id-ID" });
   const page = await context.newPage();
   await page.goto(`/s/${token}`);
-  const section = page.getByRole("region", { name: /^Nota / });
+  const section = page.getByRole("region", { name: /^Nota /i });
   await expect(section).toBeVisible();
   await expect(section.getByText("CONTOH, jangan transfer")).toBeVisible();
   await expect(section.getByText("Sisa tagihan", { exact: true })).toBeVisible();
@@ -120,7 +120,7 @@ test("admin memverifikasi bukti, nota lunas, lalu WO selesai", async ({ page }) 
   const card = page.getByRole("listitem").filter({ hasText: "Budi Pelanggan" });
   await expect(card).toBeVisible();
   await expect(card.getByRole("button", { name: "Perbesar bukti bayar" })).toBeVisible();
-  await card.getByRole("button", { name: /Terima Rp240\.000/ }).click();
+  await card.getByRole("button", { name: /Terima Rp240\.000/i }).click();
   await expect(page.getByText("Tidak ada bukti yang menunggu")).toBeVisible();
 
   await page.goto(invoicePath);
@@ -172,7 +172,7 @@ test("kasir: jual coolant tunai dengan kembalian", async ({ page }) => {
 test("pemilik bisa membatalkan nota dan melihat laba kotor", async ({ page }) => {
   await login(page, "OWNER");
   await page.goto("/admin/nota");
-  await page.getByRole("link", { name: /^N\d{4}-/ }).first().click();
+  await page.getByRole("link", { name: /^N\d{4}-/i }).first().click();
   await expect(page.getByText(/Laba kotor/)).toBeVisible();
   await page.getByRole("button", { name: "Batalkan nota" }).click();
   const dialog = page.getByRole("dialog");

@@ -32,7 +32,7 @@ export default async function ReviewsPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Ulasan" description="Ulasan baru masuk ke sini dulu. Hanya yang kamu tayangkan yang muncul di website." />
+      <PageHeader title="Ulasan" description="Hanya ulasan yang ditayangkan muncul di website." />
       <nav aria-label="Tab" className="flex w-fit gap-1 rounded-md border bg-card p-0.5 text-sm">
         {TABS.map((t) => (
           <Link key={t.key} href={`/admin/ulasan?tab=${t.key}`} aria-current={status === t.key ? "page" : undefined} className={cn("rounded px-3 py-1", status === t.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
@@ -48,7 +48,7 @@ export default async function ReviewsPage({ searchParams }: Props) {
               <MessageSquareQuoteIcon />
             </EmptyMedia>
             <EmptyTitle>{status === "PENDING" ? "Tidak ada ulasan yang menunggu" : "Belum ada ulasan di sini"}</EmptyTitle>
-            <EmptyDescription>Link ulasan dikirim bersama pesan tindak lanjut, 3 hari setelah mobil diambil.</EmptyDescription>
+            <EmptyDescription>Link ulasan terkirim 3 hari setelah mobil diambil.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (

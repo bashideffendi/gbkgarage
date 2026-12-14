@@ -104,7 +104,7 @@ test("admin memverifikasi bukti dari halaman pesanan lalu mengirim dengan resi",
   await expect(row.getByText("Bukti bayar diperiksa")).toBeVisible();
   await row.getByRole("link").click();
   await expect(page.getByRole("heading", { name: "Bukti bayar menunggu diperiksa" })).toBeVisible();
-  await page.getByRole("button", { name: /^Terima Rp/ }).click();
+  await page.getByRole("button", { name: /^Terima Rp/i }).click();
   await expect(page.getByText("Dikemas").first()).toBeVisible();
   expect((await onHand()).onHand).toBe(START - 2);
 

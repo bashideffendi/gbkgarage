@@ -50,7 +50,7 @@ export function RescheduleDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Jadwal ulang <PlateChip plate={booking.plate} />
+            Jadwal Ulang <PlateChip plate={booking.plate} />
           </DialogTitle>
           <DialogDescription>Sekarang: {formatDateTime(booking.slotStart)}. Setelah disimpan, kirim WA jadwal baru ke pelanggan.</DialogDescription>
         </DialogHeader>
@@ -76,7 +76,7 @@ export function RescheduleDialog({
           </DialogClose>
           <Button onClick={save} disabled={!time || pending}>
             {pending ? <Spinner /> : null}
-            Simpan jadwal
+            Simpan Jadwal
           </Button>
         </DialogFooter>
       </DialogContent>

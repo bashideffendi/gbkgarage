@@ -44,7 +44,7 @@ export function NotificationBell({ items, unread }: { items: NotificationItem[];
         >
           <BellIcon aria-hidden />
           {optimisticUnread > 0 ? (
-            <span className="tabular absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-urgent px-1 text-[10px] font-semibold text-white">
+            <span className="tabular absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground ring-2 ring-background">
               {optimisticUnread > 9 ? "9+" : optimisticUnread}
             </span>
           ) : null}
@@ -55,7 +55,7 @@ export function NotificationBell({ items, unread }: { items: NotificationItem[];
           <p className="text-sm font-medium">Notifikasi</p>
           {optimisticUnread > 0 ? (
             <Button variant="link" size="sm" className="h-auto px-0" onClick={markAll} disabled={isPending}>
-              Tandai semua dibaca
+              Tandai Semua Dibaca
             </Button>
           ) : null}
         </div>

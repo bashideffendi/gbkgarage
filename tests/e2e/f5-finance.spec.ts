@@ -41,7 +41,7 @@ test("OWNER: laba rugi, pengeluaran → batal, transfer, ekspor CSV", async ({ p
   await login(page, "OWNER");
   await expect(page.getByText("Omzet hari ini")).toBeVisible();
   await page.goto("/admin/keuangan?p=12-bulan");
-  await expect(page.getByRole("heading", { name: /Laba rugi/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Laba rugi/i })).toBeVisible();
   await expect(page.getByText("Laba bersih").first()).toBeVisible();
 
   // Pengeluaran
@@ -57,7 +57,7 @@ test("OWNER: laba rugi, pengeluaran → batal, transfer, ekspor CSV", async ({ p
   await expect(row).toContainText("Rp123.456");
 
   // Batalkan
-  await row.getByRole("button", { name: /Batalkan/ }).click();
+  await row.getByRole("button", { name: /Batalkan/i }).click();
   await page.getByRole("dialog").getByLabel("Alasan").fill("salah input e2e");
   await page.getByRole("dialog").getByRole("button", { name: "Batalkan pengeluaran" }).click();
   await expect(page.getByText("Pengeluaran dibatalkan.")).toBeVisible();

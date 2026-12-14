@@ -36,7 +36,7 @@ export default async function RemindersPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Pengingat servis" description="Dibuat otomatis tiap pagi. Kirim lewat WA, lalu tandai hasilnya." />
+      <PageHeader title="Pengingat Servis" description="Dibuat otomatis tiap pagi. Kirim lewat WA, lalu tandai hasilnya." />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Tab" className="flex gap-1 rounded-md border bg-card p-0.5 text-sm">
           <Link href={href({ tab: undefined })} aria-current={!history ? "page" : undefined} className={tab(!history)}>

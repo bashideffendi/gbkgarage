@@ -202,3 +202,19 @@
     background: white;
   }
 }
+
+/* Panel KPI: satu kartu dengan garis rambut di antara sel (tanpa bayangan, SPEC 11.3).
+   Sel menggeser 1 px ke kiri-atas supaya garis tepi luar tertutup oleh border panel. */
+@layer components {
+  .kpi-grid {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .kpi-grid > * {
+    margin: -1px 0 0 -1px;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+  }
+}

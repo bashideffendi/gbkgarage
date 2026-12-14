@@ -109,7 +109,7 @@ export function ReviewForm({ token }: { token: string }) {
 
       <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending}>
         {pending ? <Spinner /> : null}
-        Kirim ulasan
+        Kirim Ulasan
       </Button>
     </form>
   );

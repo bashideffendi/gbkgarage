@@ -165,7 +165,7 @@ export function OpnameCounter({ opnameId, items: initial, editable }: { opnameId
           <DialogFooter className="gap-2 sm:justify-between">
             {active && counts.get(active) !== null ? (
               <Button variant="ghost" onClick={() => active && void save(active, null)}>
-                Hapus hitungan
+                Hapus Hitungan
               </Button>
             ) : (
               <span />
@@ -199,7 +199,7 @@ export function OpnameFlowActions({ opnameId, status, canApprove, mismatched }: 
     <div className="flex flex-wrap gap-2">
       {status === "OPEN" ? (
         <Button disabled={pending} onClick={() => run(() => submitOpname({ opnameId }), "Opname diajukan ke Pemilik.")}>
-          Ajukan hasil hitung
+          Ajukan Hasil Hitung
         </Button>
       ) : null}
       {status === "SUBMITTED" && canApprove ? (
@@ -208,19 +208,19 @@ export function OpnameFlowActions({ opnameId, status, canApprove, mismatched }: 
             Setujui {mismatched} selisih
           </Button>
           <Button variant="outline" disabled={pending} onClick={() => run(() => reopenOpname({ opnameId }), "Opname dibuka lagi untuk dihitung ulang.")}>
-            Hitung ulang
+            Hitung Ulang
           </Button>
         </>
       ) : null}
       {status === "OPEN" || status === "SUBMITTED" ? (
         <Button variant="ghost" className="text-destructive" disabled={pending} onClick={() => run(() => cancelOpname({ opnameId }), "Opname dibatalkan.")}>
-          Batalkan opname
+          Batalkan Opname
         </Button>
       ) : null}
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Setujui opname?</DialogTitle>
+            <DialogTitle>Setujui Opname?</DialogTitle>
             <DialogDescription>{mismatched} part akan disesuaikan stoknya dengan mutasi Opname. Part yang tidak dihitung tidak berubah.</DialogDescription>
           </DialogHeader>
           <DialogFooter>

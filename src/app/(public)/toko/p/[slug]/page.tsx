@@ -118,7 +118,7 @@ export default async function ProductPage({ params }: Props) {
           {generations.length > 0 ? (
             <section aria-labelledby="kecocokan" className="mt-8">
               <h2 id="kecocokan" className="text-sm font-semibold">
-                Kecocokan generasi
+                Kecocokan Generasi
               </h2>
               <ul className="mt-3 grid grid-cols-1 gap-px overflow-hidden rounded-md border bg-border text-sm sm:grid-cols-2">
                 {generations.map((g) => {
@@ -171,7 +171,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="mb-5 flex items-center gap-2">
             <PackageCheckIcon className="size-4 text-muted-foreground" aria-hidden />
             <h2 id="terkait" className="font-semibold">
-              Part lain di {product.categoryName.toLowerCase()}
+              Part Lain di {product.categoryName.toLowerCase()}
             </h2>
           </div>
           <ProductGrid products={related} generations={generations} />

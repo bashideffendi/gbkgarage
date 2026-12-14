@@ -237,7 +237,7 @@ export function InspectionPanel({
             })
           }
         >
-          Tandai pemeriksaan selesai
+          Tandai Pemeriksaan Selesai
         </Button>
       ) : null}
     </div>

@@ -30,7 +30,7 @@ export default async function ReviewPage({ params }: Props) {
           <h2 className="text-lg font-semibold">Ulasanmu sudah kami terima</h2>
           <p className="text-sm text-muted-foreground">Terima kasih sudah servis di GBK Garage.</p>
           <Button asChild variant="outline">
-            <Link href="/ulasan">Lihat ulasan pelanggan lain</Link>
+            <Link href="/ulasan">Lihat Ulasan Pelanggan Lain</Link>
           </Button>
         </div>
       ) : (

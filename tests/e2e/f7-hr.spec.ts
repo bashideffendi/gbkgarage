@@ -55,7 +55,7 @@ test("ADMIN mengoreksi absensi; gaji & kasbon tidak terkirim ke ADMIN", async ({
   await login(page, "ADMIN");
   await page.goto("/admin/tim");
   const row = page.getByRole("listitem").filter({ hasText: "Joko Prasetyo" });
-  await row.getByRole("button", { name: /Koreksi absensi/ }).click();
+  await row.getByRole("button", { name: /Koreksi absensi/i }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Status").selectOption("SICK");
   await dialog.getByRole("button", { name: "Simpan" }).click();

@@ -119,7 +119,7 @@ export function EmployeeDialog({ employee, users, today }: { employee?: Employee
             setOpen(true);
           }}
         >
-          <UserPlusIcon aria-hidden /> Tambah karyawan
+          <UserPlusIcon aria-hidden /> Tambah Karyawan
         </Button>
       )}
       <FormDialog
@@ -193,12 +193,12 @@ export function AdvanceDialog({ employees, accounts, today }: { employees: Opt[]
   return (
     <>
       <Button onClick={() => setOpen(true)} disabled={employees.length === 0 || accounts.length === 0}>
-        <PlusIcon aria-hidden /> Catat kasbon
+        <PlusIcon aria-hidden /> Catat Kasbon
       </Button>
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title="Catat kasbon"
+        title="Catat Kasbon"
         description="Uang keluar dari akun kas sekarang, lalu otomatis memotong gaji di penggajian berikutnya."
         formId="adv-form"
         pending={pending}
@@ -310,7 +310,7 @@ export function DeletePayrollButton({ id }: { id: string }) {
     <ConfirmButton
       label="Hapus"
       icon={<Trash2Icon aria-hidden />}
-      title="Hapus draf gaji ini?"
+      title="Hapus Draf Gaji Ini?"
       description="Kasbon yang terpotong dilepas lagi. Draf bisa dihitung ulang kapan saja."
       confirmLabel="Hapus draf"
       destructive

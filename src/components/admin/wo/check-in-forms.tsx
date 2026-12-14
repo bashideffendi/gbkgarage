@@ -105,7 +105,7 @@ export function WalkInSheet({ mechanics, generations, openInitially = false }: {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-lg">
           <SheetHeader className="border-b">
-            <SheetTitle>Check-in mobil</SheetTitle>
+            <SheetTitle>Check-in Mobil</SheetTitle>
             <SheetDescription>Untuk mobil datang tanpa booking. Mobil dengan booking di-check-in dari halaman Booking.</SheetDescription>
           </SheetHeader>
           <form id="walk-in" onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6 p-4">

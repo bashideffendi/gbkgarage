@@ -39,23 +39,23 @@ export function CancelBookingButton({ token, when }: { token: string; when: stri
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" className="h-11">
-          Batalkan booking
+          Batalkan Booking
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Batalkan booking ini?</DialogTitle>
+          <DialogTitle>Batalkan Booking Ini?</DialogTitle>
           <DialogDescription>
             Jadwal {when} akan dilepas untuk pelanggan lain. Kalau hanya ingin ganti jam, hubungi bengkel lewat WhatsApp.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Tidak jadi</Button>
+            <Button variant="outline">Tidak Jadi</Button>
           </DialogClose>
           <Button variant="destructive" onClick={cancel} disabled={pending}>
             {pending ? <Spinner /> : null}
-            Ya, batalkan
+            Ya, Batalkan
           </Button>
         </DialogFooter>
       </DialogContent>

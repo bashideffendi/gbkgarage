@@ -37,7 +37,7 @@ export function QuickAddButton({ productId, name, soldOut }: { productId: string
         "Habis"
       ) : inCart ? (
         <>
-          <CheckIcon aria-hidden /> Di keranjang
+          <CheckIcon aria-hidden /> Di Keranjang
         </>
       ) : (
         <>

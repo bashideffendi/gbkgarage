@@ -7,14 +7,15 @@ export function SampleDataBanner({ flags }: { flags: SampleFlag[] }) {
   if (flags.length === 0) return null;
   const list = flags.map((f) => SAMPLE_FLAG_LABEL[f]).join(", ");
   return (
-    <div role="status" data-admin-chrome className="flex items-start gap-2 border-b bg-attention-subtle px-4 py-2 text-[13px] text-attention">
-      <FlaskConicalIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <p>
-        <span className="font-medium">Mode prototipe.</span> Masih data contoh: {list}.{" "}
-        <Link href="/admin/pengaturan" className="underline underline-offset-2">
-          Ganti di Pengaturan
-        </Link>
+    <div role="status" data-admin-chrome className="flex items-center gap-2 border-b border-attention/15 bg-attention-subtle/70 px-4 py-1.5 text-[12px] text-attention sm:px-6">
+      <FlaskConicalIcon className="size-3.5 shrink-0" aria-hidden />
+      <p className="min-w-0 flex-1 sm:truncate" title={`Masih data contoh: ${list}`}>
+        <span className="font-semibold">Mode prototipe</span>
+        <span className="opacity-60"> · </span>Masih data contoh: {list}.
       </p>
+      <Link href="/admin/pengaturan" className="shrink-0 font-medium underline-offset-2 hover:underline">
+        Ganti di Pengaturan
+      </Link>
     </div>
   );
 }

@@ -23,7 +23,7 @@ export default async function MechanicHome() {
     <div className="mx-auto max-w-md space-y-5">
       <WoBoardPoll />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Tugas saya</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Tugas Saya</h1>
         <p className="text-sm text-muted-foreground">Halo {user.name.split(" ")[0]}, ini WO yang ditugaskan ke kamu.</p>
       </div>
       {self ? <SelfCard self={self} compact /> : null}
@@ -35,7 +35,7 @@ export default async function MechanicHome() {
               <ClipboardListIcon />
             </EmptyMedia>
             <EmptyTitle>Belum ada tugas</EmptyTitle>
-            <EmptyDescription>Admin akan menugaskan WO ke kamu. Kamu juga bisa scan kartu WO di mobil.</EmptyDescription>
+            <EmptyDescription>Tunggu penugasan dari Admin, atau scan kartu WO di mobil.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (

@@ -136,7 +136,7 @@ export function ProofForm({ token, invoiceId, maxAmount, portal = "s" }: { token
       </div>
       <Button type="submit" className="h-11 w-full sm:w-auto" disabled={pending || uploading}>
         {pending ? <LoaderIcon className="animate-spin" aria-hidden /> : null}
-        Kirim bukti bayar
+        Kirim Bukti Bayar
       </Button>
     </form>
   );

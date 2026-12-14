@@ -146,7 +146,7 @@ export function KanbanBoard({ cards, role, userId, now }: { cards: KanbanCard[];
                 </div>
                 <Button asChild className="w-full">
                   <Link href={`/admin/wo/${open.id}`}>
-                    Buka detail WO <ArrowRightIcon aria-hidden />
+                    Buka Detail WO <ArrowRightIcon aria-hidden />
                   </Link>
                 </Button>
               </div>

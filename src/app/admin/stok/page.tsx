@@ -43,7 +43,7 @@ export default async function StockPage({ searchParams }: Props) {
         action={
           can(user.role, "purchase.manage") ? (
             <Button asChild variant="outline">
-              <Link href="/admin/pembelian/baru">Catat pembelian</Link>
+              <Link href="/admin/pembelian/baru">Catat Pembelian</Link>
             </Button>
           ) : null
         }
@@ -82,7 +82,7 @@ export default async function StockPage({ searchParams }: Props) {
         </dl>
         <section aria-labelledby="menipis" className="space-y-2">
           <h2 id="menipis" className="text-base font-semibold">
-            Menipis dan habis
+            Menipis dan Habis
           </h2>
           {data.low.length === 0 ? (
             <p className="rounded-md border bg-card px-4 py-6 text-center text-sm text-muted-foreground">Semua part di atas stok minimum.</p>
@@ -120,7 +120,7 @@ export default async function StockPage({ searchParams }: Props) {
         </section>
         <section aria-labelledby="reservasi" className="space-y-2">
           <h2 id="reservasi" className="text-base font-semibold">
-            Reservasi aktif
+            Reservasi Aktif
           </h2>
           {data.reservations.length === 0 ? (
             <p className="rounded-md border bg-card px-4 py-6 text-center text-sm text-muted-foreground">Tidak ada stok yang sedang ditahan.</p>
@@ -244,7 +244,7 @@ export default async function StockPage({ searchParams }: Props) {
                 <ClipboardCheckIcon />
               </EmptyMedia>
               <EmptyTitle>Belum pernah opname</EmptyTitle>
-              <EmptyDescription>Opname rutin (mis. sebulan sekali) menjaga stok di sistem sama dengan di rak.</EmptyDescription>
+              <EmptyDescription>Opname sebulan sekali agar stok sistem sama dengan rak.</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (

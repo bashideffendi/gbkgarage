@@ -60,7 +60,7 @@ export function CreateInvoiceButton({ workOrderId }: { workOrderId: string }) {
         })
       }
     >
-      {busy ? <Spinner /> : <FileTextIcon aria-hidden />} Buat nota
+      {busy ? <Spinner /> : <FileTextIcon aria-hidden />} Buat Nota
     </Button>
   );
 }
@@ -74,18 +74,18 @@ export function FinishWoButtons({ workOrderId, paid, canUnpaid }: { workOrderId:
     <div className="flex flex-wrap gap-2">
       {paid ? (
         <Button disabled={pending} onClick={() => act(() => changeWoStatus({ workOrderId, to: "DONE", note: "" }), "WO selesai. Mobil sudah diambil.")}>
-          {pending ? <Spinner /> : null} Selesai, sudah diambil
+          {pending ? <Spinner /> : null} Selesai, Sudah Diambil
         </Button>
       ) : null}
       {canUnpaid ? (
         <>
           <Button variant="outline" disabled={pending} onClick={() => setOpen(true)}>
-            Diambil, belum lunas
+            Diambil, Belum Lunas
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>Mobil diambil sebelum lunas?</DialogTitle>
+                <DialogTitle>Mobil Diambil Sebelum Lunas?</DialogTitle>
                 <DialogDescription>WO ditutup dan sisa tagihan tercatat sebagai piutang. Pelanggan tetap bisa membayar lewat link servisnya.</DialogDescription>
               </DialogHeader>
               <Textarea aria-label="Catatan" placeholder="Mis. janji transfer besok sore" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
@@ -246,7 +246,7 @@ export function DraftFooter({
       <div className="flex flex-wrap items-center justify-end gap-2">
         <p className="mr-auto text-[13px] text-muted-foreground">Setelah terbit, item tidak bisa diubah. Stok part dikurangi saat nota terbit.</p>
         <Button disabled={pending || !canIssue || dirty} onClick={() => act(() => issueInvoice({ invoiceId }), "Nota terbit.")}>
-          {pending ? <Spinner /> : null} Terbitkan nota
+          {pending ? <Spinner /> : null} Terbitkan Nota
         </Button>
       </div>
     </div>
@@ -269,12 +269,12 @@ export function RecordPaymentButton({ invoiceId, remaining, accounts }: { invoic
   return (
     <>
       <Button onClick={() => (setAmount(String(remaining)), setOpen(true))}>
-        <BanknoteIcon aria-hidden /> Catat pembayaran
+        <BanknoteIcon aria-hidden /> Catat Pembayaran
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Catat pembayaran</DialogTitle>
+            <DialogTitle>Catat Pembayaran</DialogTitle>
             <DialogDescription>Sisa tagihan {formatRupiah(remaining)}.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

@@ -64,7 +64,7 @@ export default async function MechanicWoPage({ params }: Props) {
       {approved.length > 0 ? (
         <section aria-labelledby="kerjakan" className="space-y-2">
           <h2 id="kerjakan" className="text-base font-semibold">
-            Disetujui pelanggan
+            Disetujui Pelanggan
           </h2>
           <ul className="divide-y rounded-md border bg-card text-sm">
             {approved.map((i) => (
@@ -95,7 +95,7 @@ export default async function MechanicWoPage({ params }: Props) {
 
       <section aria-labelledby="usulan" className="space-y-2">
         <h2 id="usulan" className="text-base font-semibold">
-          Usulan pekerjaan
+          Usulan Pekerjaan
         </h2>
         <EstimatePanel workOrderId={wo.id} estimates={estimates} picks={[]} canPrice={false} canPropose={canWork} userId={user.id} closed={closed} />
       </section>

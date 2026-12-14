@@ -79,7 +79,7 @@ export function CustomerEditDialog({ customer }: { customer: CustomerFormValue }
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Ubah data pelanggan</DialogTitle>
+            <DialogTitle>Ubah Data Pelanggan</DialogTitle>
           </DialogHeader>
           <form id="customer-form" onSubmit={submit} noValidate>
             <FieldGroup>
@@ -143,7 +143,7 @@ export function RotateCardButton({ customerId }: { customerId: string }) {
     <ConfirmButton
       label="Ganti link kartu"
       icon={<KeyRoundIcon aria-hidden />}
-      title="Ganti link kartu pelanggan?"
+      title="Ganti Link Kartu Pelanggan?"
       description="Link kartu lama langsung tidak berlaku. Kirim link baru ke pelanggan lewat WA."
       confirmLabel="Ganti link"
       pending={pending}
@@ -158,7 +158,7 @@ export function AnonymizeButton({ customerId }: { customerId: string }) {
     <ConfirmButton
       label="Anonimkan"
       icon={<UserXIcon aria-hidden />}
-      title="Anonimkan pelanggan ini?"
+      title="Anonimkan Pelanggan Ini?"
       description="Nama, nomor HP, email, alamat, catatan, dan plat diganti permanen. Riwayat transaksi tetap ada untuk laporan. Tidak bisa dibatalkan."
       confirmLabel="Anonimkan permanen"
       destructive
@@ -175,7 +175,7 @@ export function ReminderActions({ id, kind, plate }: { id: string; kind: "PERIOD
     <div className="flex flex-wrap items-center gap-1">
       <WaButton target={{ templateKey, entity: "reminder", entityId: id }} title={`${WA_TEMPLATES[templateKey].label} · ${plate}`} />
       <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => updateReminder({ id, status: "BOOKED" }), "Ditandai sudah booking.")}>
-        <CalendarCheckIcon aria-hidden /> Sudah booking
+        <CalendarCheckIcon aria-hidden /> Sudah Booking
       </Button>
       <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => updateReminder({ id, status: "SKIPPED" }), "Pengingat dilewati.")}>
         <SkipForwardIcon aria-hidden /> Lewati
@@ -188,7 +188,7 @@ export function ReminderRequeue({ id }: { id: string }) {
   const { pending, run } = useAction();
   return (
     <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => updateReminder({ id, status: "QUEUED" }), "Dikembalikan ke antrean.")}>
-      <RotateCcwIcon aria-hidden /> Antrekan lagi
+      <RotateCcwIcon aria-hidden /> Antrekan Lagi
     </Button>
   );
 }
@@ -201,12 +201,12 @@ export function NewCampaignDialog({ counts }: { counts: Record<string, number> }
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <PlusIcon aria-hidden /> Kampanye baru
+        <PlusIcon aria-hidden /> Kampanye Baru
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Kampanye baru</DialogTitle>
+            <DialogTitle>Kampanye Baru</DialogTitle>
             <DialogDescription>Penerima diambil dari segmen saat ini. Pesan dikirim satu per satu lewat WhatsApp, progresnya tersimpan.</DialogDescription>
           </DialogHeader>
           <form
@@ -259,7 +259,7 @@ export function NewCampaignDialog({ counts }: { counts: Record<string, number> }
             </Button>
             <Button type="submit" form="campaign-form" disabled={pending}>
               {pending ? <Spinner /> : null}
-              Buat kampanye
+              Buat Kampanye
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -273,7 +273,7 @@ export function RecipientActions({ campaignId, customerId, name, templateKey, st
   if (status !== "QUEUED") {
     return (
       <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => setRecipientStatus({ campaignId, customerId, status: "QUEUED" }), "Dikembalikan ke antrean.")}>
-        <RotateCcwIcon aria-hidden /> Antrekan lagi
+        <RotateCcwIcon aria-hidden /> Antrekan Lagi
       </Button>
     );
   }

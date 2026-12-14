@@ -128,7 +128,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
 
         <section aria-labelledby="data-pemesan" className="rounded-md border bg-card p-5 sm:p-6">
           <h2 id="data-pemesan" className="font-semibold">
-            Data pemesan
+            Data Pemesan
           </h2>
           <FieldGroup className="mt-5">
             <Field data-invalid={!!errors.name}>
@@ -147,7 +147,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
 
         <section aria-labelledby="pengambilan" className="rounded-md border bg-card p-5 sm:p-6">
           <h2 id="pengambilan" className="font-semibold">
-            Cara terima barang
+            Cara Terima Barang
           </h2>
           <div role="radiogroup" aria-labelledby="pengambilan" className="mt-5 grid gap-3 sm:grid-cols-2">
             <FulfillmentOption
@@ -195,7 +195,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
                   </div>
                   <Button type="button" variant="outline" onClick={checkOngkir} disabled={quote.status === "loading"}>
                     {quote.status === "loading" ? <Spinner /> : <TruckIcon aria-hidden />}
-                    Cek ongkir
+                    Cek Ongkir
                   </Button>
                 </div>
                 {quote.status === "loading" ? (
@@ -297,7 +297,7 @@ export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
           <div className="border-t px-5 py-4">
             <Button type="submit" size="lg" disabled={isSubmitting || blocked || itemCount === 0} className="h-11 w-full text-[15px]">
               {isSubmitting ? <Spinner /> : null}
-              Buat pesanan
+              Buat Pesanan
             </Button>
             {blocked ? (
               <p className="mt-3 text-[13px] text-attention">

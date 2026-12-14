@@ -35,7 +35,7 @@ export default async function ReviewsPublicPage() {
           <p className="font-medium">Belum ada ulasan yang tayang</p>
           <p className="max-w-sm text-sm text-muted-foreground">Setelah servis, kamu akan menerima link untuk memberi ulasan lewat WhatsApp.</p>
           <Button asChild className="mt-2">
-            <Link href="/booking">Booking servis</Link>
+            <Link href="/booking">Booking Servis</Link>
           </Button>
         </div>
       ) : (

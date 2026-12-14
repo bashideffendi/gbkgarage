@@ -78,7 +78,7 @@ export default async function ServiceTrackerPage({ params }: Props) {
           </ol>
         ) : null}
         <div className="flex flex-wrap gap-2 pt-1">
-          <WaButton href={waLink} className="h-11" label="Tanya bengkel via WA" />
+          <WaButton href={waLink} className="h-11" label="Tanya Bengkel via WA" />
           <CopyButton value={null} label="Salin link" copiedLabel="Link tersalin" />
         </div>
       </header>
@@ -125,7 +125,7 @@ export default async function ServiceTrackerPage({ params }: Props) {
           ) : null}
           {invoice.remaining > 0 ? (
             <div className="space-y-3">
-              <h3 className="text-base font-semibold">Cara bayar</h3>
+              <h3 className="text-base font-semibold">Cara Bayar</h3>
               <p className="text-sm text-muted-foreground">Bayar tunai di bengkel, atau transfer/QRIS lalu unggah bukti bayarnya di bawah.</p>
               {bankIsSample ? (
                 <p className="rounded-md bg-attention-subtle px-3 py-2 text-sm font-medium text-attention">CONTOH, jangan transfer. Rekening bengkel belum diatur.</p>
@@ -165,7 +165,7 @@ export default async function ServiceTrackerPage({ params }: Props) {
         <section aria-labelledby="estimasi" className="mt-10 space-y-3">
           <div>
             <h2 id="estimasi" className="text-lg font-semibold">
-              Persetujuan pekerjaan
+              Persetujuan Pekerjaan
             </h2>
             <p className="text-sm text-pretty text-muted-foreground">
               Centang pekerjaan yang kamu setujui. Yang tidak dicentang tidak akan dikerjakan, dan harga bisa ditanyakan dulu lewat WA.
@@ -182,7 +182,7 @@ export default async function ServiceTrackerPage({ params }: Props) {
       {answered.length > 0 ? (
         <section aria-labelledby="disetujui" className="mt-10 space-y-3">
           <h2 id="disetujui" className="text-lg font-semibold">
-            Pekerjaan yang kamu setujui
+            Pekerjaan yang Kamu Setujui
           </h2>
           {answered.map((e) => (
             <div key={e.id} className="overflow-hidden rounded-md border bg-card">
@@ -209,7 +209,7 @@ export default async function ServiceTrackerPage({ params }: Props) {
       {wo.inspection ? (
         <section aria-labelledby="inspeksi" className="mt-10 space-y-3">
           <h2 id="inspeksi" className="text-lg font-semibold">
-            Hasil pemeriksaan
+            Hasil Pemeriksaan
           </h2>
           <div className="grid grid-cols-3 gap-2 text-center">
             <Count tone="urgent" value={wo.inspection.summary.urgent} label="Segera ditangani" />

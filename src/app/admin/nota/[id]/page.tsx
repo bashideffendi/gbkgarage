@@ -67,7 +67,7 @@ export default async function InvoicePage({ params }: Props) {
           {inv.workOrder ? (
             <Button variant="outline" asChild>
               <Link href={`/s/${inv.workOrder.token}`} target="_blank">
-                <ExternalLinkIcon aria-hidden /> Halaman pelanggan
+                <ExternalLinkIcon aria-hidden /> Halaman Pelanggan
               </Link>
             </Button>
           ) : null}
@@ -77,7 +77,7 @@ export default async function InvoicePage({ params }: Props) {
       {pendingProofs.length > 0 && canPay ? (
         <section aria-labelledby="bukti" className="space-y-2 rounded-md border border-attention/40 bg-attention-subtle/40 p-4">
           <h2 id="bukti" className="text-sm font-semibold">
-            Bukti bayar menunggu diperiksa
+            Bukti Bayar Menunggu Diperiksa
           </h2>
           {pendingProofs.map((p) => (
             <div key={p.id} className="space-y-2">

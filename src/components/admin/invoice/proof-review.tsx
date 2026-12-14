@@ -79,7 +79,7 @@ export function ProofReview({
       <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent className="max-w-2xl p-2 sm:p-3">
           <DialogHeader className="sr-only">
-            <DialogTitle>Bukti bayar</DialogTitle>
+            <DialogTitle>Bukti Bayar</DialogTitle>
             <DialogDescription>Foto bukti bayar dari pelanggan.</DialogDescription>
           </DialogHeader>
           {/* eslint-disable-next-line @next/next/no-img-element -- foto bukti dari bucket */}
@@ -89,7 +89,7 @@ export function ProofReview({
       <Dialog open={rejecting} onOpenChange={setRejecting}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Tolak bukti bayar?</DialogTitle>
+            <DialogTitle>Tolak Bukti Bayar?</DialogTitle>
             <DialogDescription>Alasan ini tampil di halaman pelanggan, jadi tulis dengan jelas.</DialogDescription>
           </DialogHeader>
           <Textarea aria-label="Alasan penolakan" placeholder="Mis. nominal di bukti tidak terbaca" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} />
@@ -98,7 +98,7 @@ export function ProofReview({
               Kembali
             </Button>
             <Button variant="destructive" disabled={pending || reason.trim().length < 3} onClick={() => send(false)}>
-              Tolak bukti
+              Tolak Bukti
             </Button>
           </DialogFooter>
         </DialogContent>

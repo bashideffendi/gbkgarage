@@ -31,12 +31,12 @@ export function ScanWoButton() {
   return (
     <>
       <Button size="lg" className="h-12 w-full text-base" onClick={() => setOpen(true)}>
-        <ScanLineIcon aria-hidden /> Scan kartu WO
+        <ScanLineIcon aria-hidden /> Scan Kartu WO
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[92svh] overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Scan kartu WO</SheetTitle>
+            <SheetTitle>Scan Kartu WO</SheetTitle>
             <SheetDescription>Arahkan kamera ke QR di kartu yang tergantung di mobil.</SheetDescription>
           </SheetHeader>
           <div className="space-y-3 px-4 pb-6">
@@ -86,12 +86,12 @@ export function PickPartButton({ workOrderId }: { workOrderId: string }) {
   return (
     <>
       <Button size="lg" variant="outline" className="h-12 w-full text-base" onClick={() => setOpen(true)}>
-        <ScanLineIcon aria-hidden /> Ambil part
+        <ScanLineIcon aria-hidden /> Ambil Part
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[92svh] overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Ambil part</SheetTitle>
+            <SheetTitle>Ambil Part</SheetTitle>
             <SheetDescription>Scan barcode di kemasan part. Hanya part di estimasi yang disetujui.</SheetDescription>
           </SheetHeader>
           <div className="space-y-3 px-4 pb-6">

@@ -58,7 +58,7 @@ export default async function AuditPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Audit log" description="Semua login dan perubahan data, terbaru di atas. Tidak bisa diubah atau dihapus." />
+      <PageHeader title="Audit Log" description="Semua login dan perubahan data. Tidak bisa diubah." />
       <form method="get" className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">
         <label className="text-sm">
           <span className="mb-1 block text-[12px] text-muted-foreground">Data</span>
@@ -136,7 +136,7 @@ export default async function AuditPage({ searchParams }: Props) {
       {nextHref ? (
         <div className="flex justify-center">
           <Button asChild variant="outline">
-            <Link href={nextHref}>Lebih lama →</Link>
+            <Link href={nextHref}>Lebih Lama →</Link>
           </Button>
         </div>
       ) : null}

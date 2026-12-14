@@ -53,7 +53,7 @@ export function ChangePasswordForm() {
         {field("confirm", "Ulangi kata sandi baru", "new-password")}
         <Button type="submit" size="lg" disabled={pending} className="w-full">
           {pending ? <Spinner /> : null}
-          Simpan kata sandi
+          Simpan Kata Sandi
         </Button>
       </FieldGroup>
     </form>

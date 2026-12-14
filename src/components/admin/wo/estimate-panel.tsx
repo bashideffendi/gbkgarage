@@ -98,7 +98,7 @@ function RoundCard({ estimate, canPrice }: { estimate: EstimateView; canPrice: b
           </span>
           {estimate.status === "SENT" ? (
             <Button size="sm" variant="outline" onClick={() => setRespondOpen(true)}>
-              <PhoneIcon aria-hidden /> Catat jawaban lisan
+              <PhoneIcon aria-hidden /> Catat Jawaban Lisan
             </Button>
           ) : null}
         </footer>
@@ -136,7 +136,7 @@ function DraftCard({ estimate, canPrice, userId, workOrderId }: { estimate: Esti
   return (
     <section aria-label={`Draf estimasi ronde ${estimate.round}`} className="overflow-hidden rounded-md border border-dashed bg-card">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
-        <h3 className="text-sm font-semibold">Draf ronde {estimate.round}</h3>
+        <h3 className="text-sm font-semibold">Draf Ronde {estimate.round}</h3>
         <span className="text-[13px] text-muted-foreground">Belum dikirim ke pelanggan</span>
       </header>
       {estimate.items.length === 0 ? (
@@ -345,7 +345,7 @@ function VerbalDialog({ estimate, open, onOpenChange }: { estimate: EstimateView
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Catat jawaban pelanggan</DialogTitle>
+          <DialogTitle>Catat Jawaban Pelanggan</DialogTitle>
           <DialogDescription>Centang pekerjaan yang disetujui. Yang tidak dicentang tercatat ditolak.</DialogDescription>
         </DialogHeader>
         <ul className="divide-y rounded-sm border">

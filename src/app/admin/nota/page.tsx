@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Nota" };
 
 const FILTERS: Array<{ key: InvoiceFilter; label: string }> = [
   { key: "semua", label: "Semua" },
-  { key: "piutang", label: "Belum lunas" },
+  { key: "piutang", label: "Belum Lunas" },
   { key: "draf", label: "Draf" },
   { key: "lunas", label: "Lunas" },
   { key: "batal", label: "Batal" },
@@ -74,11 +74,11 @@ export default async function InvoicesPage({ searchParams }: Props) {
               <ReceiptIcon />
             </EmptyMedia>
             <EmptyTitle>{params.q ? "Nota tidak ditemukan" : "Belum ada nota"}</EmptyTitle>
-            <EmptyDescription>Nota servis dibuat dari WO yang siap diambil. Penjualan langsung lewat kasir.</EmptyDescription>
+            <EmptyDescription>Nota terbit dari WO siap diambil atau dari Kasir.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild variant="outline">
-              <Link href="/admin/bengkel">Buka papan bengkel</Link>
+              <Link href="/admin/bengkel">Buka Papan Bengkel</Link>
             </Button>
           </EmptyContent>
         </Empty>

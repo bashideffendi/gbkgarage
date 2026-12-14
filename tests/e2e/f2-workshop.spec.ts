@@ -64,8 +64,8 @@ test("mekanik memeriksa dari HP dengan foto dan mengusulkan pekerjaan", async ({
 
   const buffer = await pngBuffer(page);
   await card.getByLabel("Ambil atau pilih foto").setInputFiles({ name: "rem.png", mimeType: "image/png", buffer });
-  await expect(card.getByRole("img", { name: /^Foto / })).toBeVisible({ timeout: 30_000 });
-  const thumb = await card.getByRole("img", { name: /^Foto / }).getAttribute("src");
+  await expect(card.getByRole("img", { name: /^Foto /i })).toBeVisible({ timeout: 30_000 });
+  const thumb = await card.getByRole("img", { name: /^Foto /i }).getAttribute("src");
   const photo = await page.request.get(thumb!);
   expect(photo.ok()).toBeTruthy();
   expect(["image/webp", "image/jpeg"]).toContain(photo.headers()["content-type"]);
@@ -86,7 +86,7 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto(woUrl);
 
-  const draft = page.getByRole("region", { name: /Draf estimasi ronde 1/ });
+  const draft = page.getByRole("region", { name: /Draf estimasi ronde 1/i });
   await expect(draft).toBeVisible();
   // Item usulan mekanik belum berharga.
   await draft.getByLabel("Harga satuan").first().fill("85000");
@@ -95,7 +95,7 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
 
   // Tambah part dari katalog.
   await page.getByLabel("Cari atau tulis item").fill("Filter oli");
-  await page.getByRole("list", { name: "Saran dari katalog" }).getByRole("button", { name: /Filter oli/ }).first().click();
+  await page.getByRole("list", { name: "Saran dari katalog" }).getByRole("button", { name: /Filter oli/i }).first().click();
   await expect(draft.getByLabel("Nama item")).toHaveCount(2);
   await page.getByRole("button", { name: "Kirim estimasi" }).click();
   await expect(page.getByText(/Estimasi ronde 1 dikirim/).first()).toBeVisible();
@@ -110,11 +110,11 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
   await cp.goto(href!);
   await expect(cp.getByRole("heading", { level: 1, name: "Menunggu persetujuanmu" })).toBeVisible();
   await expect(cp.getByText("Kampas tipis, tinggal 2 mm", { exact: true })).toBeVisible();
-  await expect(cp.getByRole("button", { name: /Perbesar foto 1/ })).toBeVisible();
+  await expect(cp.getByRole("button", { name: /Perbesar foto 1/i })).toBeVisible();
   // Default: item "Segera" tercentang. Setujui hanya Filter oli (sebagian): hapus centang jasa, centang filter.
   const urgentBox = cp.getByRole("checkbox").first();
   await urgentBox.uncheck();
-  await cp.getByRole("checkbox", { name: /Filter oli/ }).check();
+  await cp.getByRole("checkbox", { name: /Filter oli/i }).check();
   await cp.getByRole("button", { name: "Kirim jawaban" }).click();
   const dialog = cp.getByRole("dialog");
   await expect(dialog).toContainText("Setujui 1 pekerjaan senilai");
@@ -130,7 +130,7 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
   const parts = page.getByRole("region", { name: "Part dipesan" }).or(page.locator("section[aria-labelledby=part]"));
   await expect(parts).toContainText("Filter oli");
   await expect(parts).toContainText("Dipesan");
-  await expect(page.getByRole("region", { name: /Estimasi ronde 1/ })).toContainText("Ditolak");
+  await expect(page.getByRole("region", { name: /Estimasi ronde 1/i })).toContainText("Ditolak");
 });
 
 test("mekanik mengambil part: hanya yang disetujui", async ({ browser }) => {

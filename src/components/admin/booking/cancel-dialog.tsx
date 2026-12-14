@@ -45,7 +45,7 @@ export function CancelDialog({
       <DialogContent>
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Batalkan booking {code}?</DialogTitle>
+            <DialogTitle>Batalkan Booking {code}?</DialogTitle>
             <DialogDescription>Slotnya dilepas. Alasan ikut tampil di halaman booking pelanggan.</DialogDescription>
           </DialogHeader>
           <Field data-invalid={!!error}>
@@ -63,12 +63,12 @@ export function CancelDialog({
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                Tidak jadi
+                Tidak Jadi
               </Button>
             </DialogClose>
             <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? <Spinner /> : null}
-              Batalkan booking
+              Batalkan Booking
             </Button>
           </DialogFooter>
         </form>

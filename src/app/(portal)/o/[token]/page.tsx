@@ -144,7 +144,7 @@ export default async function OrderPage({ params }: Props) {
             <section aria-labelledby="cara-bayar" className="rounded-md border bg-card">
               <div className="border-b px-5 py-4">
                 <h2 id="cara-bayar" className="font-semibold">
-                  Cara bayar
+                  Cara Bayar
                 </h2>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                   <ClockIcon className="size-3.5" aria-hidden />

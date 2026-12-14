@@ -19,7 +19,7 @@ import { countOrdersNeedingAction, listOrders, type OrderFilter } from "@/module
 export const metadata: Metadata = { title: "Pesanan" };
 
 const FILTERS: Array<{ key: OrderFilter; label: string }> = [
-  { key: "aksi", label: "Perlu tindakan" },
+  { key: "aksi", label: "Perlu Tindakan" },
   { key: "bayar", label: "Pembayaran" },
   { key: "proses", label: "Diproses" },
   { key: "selesai", label: "Ditutup" },
@@ -65,11 +65,11 @@ export default async function OrdersPage({ searchParams }: Props) {
               <PackageIcon />
             </EmptyMedia>
             <EmptyTitle>{params.q ? "Pesanan tidak ditemukan" : filter === "aksi" ? "Semua pesanan sudah ditangani" : "Belum ada pesanan"}</EmptyTitle>
-            <EmptyDescription>Pesanan masuk dari toko online. Pastikan produk tampil di toko dan stoknya cukup.</EmptyDescription>
+            <EmptyDescription>Pesanan dari toko online muncul di sini.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild variant="outline">
-              <Link href="/admin/produk">Kelola produk</Link>
+              <Link href="/admin/produk">Kelola Produk</Link>
             </Button>
           </EmptyContent>
         </Empty>

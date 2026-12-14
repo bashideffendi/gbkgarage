@@ -34,7 +34,7 @@ export default async function PurchasesPage({ searchParams }: Props) {
         action={
           <Button asChild>
             <Link href="/admin/pembelian/baru">
-              <PlusIcon aria-hidden /> Pembelian baru
+              <PlusIcon aria-hidden /> Pembelian Baru
             </Link>
           </Button>
         }
@@ -43,7 +43,7 @@ export default async function PurchasesPage({ searchParams }: Props) {
         <nav aria-label="Filter pembelian" className="flex gap-1">
           {[
             { key: "", label: "Semua" },
-            { key: "utang", label: "Belum dibayar" },
+            { key: "utang", label: "Belum Dibayar" },
           ].map((f) => (
             <Link
               key={f.key}
@@ -71,11 +71,11 @@ export default async function PurchasesPage({ searchParams }: Props) {
               <TruckIcon />
             </EmptyMedia>
             <EmptyTitle>{params.q || unpaid ? "Tidak ada pembelian yang cocok" : "Belum ada pembelian"}</EmptyTitle>
-            <EmptyDescription>Catat part yang dibeli dari supplier supaya stok dan harga modal selalu akurat.</EmptyDescription>
+            <EmptyDescription>Catat pembelian agar stok dan harga modal akurat.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link href="/admin/pembelian/baru">Catat pembelian</Link>
+              <Link href="/admin/pembelian/baru">Catat Pembelian</Link>
             </Button>
           </EmptyContent>
         </Empty>

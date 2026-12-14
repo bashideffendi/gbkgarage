@@ -243,7 +243,7 @@ function ShortcutSheet({ open, onOpenChange, allowed }: { open: boolean; onOpenC
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Shortcut keyboard</DialogTitle>
+          <DialogTitle>Shortcut Keyboard</DialogTitle>
           <DialogDescription>Di Mac, pakai ⌘ sebagai pengganti Ctrl.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-5 sm:grid-cols-2">

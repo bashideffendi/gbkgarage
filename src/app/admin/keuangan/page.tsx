@@ -30,8 +30,8 @@ import { addDays, addMonths, AGING_BUCKETS, CASH_KIND_LABEL, delta, monthStart, 
 export const metadata: Metadata = { title: "Keuangan" };
 
 const TABS = [
-  { key: "ringkas", label: "Laba rugi" },
-  { key: "kas", label: "Arus kas" },
+  { key: "ringkas", label: "Laba Rugi" },
+  { key: "kas", label: "Arus Kas" },
   { key: "piutang", label: "Piutang" },
   { key: "pengeluaran", label: "Pengeluaran" },
   { key: "akun", label: "Akun" },
@@ -108,7 +108,7 @@ export default async function FinancePage({ searchParams }: Props) {
     const empty = pl.invoiceCount === 0 && pl.opex === 0;
     return (
       <div className="space-y-6">
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="kpi-grid grid grid-cols-2 lg:grid-cols-4">
           {kpis.map((k) => {
             const d = delta(k.value, k.prev);
             return <Kpi key={k.label} label={k.label} value={formatRupiah(k.value)} delta={d} deltaText={signed(d.diff)} hint={k.hint} invert={k.invert} />;
@@ -117,7 +117,7 @@ export default async function FinancePage({ searchParams }: Props) {
         <section aria-labelledby="tren" className="space-y-2 rounded-md border bg-card p-3 sm:p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="tren" className="text-base font-semibold">
-              Tren per bulan
+              Tren per Bulan
             </h2>
             <p className="text-[12px] text-muted-foreground tabular">
               n = {months.reduce((s, m) => s + m.invoices, 0)} nota lunas/sebagian
@@ -128,7 +128,7 @@ export default async function FinancePage({ searchParams }: Props) {
         <section aria-labelledby="lr" className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="lr" className="text-base font-semibold">
-              Laba rugi {period.label}
+              Laba Rugi {period.label}
             </h2>
             <ExportLink laporan="laba-rugi" />
           </div>
@@ -139,7 +139,7 @@ export default async function FinancePage({ searchParams }: Props) {
                   <ReceiptTextIcon />
                 </EmptyMedia>
                 <EmptyTitle>Belum ada transaksi di periode ini</EmptyTitle>
-                <EmptyDescription>Laba rugi terisi dari nota yang sudah dibayar dan pengeluaran yang dicatat. Coba pilih periode lain.</EmptyDescription>
+                <EmptyDescription>Terisi dari nota lunas dan pengeluaran. Coba periode lain.</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
@@ -184,7 +184,7 @@ export default async function FinancePage({ searchParams }: Props) {
         <section aria-labelledby="per-akun" className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="per-akun" className="text-base font-semibold">
-              Per akun
+              Per Akun
             </h2>
             <ExportLink laporan="arus-kas" />
           </div>
@@ -246,7 +246,7 @@ export default async function FinancePage({ searchParams }: Props) {
         {flow.byKind.length ? (
           <section aria-labelledby="per-jenis" className="space-y-2">
             <h2 id="per-jenis" className="text-base font-semibold">
-              Per jenis
+              Per Jenis
             </h2>
             <ul className="divide-y rounded-md border bg-card text-sm">
               {flow.byKind.map((k) => (
@@ -265,7 +265,7 @@ export default async function FinancePage({ searchParams }: Props) {
         <section aria-labelledby="buku-kas" className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="buku-kas" className="text-base font-semibold">
-              Buku kas {params.akun ? `· ${flow.accounts.find((a) => a.id === params.akun)?.name ?? ""}` : ""}
+              Buku Kas {params.akun ? `· ${flow.accounts.find((a) => a.id === params.akun)?.name ?? ""}` : ""}
             </h2>
             {params.akun ? (
               <Link href={tabHref("kas")} className="text-sm text-muted-foreground hover:text-foreground">
@@ -304,7 +304,7 @@ export default async function FinancePage({ searchParams }: Props) {
     const data = await receivablesReport(user);
     return (
       <div className="space-y-5">
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <dl className="kpi-grid grid grid-cols-2 lg:grid-cols-5">
           <Kpi label="Total piutang" value={formatRupiah(data.total)} hint={`${data.items.length} nota`} />
           {AGING_BUCKETS.map((b) => {
             const v = data.buckets.get(b.key);
@@ -405,7 +405,7 @@ export default async function FinancePage({ searchParams }: Props) {
                 <ReceiptTextIcon />
               </EmptyMedia>
               <EmptyTitle>Belum ada pengeluaran di periode ini</EmptyTitle>
-              <EmptyDescription>Catat biaya seperti listrik, sewa, dan bahan habis pakai supaya laba bersih akurat.</EmptyDescription>
+              <EmptyDescription>Catat listrik, sewa, dan bahan habis pakai agar laba bersih akurat.</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (

@@ -100,7 +100,7 @@ async function AttendanceTab({ user, date, today }: { user: User; date: string; 
               <ContactIcon />
             </EmptyMedia>
             <EmptyTitle>Belum ada karyawan</EmptyTitle>
-            <EmptyDescription>Tambahkan karyawan di tab Karyawan, lalu hubungkan akun loginnya supaya bisa absen dari HP.</EmptyDescription>
+            <EmptyDescription>Tambahkan karyawan lalu hubungkan akunnya agar bisa absen dari HP.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (

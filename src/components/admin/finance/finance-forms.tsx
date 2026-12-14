@@ -26,13 +26,13 @@ export function ExpenseDialog({ categories, accounts, today }: { categories: Opt
   return (
     <>
       <Button onClick={() => setOpen(true)} disabled={categories.length === 0 || accounts.length === 0}>
-        <PlusIcon aria-hidden /> Catat pengeluaran
+        <PlusIcon aria-hidden /> Catat Pengeluaran
       </Button>
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title="Catat pengeluaran"
-        description="Biaya operasional seperti listrik, sewa, atau bahan habis pakai. Pembelian stok dicatat di menu Pembelian."
+        title="Catat Pengeluaran"
+        description="Biaya operasional. Pembelian stok dicatat di menu Pembelian."
         formId="expense-form"
         pending={pending}
         onSubmit={() => run(() => createExpense(form), "Pengeluaran dicatat.")}
@@ -88,7 +88,7 @@ export function VoidExpenseButton({ expenseId, label }: { expenseId: string; lab
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title="Batalkan pengeluaran?"
+        title="Batalkan Pengeluaran?"
         description={`${label}. Uangnya dikembalikan ke akun asal; catatan tetap tersimpan untuk jejak audit.`}
         formId={`void-${expenseId}`}
         pending={pending}
@@ -122,7 +122,7 @@ export function TransferDialog({ accounts, today }: { accounts: Array<Opt & { ba
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title="Transfer antar akun"
+        title="Transfer Antar Akun"
         description="Mis. setor uang tunai kasir ke rekening bank. Tidak memengaruhi laba."
         formId="transfer-form"
         pending={pending}
@@ -182,7 +182,7 @@ export function AccountDialog({ account }: { account?: AccountValue }) {
         </Button>
       ) : (
         <Button variant="outline" onClick={() => setOpen(true)}>
-          <PlusIcon aria-hidden /> Akun baru
+          <PlusIcon aria-hidden /> Akun Baru
         </Button>
       )}
       <FormDialog

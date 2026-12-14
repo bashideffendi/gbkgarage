@@ -142,7 +142,7 @@ export function WaSendDialog({
           {draft?.dryRun ? (
             <Button onClick={confirmDryRun} disabled={logging}>
               {logging ? <Spinner /> : <CheckIcon aria-hidden />}
-              Tandai terkirim
+              Tandai Terkirim
             </Button>
           ) : (
             <Button onClick={openWa} disabled={!draft?.link || logging}>

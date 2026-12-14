@@ -16,7 +16,7 @@ export default function AdminError({ reset }: { error: Error & { digest?: string
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" size="sm" onClick={reset}>
-          Coba lagi
+          Coba Lagi
         </Button>
       </EmptyContent>
     </Empty>

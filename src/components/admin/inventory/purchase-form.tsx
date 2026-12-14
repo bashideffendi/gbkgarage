@@ -210,7 +210,7 @@ export function PurchaseForm({
           </div>
           <Button className="w-full" onClick={submit} disabled={pending || lines.length === 0}>
             {pending ? <Spinner /> : null}
-            Simpan pembelian
+            Simpan Pembelian
           </Button>
         </div>
       </aside>

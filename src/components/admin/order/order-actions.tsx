@@ -70,7 +70,7 @@ export function ShippingForm({ orderId, cost, courier, service, weightKg }: { or
       </Field>
       <Button type="submit" disabled={pending || value.trim() === ""} className="sm:mb-[26px]">
         {pending ? <Spinner /> : null}
-        Simpan ongkir
+        Simpan Ongkir
       </Button>
     </form>
   );
@@ -104,7 +104,7 @@ export function OrderStepActions({
       ) : null}
       {fulfillment === "PICKUP" && status === "PROCESSING" ? (
         <Button disabled={pending} onClick={() => act(() => markOrderReady({ orderId }), "Pesanan siap diambil. Kirim WA ke pelanggan.")}>
-          <PackageCheckIcon aria-hidden /> Tandai siap diambil
+          <PackageCheckIcon aria-hidden /> Tandai Siap Diambil
         </Button>
       ) : null}
       {status === "SHIPPED" || status === "READY_FOR_PICKUP" ? (
@@ -115,7 +115,7 @@ export function OrderStepActions({
       <Dialog open={shipOpen} onOpenChange={setShipOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Kirim pesanan</DialogTitle>
+            <DialogTitle>Kirim Pesanan</DialogTitle>
             <DialogDescription>Nomor resi tampil di halaman pesanan pelanggan dan di pesan WA.</DialogDescription>
           </DialogHeader>
           <form
@@ -142,7 +142,7 @@ export function OrderStepActions({
             </Button>
             <Button type="submit" form="ship-form" disabled={pending}>
               {pending ? <Spinner /> : null}
-              Simpan resi
+              Simpan Resi
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -158,7 +158,7 @@ export function CancelOrderButton({ orderId, code, paid }: { orderId: string; co
   return (
     <>
       <Button variant="ghost" className="text-destructive" onClick={() => setOpen(true)}>
-        Batalkan pesanan
+        Batalkan Pesanan
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
@@ -209,11 +209,11 @@ export function OrderShareActions({ orderId, token, waKeys }: { orderId: string;
         </Button>
       ))}
       <Button variant="outline" size="sm" onClick={copy}>
-        <CopyIcon aria-hidden /> Salin link pelanggan
+        <CopyIcon aria-hidden /> Salin Link Pelanggan
       </Button>
       <Button variant="outline" size="sm" asChild>
         <a href={`/o/${token}`} target="_blank" rel="noopener noreferrer">
-          <ExternalLinkIcon aria-hidden /> Halaman pelanggan
+          <ExternalLinkIcon aria-hidden /> Halaman Pelanggan
         </a>
       </Button>
       <WaSendDialog

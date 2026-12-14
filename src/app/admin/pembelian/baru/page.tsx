@@ -24,7 +24,7 @@ export default async function NewPurchasePage() {
         <Link href="/admin/pembelian" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon className="size-4" aria-hidden /> Pembelian
         </Link>
-        <h1 className="mt-2 text-xl font-semibold tracking-tight">Pembelian baru</h1>
+        <h1 className="mt-2 text-xl font-semibold tracking-tight">Pembelian Baru</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">Stok bertambah dan harga modal rata-rata dihitung ulang saat disimpan.</p>
       </div>
       {suppliers.length === 0 ? (

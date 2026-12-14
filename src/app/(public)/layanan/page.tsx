@@ -46,7 +46,7 @@ export default async function ServicesPage() {
         {groups.length > 0 ? (
           <Button asChild size="lg" className="h-11 px-4 text-[15px]">
             <Link href="/booking">
-              Booking servis <ArrowRightIcon aria-hidden />
+              Booking Servis <ArrowRightIcon aria-hidden />
             </Link>
           </Button>
         ) : null}
@@ -64,7 +64,7 @@ export default async function ServicesPage() {
           <EmptyContent className="flex-row flex-wrap justify-center">
             <WaButton href={waLink} />
             <Button asChild variant="outline">
-              <Link href="/booking">Pilih jam servis</Link>
+              <Link href="/booking">Pilih Jam Servis</Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -76,15 +76,15 @@ export default async function ServicesPage() {
             ))}
           </div>
           <div className="mt-6 rounded-md border bg-card p-5 sm:p-6">
-            <h2 className="font-semibold">Keluhan tidak ada di daftar?</h2>
+            <h2 className="font-semibold">Keluhan Tidak Ada di Daftar?</h2>
             <p className="mt-1 text-sm text-pretty text-muted-foreground">
               Pilih jam servis dan tulis keluhanmu. Mekanik akan memeriksa dan mengirim estimasi berfoto sebelum mengerjakan apa pun.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild variant="outline">
-                <Link href="/booking">Pilih jam servis</Link>
+                <Link href="/booking">Pilih Jam Servis</Link>
               </Button>
-              <WaButton href={waLink} variant="outline" label="Tanya lewat WA" />
+              <WaButton href={waLink} variant="outline" label="Tanya Lewat WA" />
             </div>
           </div>
         </>

@@ -106,7 +106,7 @@ export default async function CustomerCardPage({ params }: Props) {
       <div className="flex flex-wrap items-center gap-3 rounded-md border bg-card p-4 text-sm">
         <p className="min-w-0 flex-1 text-muted-foreground">Sudah waktunya servis? Pilih jam yang masih kosong.</p>
         <Button asChild>
-          <Link href="/booking">Booking servis</Link>
+          <Link href="/booking">Booking Servis</Link>
         </Button>
       </div>
       <p className="text-center text-[12px] text-muted-foreground">Link ini khusus untuk kamu. Jangan dibagikan.</p>

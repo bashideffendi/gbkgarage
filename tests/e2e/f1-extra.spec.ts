@@ -44,7 +44,7 @@ test("langganan push hanya untuk user yang masuk", async ({ page }) => {
   const removed = await page.request.delete("/api/push/subscribe", { data: { endpoint: sub.endpoint } });
   expect(removed.status()).toBe(200);
 
-  await page.getByRole("button", { name: /^Notifikasi/ }).click();
+  await page.getByRole("button", { name: /^Notifikasi/i }).click();
   await page.getByRole("link", { name: "Atur notifikasi push di perangkat ini" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Notifikasi" })).toBeVisible();
   await expect(page.getByText("Pakai di iPhone")).toBeVisible();

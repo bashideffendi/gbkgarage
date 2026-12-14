@@ -121,7 +121,7 @@ for (const size of SIZES) {
 
     await page.keyboard.press("Control+K");
     await page.getByRole("dialog", { name: "Pencarian dan perintah" }).getByRole("combobox").fill(`W${docPeriod(new Date())}-0001`);
-    await page.getByRole("option", { name: /^Buka W/ }).click();
+    await page.getByRole("option", { name: /^Buka W/i }).click();
     await expect(page).toHaveURL(/\/admin\/wo\//);
     const woPath = new URL(page.url()).pathname;
     await expect(page.getByRole("heading", { name: "Inspeksi" })).toBeVisible();
@@ -238,7 +238,7 @@ for (const size of SIZES) {
     const ctx = await browser.newContext(size.width < 768 ? { ...devices["Pixel 7"], viewport: { width: 360, height: 800 } } : { viewport: { width: size.width, height: size.height } });
     const cp = await ctx.newPage();
     await cp.goto(`/s/${token}`);
-    await expect(cp.getByRole("region", { name: /^Nota / })).toBeVisible();
+    await expect(cp.getByRole("region", { name: /^Nota /i })).toBeVisible();
     await noHScroll(cp);
     await shot("portal-servis-bayar", cp);
     await cp.goto(`/s/${token}/nota?format=80`);
@@ -308,7 +308,7 @@ for (const size of SIZES) {
     await expect(page).toHaveURL(/\/admin\/stok\/opname\//);
     await noHScroll();
     await shot("admin-opname");
-    await page.getByRole("button", { name: /Filter oli/ }).first().click();
+    await page.getByRole("button", { name: /Filter oli/i }).first().click();
     await shot("admin-opname-hitung");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Batalkan opname" }).click();
@@ -332,6 +332,7 @@ for (const size of SIZES) {
     const shot = (label: string) => page.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
     const noHScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     await login(page, "OWNER");
+    await expect(page.getByRole("heading", { name: "Perlu Tindakan" })).toBeVisible();
     await noHScroll();
     await shot("admin-hari-ini-owner");
     for (const [path, label, ready] of [
@@ -383,7 +384,7 @@ for (const size of [
       await shot(label);
     }
     await page.goto("/admin/pelanggan");
-    await page.getByRole("main").getByRole("listitem").first().getByRole("link").click();
+    await page.getByRole("main").getByRole("row").nth(1).getByRole("link").first().click();
     await expect(page.getByRole("heading", { name: "Riwayat servis" })).toBeVisible();
     await noHScroll();
     await shot("crm-profil");

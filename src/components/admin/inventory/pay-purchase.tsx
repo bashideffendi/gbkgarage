@@ -33,7 +33,7 @@ export function PayPurchase({ purchaseId, accounts }: { purchaseId: string; acco
           })
         }
       >
-        Tandai lunas
+        Tandai Lunas
       </Button>
     </div>
   );
