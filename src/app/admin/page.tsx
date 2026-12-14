@@ -92,9 +92,9 @@ export default async function TodayPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <section aria-labelledby="wo-heading" className="rounded-md border bg-card">
-            <PanelHeading id="wo-heading" title={user.role === "MEKANIK" ? "WO kamu di bengkel" : "Di bengkel sekarang"} count={woTotal}>
+            <PanelHeading id="wo-heading" title={user.role === "MEKANIK" ? "WO Kamu di Bengkel" : "Di Bengkel Sekarang"} count={woTotal}>
               <Link href={boardHref} className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline">
-                {user.role === "MEKANIK" ? "Mode mekanik" : "Buka papan"} <ArrowRightIcon className="size-3.5" aria-hidden />
+                {user.role === "MEKANIK" ? "Mode Mekanik" : "Buka Papan"} <ArrowRightIcon className="size-3.5" aria-hidden />
               </Link>
             </PanelHeading>
             <div className="px-4 pt-3">
@@ -111,7 +111,7 @@ export default async function TodayPage() {
                     <span className={cn("block text-xl font-semibold tracking-tight tabular", c.count === 0 && "text-muted-foreground/60")}>{c.count}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
                       <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", STAGE_TONE[c.status])} />
-                      <span className="truncate">{c.label}</span>
+                      <span className="truncate">{STAGE_SHORT[c.status] ?? c.label}</span>
                     </span>
                   </Link>
                 </li>
@@ -123,7 +123,7 @@ export default async function TodayPage() {
             <PanelHeading id="booking-heading" title="Jadwal Booking Hari Ini" count={expected}>
               {canManage && today.length > 0 ? (
                 <Link href="/admin/booking" className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline">
-                  Kelola <ArrowRightIcon className="size-3.5" aria-hidden />
+                  Kelola Booking <ArrowRightIcon className="size-3.5" aria-hidden />
                 </Link>
               ) : null}
             </PanelHeading>
@@ -212,6 +212,9 @@ export default async function TodayPage() {
 }
 
 type ActionItem = { label: string; count: number; href: string; icon: LucideIcon };
+
+/** Label ringkas di strip alur supaya tidak terpotong di 6 kolom. */
+const STAGE_SHORT: Record<string, string> = { AWAITING_APPROVAL: "Persetujuan" };
 
 /** Warna tahap WO di strip alur bengkel: urut dari menunggu → siap. */
 const STAGE_TONE: Record<string, string> = {
