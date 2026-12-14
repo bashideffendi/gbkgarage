@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { StoreIcon, TruckIcon } from "lucide-react";
+import { MessageCircleIcon, StoreIcon, TruckIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type BaseSyntheticEvent } from "react";
@@ -14,7 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { formatRupiah } from "@/lib/money";
+import type { OngkirOption } from "@/lib/ongkir";
 import { cn } from "@/lib/utils";
+import { buildWaLink } from "@/lib/wa";
 import { placeOrder } from "@/modules/order/actions";
 import { checkoutFormSchema, type CheckoutFormValues } from "@/modules/order/schema";
 import { cart } from "./cart-store";
@@ -24,7 +26,9 @@ import { useCartProducts } from "./use-cart-products";
 
 const FIELD_KEYS = ["name", "phone", "fulfillment", "address", "city", "postalCode", "notes"] as const;
 
-export function CheckoutForm() {
+type Quote = { status: "idle" } | { status: "loading" } | { status: "ready"; city: string; options: OngkirOption[] } | { status: "fallback"; city: string; message?: string };
+
+export function CheckoutForm({ waNumber }: { waNumber: string | null }) {
   const router = useRouter();
   const { valid, subtotal, itemCount, blocked, loading, empty } = useCartProducts();
   const [startedAt] = useState(() => Date.now());
@@ -36,10 +40,44 @@ export function CheckoutForm() {
     defaultValues: { name: "", phone: "", fulfillment: "PICKUP", address: "", city: "", postalCode: "", notes: "" },
   });
   const fulfillment = useWatch({ control: form.control, name: "fulfillment" });
+  const city = useWatch({ control: form.control, name: "city" });
+  const [quote, setQuote] = useState<Quote>({ status: "idle" });
+  const [choice, setChoice] = useState<string | null>(null);
+  // Tarif hanya berlaku untuk kota yang dicek; kalau kota diubah, pilihan gugur.
+  const activeQuote = (quote.status === "ready" || quote.status === "fallback") && quote.city !== city.trim() ? null : quote;
+  const options = activeQuote?.status === "ready" ? activeQuote.options : [];
+  const chosen = options.find((o) => optionKey(o) === choice) ?? null;
+  const shippingCost = fulfillment === "PICKUP" ? 0 : (chosen?.cost ?? null);
   const { errors, isSubmitting } = form.formState;
 
   if (empty && !placed) return <EmptyCart />;
   if (loading || placed) return <CartSkeleton />;
+
+  async function checkOngkir() {
+    const destination = city.trim();
+    if (destination.length < 3) {
+      form.setError("city", { message: "Isi kecamatan dan kota/kabupaten dulu." });
+      return;
+    }
+    setQuote({ status: "loading" });
+    setChoice(null);
+    try {
+      const res = await fetch("/api/ongkir", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ destination, items: valid.map((r) => ({ productId: r.productId, qty: r.qty })) }),
+      });
+      const body = (await res.json()) as { options?: OngkirOption[]; fallback?: boolean; error?: string };
+      if (!body.fallback && body.options && body.options.length > 0) {
+        setQuote({ status: "ready", city: destination, options: body.options });
+        setChoice(optionKey(body.options[0]!));
+      } else setQuote({ status: "fallback", city: destination, message: body.error });
+    } catch {
+      setQuote({ status: "fallback", city: destination });
+    }
+  }
+
+  const waOngkirLink = waNumber ? buildWaLink(waNumber, `Halo GBK Garage, saya mau tanya ongkir kirim part ke ${city.trim() || "(kota saya)"}.`) : null;
 
   async function onSubmit(values: CheckoutFormValues, event?: BaseSyntheticEvent) {
     setServerError(null);
@@ -47,6 +85,8 @@ export function CheckoutForm() {
     const honeypot = formEl ? String(new FormData(formEl).get("website") ?? "") : "";
     const result = await placeOrder({
       ...values,
+      courier: values.fulfillment === "SHIP" ? chosen?.courier : undefined,
+      courierService: values.fulfillment === "SHIP" ? chosen?.service : undefined,
       items: valid.map((r) => ({ productId: r.productId, qty: r.qty })),
       website: honeypot,
       startedAt,
@@ -111,7 +151,7 @@ export function CheckoutForm() {
               current={fulfillment}
               icon={<TruckIcon aria-hidden />}
               title="Kirim ke alamat"
-              body="Ongkir diisi bengkel sebelum kamu membayar."
+              body="Cek ongkir langsung, atau bengkel yang mengisi."
               register={form.register("fulfillment")}
             />
           </div>
@@ -134,6 +174,59 @@ export function CheckoutForm() {
                   <Input id="postalCode" inputMode="numeric" autoComplete="postal-code" maxLength={5} aria-invalid={!!errors.postalCode} {...form.register("postalCode")} />
                   <FieldError errors={[errors.postalCode]} />
                 </Field>
+              </div>
+              <div className="rounded-md border border-dashed p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold">Ongkir</p>
+                    <p className="text-[13px] text-muted-foreground">Cek tarif ke kotamu, atau lewati dan bengkel yang mengisi ongkir.</p>
+                  </div>
+                  <Button type="button" variant="outline" onClick={checkOngkir} disabled={quote.status === "loading"}>
+                    {quote.status === "loading" ? <Spinner /> : <TruckIcon aria-hidden />}
+                    Cek ongkir
+                  </Button>
+                </div>
+                {quote.status === "loading" ? (
+                  <div className="mt-4 space-y-2" aria-busy>
+                    <div className="h-12 animate-pulse rounded-md bg-muted" />
+                    <div className="h-12 animate-pulse rounded-md bg-muted" />
+                  </div>
+                ) : null}
+                {options.length > 0 ? (
+                  <div role="radiogroup" aria-label="Pilihan kurir" className="mt-4 grid gap-2">
+                    {options.map((o) => {
+                      const key = optionKey(o);
+                      const checked = key === choice;
+                      return (
+                        <label
+                          key={key}
+                          className={cn(
+                            "flex cursor-pointer items-center justify-between gap-3 rounded-md border px-4 py-3 text-sm has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+                            checked ? "border-primary bg-primary/[0.04]" : "hover:bg-muted/60",
+                          )}
+                        >
+                          <input type="radio" name="ongkir" value={key} checked={checked} onChange={() => setChoice(key)} className="sr-only" />
+                          <span>
+                            <span className="font-semibold uppercase">{o.courier}</span> {o.service}
+                            <span className="block text-[13px] text-muted-foreground">{o.etd ? `Estimasi ${o.etd.replace(/\s*hari/i, "")} hari` : o.description}</span>
+                          </span>
+                          <span className="font-medium tabular">{formatRupiah(o.cost)}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                {activeQuote?.status === "fallback" ? (
+                  <div className="mt-4 rounded-md bg-muted/60 p-3 text-[13px]">
+                    <p>{activeQuote.message ?? "Tarif otomatis belum tersedia untuk tujuan ini."} Kamu tetap bisa membuat pesanan; bengkel mengisi ongkir sebelum kamu membayar.</p>
+                    {waOngkirLink ? (
+                      <a href={waOngkirLink} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline">
+                        <MessageCircleIcon aria-hidden className="size-4" />
+                        Tanya ongkir via WA
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </FieldGroup>
           ) : null}
@@ -180,14 +273,14 @@ export function CheckoutForm() {
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Ongkir</dt>
-              <dd className={cn("text-right", fulfillment === "SHIP" ? "text-muted-foreground" : "font-medium tabular")}>
-                {fulfillment === "SHIP" ? "Diisi bengkel" : formatRupiah(0)}
+              <dd className={cn("text-right", shippingCost === null ? "text-muted-foreground" : "font-medium tabular")}>
+                {shippingCost === null ? "Diisi bengkel" : formatRupiah(shippingCost)}
               </dd>
             </div>
           </dl>
           <div className="flex items-baseline justify-between gap-4 border-t px-5 py-4">
-            <span className="font-semibold">{fulfillment === "SHIP" ? "Total sebelum ongkir" : "Total bayar"}</span>
-            <span className="text-[20px] font-semibold tabular">{formatRupiah(subtotal)}</span>
+            <span className="font-semibold">{shippingCost === null ? "Total sebelum ongkir" : "Total bayar"}</span>
+            <span className="text-[20px] font-semibold tabular">{formatRupiah(subtotal + (shippingCost ?? 0))}</span>
           </div>
           <div className="border-t px-5 py-4">
             <Button type="submit" size="lg" disabled={isSubmitting || blocked || itemCount === 0} className="h-11 w-full text-[15px]">
@@ -241,4 +334,8 @@ function FulfillmentOption({
       </span>
     </label>
   );
+}
+
+function optionKey(o: OngkirOption): string {
+  return `${o.courier}|${o.service}`;
 }

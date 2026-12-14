@@ -99,6 +99,9 @@ export function WoStatusActions({
 const WA_TITLE: Partial<Record<WaTemplateKey, string>> = {
   vehicle_received: "WA mobil diterima",
   estimate_ready: "WA estimasi siap",
+  ready_for_pickup: "WA siap diambil",
+  payment_received: "WA pembayaran diterima",
+  payment_rejected: "WA bukti ditolak",
 };
 
 export function WoShareActions({ workOrderId, token, waKeys }: { workOrderId: string; token: string; waKeys: WaTemplateKey[] }) {

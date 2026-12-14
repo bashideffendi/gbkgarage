@@ -119,7 +119,7 @@ export async function getInvoice(user: AuthUser, id: string) {
 }
 export type InvoiceDetail = NonNullable<Awaited<ReturnType<typeof getInvoice>>>;
 
-async function proofKeyMap(ids: string[]) {
+export async function proofKeyMap(ids: string[]) {
   if (ids.length === 0) return new Map<string, { full: string; thumb: string }>();
   const rows = await db.media.findMany({ where: { id: { in: ids }, confirmedAt: { not: null } }, select: { id: true, key: true } });
   return new Map(rows.map((r) => [r.id, { full: r.key, thumb: thumbKeyOf(r.key) }]));
@@ -128,10 +128,13 @@ async function proofKeyMap(ids: string[]) {
 /** Nota aktif (bukan VOID) untuk WO tertentu, ringkas untuk detail WO. */
 export async function getWoInvoice(user: AuthUser, workOrderId: string) {
   if (!can(user.role, "invoice.read")) return null;
-  return db.invoice.findFirst({
+  const inv = await db.invoice.findFirst({
     where: { workOrderId, status: { not: "VOID" } },
-    select: { id: true, code: true, status: true, total: true, paidTotal: true },
+    select: { id: true, code: true, status: true, total: true, paidTotal: true, _count: { select: { payments: { where: { status: "REJECTED" } } } } },
   });
+  if (!inv) return null;
+  const { _count, ...rest } = inv;
+  return { ...rest, hasRejected: _count.payments > 0 };
 }
 
 /** Antrean verifikasi bukti bayar. */
@@ -148,7 +151,9 @@ export async function listPendingProofs(user: AuthUser) {
       payerName: true,
       createdAt: true,
       proofMediaId: true,
-      invoice: { select: { id: true, code: true, total: true, paidTotal: true, customer: { select: { name: true } }, workOrder: { select: { vehicle: { select: { plate: true } } } } } },
+      invoice: {
+        select: { id: true, code: true, total: true, paidTotal: true, customer: { select: { name: true } }, workOrder: { select: { vehicle: { select: { plate: true } } } }, order: { select: { id: true, code: true } } },
+      },
     },
   });
   const keys = await proofKeyMap(rows.flatMap((r) => (r.proofMediaId ? [r.proofMediaId] : [])));

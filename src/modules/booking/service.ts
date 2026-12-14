@@ -251,3 +251,27 @@ export function buildIcs(opts: {
   ];
   return `${lines.join("\r\n")}\r\n`;
 }
+
+const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+/** Jam tutup hari ini ("16.00"), atau null kalau hari ini tutup. */
+export function closingTimeOn(schedule: Schedule, dateKey: string): string | null {
+  const day = schedule.days[weekdayOf(dateKey)];
+  return day?.open && day.close ? day.close.replace(":", ".") : null;
+}
+
+/** Ringkasan jam buka, mis. "Senin–Jumat 08.00–16.00, Sabtu 08.00–14.00". Hari berurutan dengan jam sama digabung. */
+export function openingHoursText(schedule: Schedule): string {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const groups: Array<{ from: number; to: number; hours: string }> = [];
+  for (const d of order) {
+    const day = schedule.days[d];
+    if (!day?.open || !day.close) continue;
+    const hours = `${day.open.replace(":", ".")}–${day.close.replace(":", ".")}`;
+    const last = groups[groups.length - 1];
+    if (last && last.hours === hours && order.indexOf(d) === order.indexOf(last.to) + 1) last.to = d;
+    else groups.push({ from: d, to: d, hours });
+  }
+  if (groups.length === 0) return "sedang tutup";
+  return groups.map((g) => `${DAY_NAMES[g.from]}${g.from !== g.to ? `–${DAY_NAMES[g.to]}` : ""} ${g.hours}`).join(", ");
+}

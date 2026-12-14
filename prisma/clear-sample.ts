@@ -34,6 +34,16 @@ async function main() {
     const sampleProducts = { productId: sample };
     const orderItems = await tx.orderItem.deleteMany({ where: { OR: [{ productId: sample }, { order: { customerId: sample } }] } });
     const orders = await tx.order.deleteMany({ where: { OR: [{ customerId: sample }, { items: { none: {} } }] } });
+    // Pembelian dari supplier contoh atau berisi produk contoh (+kas keluarnya), opname yang memuat produk contoh.
+    const samplePurchases = await tx.purchase.findMany({ where: { OR: [{ supplierId: sample }, { items: { some: { productId: sample } } }] }, select: { id: true } });
+    const purchaseIds = samplePurchases.map((p) => p.id);
+    await tx.cashEntry.deleteMany({ where: { kind: "PURCHASE", refId: { in: purchaseIds } } });
+    const purchases = await tx.purchase.deleteMany({ where: { id: { in: purchaseIds } } });
+    await tx.stockOpnameItem.deleteMany({ where: sampleProducts });
+    await tx.stockOpname.deleteMany({ where: { items: { none: {} } } });
+    await tx.supplier.deleteMany({ where: { id: sample, purchases: { none: {} } } });
+    await tx.ongkirCache.deleteMany({});
+    await tx.media.updateMany({ where: { ownerType: "order", ownerId: { notIn: (await tx.order.findMany({ select: { id: true } })).map((o) => o.id) } }, data: { confirmedAt: null, ownerId: null, ownerType: null } });
     await tx.stockReservation.deleteMany({ where: sampleProducts });
     await tx.stockMovement.deleteMany({ where: sampleProducts });
     const products = await tx.product.deleteMany({ where: { id: sample } });
@@ -47,7 +57,7 @@ async function main() {
     const services = await tx.serviceItem.deleteMany({ where: { id: sample } });
     // Rekening contoh dihapus kalau sudah tidak dipakai. "Kas Tunai" (smp_acc_kas) sengaja dipertahankan: kasir butuh akun tunai.
     await tx.cashAccount.deleteMany({ where: { id: sample, NOT: { id: "smp_acc_kas" }, entries: { none: {} } } });
-    return { invoices: invoices.count, cashEntries: cash.count, workOrders: workOrders.count, bookings: bookings.count, orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
+    return { purchases: purchases.count, invoices: invoices.count, cashEntries: cash.count, workOrders: workOrders.count, bookings: bookings.count, orders: orders.count, orderItems: orderItems.count, products: products.count, vehicles: vehicles.count, customers: customers.count, users: users.count, services: services.count };
   });
   console.log("Data contoh dihapus:", result);
 }

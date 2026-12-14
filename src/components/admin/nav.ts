@@ -1,4 +1,4 @@
-import { BadgeCheckIcon, CalendarDaysIcon, HardHatIcon, LayoutDashboardIcon, PackageIcon, ReceiptIcon, ScrollTextIcon, ShoppingCartIcon, WrenchIcon, type LucideIcon } from "lucide-react";
+import { BadgeCheckIcon, BoxesIcon, CalendarDaysIcon, FactoryIcon, HardHatIcon, LayoutDashboardIcon, PackageIcon, ReceiptIcon, ScrollTextIcon, ShoppingBagIcon, ShoppingCartIcon, TruckIcon, WrenchIcon, type LucideIcon } from "lucide-react";
 import { can, type Permission, type Role } from "@/lib/rbac";
 
 // Menu dashboard. Item baru ditambahkan saat fiturnya dibangun (lihat fase di SPEC 14),
@@ -21,7 +21,11 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/kasir", label: "Kasir", icon: ShoppingCartIcon, permission: "counter.sell", keywords: ["jual", "pos", "barcode", "penjualan"] },
   { href: "/admin/nota", label: "Nota", icon: ReceiptIcon, permission: "invoice.read", keywords: ["invoice", "tagihan", "piutang", "cetak"] },
   { href: "/admin/pembayaran", label: "Pembayaran", icon: BadgeCheckIcon, permission: "payment.write", keywords: ["bukti bayar", "transfer", "qris", "verifikasi"] },
-  { href: "/admin/katalog", label: "Katalog", icon: PackageIcon, permission: "catalog.write", keywords: ["jasa", "part", "produk", "stok", "harga"] },
+  { href: "/admin/pesanan", label: "Pesanan", icon: ShoppingBagIcon, permission: "order.manage", keywords: ["toko", "order", "ongkir", "resi", "kirim"] },
+  { href: "/admin/katalog", label: "Katalog", icon: PackageIcon, permission: "catalog.write", keywords: ["jasa", "part", "produk", "harga"] },
+  { href: "/admin/stok", label: "Stok", icon: BoxesIcon, permission: "stock.read", keywords: ["mutasi", "opname", "reservasi", "minimum"] },
+  { href: "/admin/pembelian", label: "Pembelian", icon: TruckIcon, permission: "purchase.manage", keywords: ["beli", "restock", "harga modal"] },
+  { href: "/admin/supplier", label: "Supplier", icon: FactoryIcon, permission: "purchase.manage", keywords: ["pemasok", "distributor"] },
   { href: "/admin/audit", label: "Audit log", icon: ScrollTextIcon, permission: "audit.read", keywords: ["riwayat", "aktivitas"] },
 ];
 

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { submitPaymentProof } from "@/modules/invoice/actions";
 
 /** Unggah bukti transfer/QRIS dari /s/ (SPEC 7.3). Foto dikompres ke WebP di browser sebelum diunggah. */
-export function ProofForm({ token, invoiceId, maxAmount }: { token: string; invoiceId: string; maxAmount: number }) {
+export function ProofForm({ token, invoiceId, maxAmount, portal = "s" }: { token: string; invoiceId: string; maxAmount: number; portal?: "s" | "o" }) {
   const router = useRouter();
   const [method, setMethod] = useState<"TRANSFER" | "QRIS">("TRANSFER");
   const [amount, setAmount] = useState(String(maxAmount));
@@ -32,7 +32,7 @@ export function ProofForm({ token, invoiceId, maxAmount }: { token: string; invo
     setPreview(URL.createObjectURL(file));
     setMediaId(null);
     try {
-      setMediaId(await uploadPhoto(file, { kind: "PROOF", token }));
+      setMediaId(await uploadPhoto(file, { kind: "PROOF", token, portal }));
       setErrors((e) => ({ ...e, mediaId: undefined }));
     } catch (error) {
       setPreview(null);
@@ -49,7 +49,7 @@ export function ProofForm({ token, invoiceId, maxAmount }: { token: string; invo
       return;
     }
     start(async () => {
-      const res = await submitPaymentProof({ token, invoiceId, mediaId, method, amount, payerName, website });
+      const res = await submitPaymentProof({ portal, token, invoiceId, mediaId, method, amount, payerName, website });
       if (!res.ok) {
         setErrors(Object.fromEntries(Object.entries(res.fieldErrors ?? {}).map(([k, v]) => [k, v?.[0]])));
         toast.error(res.error);
@@ -118,8 +118,8 @@ export function ProofForm({ token, invoiceId, maxAmount }: { token: string; invo
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="proof-amount">Jumlah yang dibayar</Label>
-          <Input id="proof-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={!!errors.amount} className="h-11 tabular" />
-          <p className="text-[12px] text-muted-foreground">Sisa tagihan {formatRupiah(maxAmount)}</p>
+          <Input id="proof-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} readOnly={portal === "o"} aria-invalid={!!errors.amount} className="h-11 tabular" />
+          <p className="text-[12px] text-muted-foreground">{portal === "o" ? "Pesanan dibayar penuh sekali." : `Sisa tagihan ${formatRupiah(maxAmount)}`}</p>
           {errors.amount ? <p className="text-[13px] text-destructive">{errors.amount}</p> : null}
         </div>
         <div className="space-y-1.5">

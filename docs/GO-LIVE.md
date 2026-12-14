@@ -37,6 +37,13 @@ Catatan:
 
 > Impor dilakukan **setelah** langkah 4 kalau SKU asli sama dengan SKU contoh. Kalau tidak, urutannya bebas.
 
+## 3b. Toko online: ongkir dan supplier
+
+- [ ] Ongkir otomatis: isi `ONGKIR_PROVIDER=rajaongkir`, `ONGKIR_API_KEY`, `ONGKIR_ORIGIN_ID` (id kecamatan Kartasura di RajaOngkir) dan `ONGKIR_COURIERS` di variabel Railway. Tanpa itu, checkout tetap jalan dan pelanggan diarahkan ke "Tanya ongkir via WA"; ongkir diisi dari **Pesanan**.
+- [ ] Coba satu pesanan "Kirim ke alamat": cek ongkir harus menampilkan tarif. Kalau kosong, periksa log server `[ongkir]`.
+- [ ] Ganti supplier contoh dengan supplier asli di **Supplier** (supplier contoh tanpa pembelian ikut terhapus di langkah 4).
+- [ ] Mulai mencatat restock di **Pembelian** supaya harga modal rata-rata akurat. Opname pertama disarankan setelah impor stok awal.
+
 ## 4. Hapus data contoh
 
 Jalankan dari komputer yang terhubung ke database produksi (`DATABASE_URL` mengarah ke Railway):

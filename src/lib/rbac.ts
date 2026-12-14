@@ -49,6 +49,16 @@ export const PERMISSIONS = {
   "counter.sell": OWNER_ADMIN,
   /** Impor stok awal dari CSV. */
   "stock.import": OWNER_ONLY,
+  /** Pesanan toko: isi ongkir, proses, kirim, batalkan sebelum lunas. */
+  "order.manage": OWNER_ADMIN,
+  /** Stok: lihat mutasi dan reservasi aktif. */
+  "stock.read": OWNER_ADMIN,
+  /** Opname: mulai, hitung, ajukan selisih. */
+  "stock.opname": OWNER_ADMIN,
+  /** Opname: setujui selisih menjadi mutasi stok. */
+  "opname.approve": OWNER_ONLY,
+  /** Supplier & pembelian stok (berisi harga modal, T11). */
+  "purchase.manage": OWNER_ONLY,
   "settings.business": OWNER_ADMIN,
   "settings.sensitive": OWNER_ONLY,
   "users.manage": OWNER_ONLY,

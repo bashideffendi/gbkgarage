@@ -24,6 +24,14 @@ export async function GET(request: Request, { params }: Props) {
     return json(await getWoVersion(wo.id));
   }
 
+  if (scope === "o") {
+    const token = url.searchParams.get("t") ?? "";
+    if (!isTokenShape(token)) return json(null, 404);
+    const order = await db.order.findUnique({ where: { token }, select: { updatedAt: true, invoice: { select: { updatedAt: true } } } });
+    if (!order) return json(null, 404);
+    return json(`${order.updatedAt.getTime()}:${order.invoice?.updatedAt.getTime() ?? 0}`);
+  }
+
   const user = await getCurrentUser();
   if (!user) return json(null, 401);
   if (scope === "board") return json(await getBoardVersion(user));

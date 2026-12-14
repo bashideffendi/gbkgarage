@@ -247,3 +247,83 @@ for (const size of SIZES) {
     await ctx.close();
   });
 }
+
+// F4: checkout dengan cek ongkir, /o/, admin pesanan, stok, pembelian, opname.
+for (const size of SIZES) {
+  test(`screenshot toko ${size.name}px`, async ({ page, browser }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const shot = (label: string, p = page) => p.screenshot({ path: `test-results/screens/${size.name}-${label}.png`, fullPage: true });
+    const noHScroll = async (p = page) => expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+
+    const ctx = await browser.newContext(size.width < 768 ? { ...devices["Pixel 7"], viewport: { width: 360, height: 800 } } : { viewport: { width: size.width, height: size.height } });
+    const cp = await ctx.newPage();
+    await cp.goto("/toko");
+    await cp.evaluate(() =>
+      localStorage.setItem(
+        "gbk.cart.v1",
+        JSON.stringify([
+          { productId: "smp_prd_filter-oli", qty: 1 },
+          { productId: "smp_prd_oli-mesin-0w20-1l", qty: 3 },
+        ]),
+      ),
+    );
+    await cp.goto("/checkout");
+    await cp.getByLabel("Nama").fill("Dewi Screenshot");
+    await cp.getByLabel("Nomor HP (WhatsApp)").fill("0813-1111-2222");
+    await cp.getByText("Kirim ke alamat").click();
+    await cp.getByLabel("Alamat lengkap").fill("Jl. Slamet Riyadi No. 10, RT 2 RW 3, Kelurahan Penumping");
+    await cp.getByLabel("Kecamatan, kota/kabupaten").fill("Laweyan, Surakarta");
+    await cp.getByLabel("Kode pos").fill("57141");
+    await cp.getByRole("button", { name: "Cek ongkir" }).click();
+    await expect(cp.getByRole("radiogroup", { name: "Pilihan kurir" })).toBeVisible();
+    await noHScroll(cp);
+    await shot("publik-checkout-ongkir", cp);
+    await cp.waitForTimeout(3_100);
+    await cp.getByRole("button", { name: "Buat pesanan" }).click();
+    await expect(cp).toHaveURL(/\/o\//);
+    await noHScroll(cp);
+    await shot("portal-pesanan-bayar", cp);
+    const orderToken = new URL(cp.url()).pathname.split("/").pop()!;
+    await ctx.close();
+
+    const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL_TEST! }) });
+    const order = await db.order.findUniqueOrThrow({ where: { token: orderToken }, select: { id: true } });
+    await db.stockOpname.updateMany({ where: { status: { in: ["OPEN", "SUBMITTED"] } }, data: { status: "CANCELLED" } });
+    await db.$disconnect();
+
+    await login(page, "ADMIN");
+    await page.goto("/admin/pesanan?f=semua");
+    await noHScroll();
+    await shot("admin-pesanan");
+    await page.goto(`/admin/pesanan/${order.id}`);
+    await noHScroll();
+    await shot("admin-pesanan-detail");
+    await page.goto("/admin/stok");
+    await noHScroll();
+    await shot("admin-stok");
+    await page.goto("/admin/stok?t=mutasi");
+    await shot("admin-stok-mutasi");
+    await page.goto("/admin/stok?t=opname");
+    await page.getByRole("button", { name: "Mulai opname" }).click();
+    await expect(page).toHaveURL(/\/admin\/stok\/opname\//);
+    await noHScroll();
+    await shot("admin-opname");
+    await page.getByRole("button", { name: /Filter oli/ }).first().click();
+    await shot("admin-opname-hitung");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Batalkan opname" }).click();
+    await page.context().clearCookies();
+
+    await login(page, "OWNER");
+    await page.goto("/admin/pembelian/baru");
+    await page.getByLabel("Cari part").fill("oli");
+    await page.getByRole("option").first().click();
+    await page.getByLabel("Cari part").fill("filter");
+    await page.getByRole("option").first().click();
+    await noHScroll();
+    await shot("admin-pembelian-baru");
+    await page.goto("/admin/supplier");
+    await shot("admin-supplier");
+  });
+}

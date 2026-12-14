@@ -34,6 +34,36 @@ export const WA_TEMPLATES = {
     vars: ["nama", "plat", "jumlah_item", "total", "link"],
     text: "Hasil pemeriksaan {plat} sudah ada: {jumlah_item} pekerjaan disarankan, estimasi {total}. Cek fotonya dan pilih pekerjaan yang disetujui di {link}. Pekerjaan tambahan baru dikerjakan setelah disetujui.",
   },
+  ready_for_pickup: {
+    label: "Mobil siap diambil",
+    vars: ["nama", "plat", "total", "link", "jam_tutup"],
+    text: "Servis {plat} sudah selesai dan mobil bisa diambil. Tagihan {total}. Rincian nota dan cara bayar: {link}. Hari ini buka sampai {jam_tutup}.",
+  },
+  payment_received: {
+    label: "Pembayaran diterima",
+    vars: ["nama", "nomor_nota", "jumlah", "link"],
+    text: "Pembayaran {nomor_nota} sebesar {jumlah} sudah diterima. Terima kasih. Nota: {link}",
+  },
+  payment_rejected: {
+    label: "Bukti bayar ditolak",
+    vars: ["nama", "nomor", "alasan", "link"],
+    text: "Bukti bayar untuk {nomor} belum bisa diterima: {alasan}. Silakan unggah ulang di {link} atau balas pesan ini.",
+  },
+  order_payment_ready: {
+    label: "Ongkir & total pesanan",
+    vars: ["nama", "nomor_pesanan", "total", "batas_bayar", "link"],
+    text: "Halo {nama}, total pesanan {nomor_pesanan} termasuk ongkir {total}. Cara bayar dan unggah bukti di {link} sebelum {batas_bayar}.",
+  },
+  order_shipped: {
+    label: "Pesanan dikirim",
+    vars: ["nama", "nomor_pesanan", "kurir", "resi", "link"],
+    text: "Pesanan {nomor_pesanan} sudah dikirim lewat {kurir}, nomor resi {resi}. Status pesanan: {link}",
+  },
+  order_ready_pickup: {
+    label: "Pesanan siap diambil",
+    vars: ["nama", "nomor_pesanan", "jam_buka", "link"],
+    text: "Pesanan {nomor_pesanan} sudah siap diambil di GBK Garage. Jam buka: {jam_buka}. Detail: {link}",
+  },
 } as const satisfies Record<string, { label: string; vars: readonly string[]; text: string }>;
 
 export type WaTemplateKey = keyof typeof WA_TEMPLATES;

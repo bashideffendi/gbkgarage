@@ -57,6 +57,8 @@ export default defineConfig({
       // Foto e2e disimpan di disk lokal (tanpa bucket), lihat DECISIONS D42.
       STORAGE_DRIVER: "local",
       LOCAL_STORAGE_DIR: ".data/e2e-media",
+      // Tarif ongkir tiruan yang stabil (lib/ongkir mockRates), tanpa API eksternal.
+      ONGKIR_PROVIDER: "mock",
     },
   },
 });

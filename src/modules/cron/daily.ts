@@ -1,3 +1,4 @@
+import { voidInvoiceTx } from "@/modules/invoice/store";
 import { Prisma } from "@/generated/prisma/client";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
@@ -32,9 +33,14 @@ async function expireOrders(now: Date): Promise<number> {
   for (const order of due) {
     await db.$transaction(async (tx) => {
       // updateMany dengan syarat status supaya aman bila dua run berjalan bersamaan.
-      const res = await tx.order.updateMany({ where: { id: order.id, status: "AWAITING_PAYMENT" }, data: { status: "EXPIRED" } });
+      const res = await tx.order.updateMany({ where: { id: order.id, status: "AWAITING_PAYMENT" }, data: { status: "EXPIRED", closedAt: now } });
       if (res.count === 0) return;
       await release(tx, "ORDER", order.id);
+      // Nota pesanan yang belum dibayar ikut dibatalkan supaya tidak tercatat sebagai piutang.
+      const fresh = await tx.order.findUniqueOrThrow({ where: { id: order.id }, select: { invoice: { select: { id: true, status: true, paidTotal: true } } } });
+      if (fresh.invoice && fresh.invoice.status === "UNPAID" && fresh.invoice.paidTotal === 0) {
+        await voidInvoiceTx(tx, { invoiceId: fresh.invoice.id, reason: "Pesanan kedaluwarsa", returnStock: false, actorId: null, now });
+      }
       await audit(tx, { actorId: null, action: "order.expire", entity: "order", entityId: order.id, diff: { code: order.code } });
       count++;
     });
@@ -44,6 +50,7 @@ async function expireOrders(now: Date): Promise<number> {
 
 async function cleanup(now: Date): Promise<{ rateLimitsDeleted: number; orphanMediaDeleted: number }> {
   const { count: rateLimitsDeleted } = await db.rateLimit.deleteMany({ where: { expiresAt: { lt: now } } });
+  await db.ongkirCache.deleteMany({ where: { expiresAt: { lt: now } } });
   const cutoff = new Date(now.getTime() - MEDIA_ORPHAN_HOURS * 3600_000);
   const orphans = await db.media.findMany({ where: { confirmedAt: null, createdAt: { lt: cutoff } }, select: { id: true, key: true }, take: 200 });
   let orphanMediaDeleted = 0;

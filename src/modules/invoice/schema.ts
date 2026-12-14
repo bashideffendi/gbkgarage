@@ -86,6 +86,8 @@ export const finishWoSchema = z.object({ workOrderId: id, unpaid: z.boolean().de
 
 /** Bukti bayar dari /s/ (publik). */
 export const proofSchema = z.object({
+  /** "s" = link servis (/s/), "o" = link pesanan toko (/o/). */
+  portal: z.enum(["s", "o"]).default("s"),
   token: z.string().min(10).max(100),
   invoiceId: id,
   mediaId: id,

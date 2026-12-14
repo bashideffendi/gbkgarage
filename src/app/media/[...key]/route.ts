@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { presignDownload } from "@/lib/storage";
 import { isTokenExpired, isTokenShape } from "@/lib/token";
 import { PUBLIC_MEDIA_KINDS } from "@/modules/media/service";
+import { isOrderLinkActive } from "@/modules/order/service";
 
 // Tampilkan foto: redirect ke presigned GET (SPEC 10.3 langkah 4).
 // Foto inspeksi hanya untuk tim yang masuk, atau pelanggan dengan token WO yang masih berlaku (?t=).
@@ -27,6 +28,13 @@ export async function GET(request: Request, { params }: Props) {
     if (isTokenShape(token)) {
       const wo = await db.workOrder.findUnique({ where: { id: media.ownerId }, select: { token: true, tokenExpiresAt: true } });
       allowed = !!wo && wo.token === token && !isTokenExpired(wo.tokenExpiresAt);
+    }
+  }
+  if (!allowed && media.ownerType === "order" && media.ownerId) {
+    const token = new URL(request.url).searchParams.get("t") ?? "";
+    if (isTokenShape(token)) {
+      const order = await db.order.findUnique({ where: { id: media.ownerId }, select: { token: true, closedAt: true } });
+      allowed = !!order && order.token === token && isOrderLinkActive(order);
     }
   }
   if (!allowed) return new NextResponse(null, { status: 404 });

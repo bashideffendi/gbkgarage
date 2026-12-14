@@ -105,7 +105,7 @@ export function FinishWoButtons({ workOrderId, paid, canUnpaid }: { workOrderId:
   );
 }
 
-export type DraftItem = { id: string; kind: "LABOR" | "PART"; description: string; qty: number; unitPrice: number; discount: number; unitCostSnapshot: number | null };
+export type DraftItem = { id: string; kind: "LABOR" | "PART" | "SHIPPING"; description: string; qty: number; unitPrice: number; discount: number; unitCostSnapshot: number | null };
 
 /** Baris draf: ubah jumlah/harga/diskon, simpan saat keluar dari kolom. */
 export function DraftItemRow({ item }: { item: DraftItem }) {
@@ -122,7 +122,7 @@ export function DraftItemRow({ item }: { item: DraftItem }) {
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_64px_120px_110px_110px_auto]">
       <div className="col-span-2 min-w-0 sm:col-span-1">
         <p className="text-sm">{item.description}</p>
-        <p className="text-[12px] text-muted-foreground">{item.kind === "PART" ? "Part" : "Jasa"}</p>
+        <p className="text-[12px] text-muted-foreground">{item.kind === "PART" ? "Part" : item.kind === "SHIPPING" ? "Ongkir" : "Jasa"}</p>
       </div>
       <Input aria-label={`Jumlah ${item.description}`} inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} onBlur={save} className="tabular" />
       <Input aria-label={`Harga ${item.description}`} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} onBlur={save} className="tabular" />

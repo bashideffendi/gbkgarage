@@ -9,6 +9,8 @@ import {
   canMarkNoShow,
   canTransition,
   checkSlot,
+  closingTimeOn,
+  openingHoursText,
   customerCancelDeadline,
   daySlotTimes,
   isDateKey,
@@ -162,5 +164,15 @@ describe("tampilan", () => {
     expect(ics).toContain("DESCRIPTION:Ganti oli\\, tune up");
     expect(ics).toContain("LOCATION:Jl. Contoh\\; Kartasura");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+  });
+});
+
+describe("jam buka untuk pesan WA", () => {
+  it("jam tutup hari ini dan ringkasan jam buka", () => {
+    expect(closingTimeOn(schedule, MONDAY)).toBe("16.00");
+    expect(closingTimeOn(schedule, SUNDAY)).toBeNull();
+    expect(openingHoursText(schedule)).toBe("Senin–Sabtu 08.00–16.00");
+    const days = schedule.days.map((d, i) => (i === 6 ? { ...d, close: "14:00" } : d));
+    expect(openingHoursText({ ...schedule, days })).toBe("Senin–Jumat 08.00–16.00, Sabtu 08.00–14.00");
   });
 });

@@ -171,6 +171,15 @@ enum InvoiceStatus {
 enum InvoiceItemKind {
   LABOR
   PART
+  /// Ongkir pesanan toko: tidak dihitung untuk poin.
+  SHIPPING
+}
+
+enum OpnameStatus {
+  OPEN
+  SUBMITTED
+  APPROVED
+  CANCELLED
 }
 
 enum PaymentMethod {
@@ -724,6 +733,8 @@ model Product {
   reservations StockReservation[]
   orderItems   OrderItem[]
   invoiceItems InvoiceItem[]
+  purchaseItems PurchaseItem[]
+  opnameItems  StockOpnameItem[]
 
   @@index([categoryId])
   @@index([active, showInStore])
@@ -795,6 +806,8 @@ model Order {
   /// Waktu pesanan selesai/batal/kedaluwarsa. Link /o/ berlaku sampai 30 hari setelahnya.
   closedAt       DateTime?
   notes          String?
+  /// Alasan bukti bayar terakhir ditolak, tampil di /o/.
+  rejectReason   String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
@@ -917,8 +930,9 @@ model CashAccount {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
-  entries  CashEntry[]
-  payments Payment[]
+  entries   CashEntry[]
+  payments  Payment[]
+  purchases Purchase[]
 
   @@map("cash_account")
 }
@@ -959,4 +973,94 @@ model PointEntry {
   @@index([customerId, at])
   @@index([invoiceId])
   @@map("point_entry")
+}
+
+// ── Inventaris: supplier, pembelian 🔒, opname ──
+
+model Supplier {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String?
+  address   String?
+  notes     String?
+  active    Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  purchases Purchase[]
+
+  @@map("supplier")
+}
+
+/// 🔒 Pembelian stok (OWNER). Bukan pengeluaran: menambah persediaan + kas keluar PURCHASE.
+model Purchase {
+  id             String         @id @default(cuid())
+  code           String         @unique
+  supplierId     String
+  supplier       Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  date           DateTime
+  total          Int
+  accountId      String?
+  account        CashAccount?   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  paidAt         DateTime?
+  note           String?
+  invoiceMediaId String?
+  createdById    String?
+  createdAt      DateTime       @default(now())
+  items          PurchaseItem[]
+
+  @@index([date])
+  @@map("purchase")
+}
+
+model PurchaseItem {
+  id         String   @id @default(cuid())
+  purchaseId String
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  qty        Int
+  /// 🔒
+  unitCost   Int
+
+  @@index([purchaseId])
+  @@map("purchase_item")
+}
+
+model StockOpname {
+  id           String            @id @default(cuid())
+  code         String            @unique
+  status       OpnameStatus      @default(OPEN)
+  note         String?
+  startedAt    DateTime          @default(now())
+  submittedAt  DateTime?
+  finishedAt   DateTime?
+  actorId      String
+  approvedById String?
+  items        StockOpnameItem[]
+
+  @@index([status])
+  @@map("stock_opname")
+}
+
+model StockOpnameItem {
+  id         String      @id @default(cuid())
+  opnameId   String
+  opname     StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  systemQty  Int
+  countedQty Int?
+  countedAt  DateTime?
+
+  @@unique([opnameId, productId])
+  @@map("stock_opname_item")
+}
+
+model OngkirCache {
+  /// "<tujuan>:<kelompok berat kg>"
+  key       String   @id
+  payload   Json
+  expiresAt DateTime
+
+  @@map("ongkir_cache")
 }

@@ -2,6 +2,23 @@
 
 Keputusan teknis yang menyimpang dari SPEC, atau yang tidak tertulis di SPEC. Yang terbaru ditulis di atas.
 
+## F4 selesai: toko & inventaris (14 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D64 | **Penyedia ongkir lewat `ONGKIR_PROVIDER`**: `rajaongkir` (Komerce, butuh `ONGKIR_API_KEY` + `ONGKIR_ORIGIN_ID`) atau `mock` (tarif tiruan stabil, dipakai e2e). Kosong = cek ongkir mati dan checkout langsung menawarkan "Tanya ongkir via WA". Integrasi RajaOngkir belum diuji ke API sungguhan (jaringan sandbox tidak mengizinkan). | [T5] belum dijawab; kode penyedia terisolasi di `lib/ongkir.ts`. |
+| D65 | **Tarif yang dipilih pelanggan dicek ulang di server** (`getOngkirQuote` + `pickOption`, dari cache 24 jam). Kalau tidak cocok, pesanan ditolak dengan "Tekan Cek ongkir lagi". Pelanggan boleh melewati cek ongkir; admin mengisi ongkir sebelum pelanggan membayar. | Harga dari browser tidak pernah dipercaya. |
+| D66 | **Setiap pesanan punya satu nota `ORDER` yang langsung terbit (UNPAID)** begitu total diketahui: saat checkout (ambil di bengkel / ongkir dari cek ongkir) atau saat admin mengisi ongkir. Ongkir menjadi baris nota jenis baru `SHIPPING`, tidak mendapat poin. Mengubah ongkir mem-void nota lama (selama belum ada pembayaran) dan menerbitkan nota baru. | Bukti bayar, verifikasi, kas, dan poin memakai alur nota F3 tanpa duplikasi (SPEC 5: snapshot harga modal ada di nota pesanan). |
+| D67 | **Pesanan toko dibayar penuh sekali** lewat bukti bayar di `/o/`. Saat bukti dikirim: status `PAYMENT_REVIEW` dan reservasi tidak kedaluwarsa. Ditolak: kembali `AWAITING_PAYMENT`, batas bayar baru 24 jam, reservasi diperbarui (dipesan ulang kalau sempat kedaluwarsa), alasan tampil di `/o/`. Lunas: reservasi dikomit jadi `SALE`, status `PROCESSING`. | SPEC 6.7. Bayar sebagian membuat status pesanan ambigu. |
+| D68 | **Pembatalan pesanan**: sebelum lunas oleh ADMIN/OWNER (reservasi dilepas, nota di-void). Sesudah lunas hanya OWNER (nota di-void: uang dicatat REFUND, barang kembali ke stok). Pesanan yang sudah dikirim tidak bisa dibatalkan dari halaman pesanan. | Sama dengan izin void nota (OWNER). |
+| D69 | **Cron harian juga mem-void nota pesanan kedaluwarsa** yang belum dibayar dan mengisi `closedAt`, serta menghapus `OngkirCache` kedaluwarsa. | Nota kedaluwarsa tidak boleh terhitung piutang; link `/o/` berlaku 30 hari setelah ditutup. |
+| D70 | **Resi dinormalisasi** (huruf besar, tanpa spasi) lalu dicek panjangnya (5–40). Resi bisa diubah selama status `Dikirim`. | Resi sering disalin dengan spasi. |
+| D71 | **Pembelian stok bisa dicatat "belum dibayar"** (utang ke supplier) lalu ditandai lunas dari detail pembelian; kas keluar `PURCHASE` dicatat saat dibayar. Baris produk sama digabung dengan harga rata-rata tertimbang. | Bengkel sering mengambil barang dulu. Pembelian tetap bukan pengeluaran (aturan 11). |
+| D72 | **Opname memotret stok semua part aktif saat dimulai; yang diterapkan saat disetujui adalah selisih (hitung − potret)**, sehingga penjualan selama penghitungan tetap terhitung. Part yang tidak dihitung tidak berubah. Hanya satu opname aktif. Nomor `SO2612-0001`. | SPEC 6.5. Prefiks "SO" supaya tidak tertukar dengan angka 0 di font mono. |
+| D73 | **Blind count**: selama opname dihitung, ADMIN tidak melihat stok sistem; OWNER melihat selisih saat menyetujui dan bisa mengembalikan untuk dihitung ulang. | Hitungan tidak ikut-ikutan angka sistem. |
+| D74 | **Izin baru**: `order.manage` (OWNER, ADMIN), `stock.read` dan `stock.opname` (OWNER, ADMIN), `opname.approve` dan `purchase.manage` (OWNER). Harga modal per mutasi (`unitCost`) dibuang di server untuk selain OWNER. | Matriks SPEC 3, [T11]. |
+| D75 | **Supplier contoh** (`smp_sup_*`, 5 buah) ikut seed; pembelian contoh tidak di-seed. `db:clear-sample` menghapus pembelian (+kas) dari supplier/produk contoh, item opname produk contoh, dan seluruh cache ongkir. | Pembelian contoh akan mengubah harga modal produk contoh. |
+
 ## F3 selesai: nota & kasir (14 Des 2026)
 
 | # | Keputusan | Alasan |

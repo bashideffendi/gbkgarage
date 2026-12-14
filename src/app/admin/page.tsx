@@ -15,6 +15,7 @@ import { getTodaySummary } from "@/modules/crm/queries";
 import { countActiveByStatus } from "@/modules/workorder/queries";
 import { countLowStock } from "@/modules/catalog/queries";
 import { countPendingProofs } from "@/modules/invoice/queries";
+import { countOrdersNeedingAction } from "@/modules/order/queries";
 import { KANBAN_COLUMNS } from "@/modules/workorder/service";
 
 export const metadata: Metadata = { title: "Hari Ini" };
@@ -22,7 +23,7 @@ export const metadata: Metadata = { title: "Hari Ini" };
 export default async function TodayPage() {
   const user = await requireUser("/admin");
   const canManage = can(user.role, "booking.read");
-  const [summary, today, pending, remind, woCounts, proofs, lowStock] = await Promise.all([
+  const [summary, today, pending, remind, woCounts, proofs, lowStock, orders] = await Promise.all([
     getTodaySummary(user),
     listTodayBookings(user),
     canManage ? countPendingBookings(user) : Promise.resolve(0),
@@ -30,6 +31,7 @@ export default async function TodayPage() {
     countActiveByStatus(user),
     countPendingProofs(user),
     countLowStock(user),
+    can(user.role, "order.manage") ? countOrdersNeedingAction() : Promise.resolve(0),
   ]);
   const woColumns = KANBAN_COLUMNS.map((c) => ({ ...c, count: c.includes.reduce((n, s) => n + (woCounts.get(s) ?? 0), 0) }));
   const woTotal = woColumns.reduce((n, c) => n + c.count, 0);
@@ -51,7 +53,8 @@ export default async function TodayPage() {
           />
         ) : null}
         {can(user.role, "payment.write") ? <Stat label="Bukti bayar menunggu" value={proofs} href="/admin/pembayaran" tone={proofs > 0 ? "attention" : undefined} /> : null}
-        {can(user.role, "catalog.write") && lowStock > 0 ? <Stat label="Stok di bawah minimum" value={lowStock} href="/admin/katalog?tab=produk" tone="attention" /> : null}
+        {can(user.role, "order.manage") ? <Stat label="Pesanan perlu diproses" value={orders} href="/admin/pesanan" tone={orders > 0 ? "attention" : undefined} /> : null}
+        {can(user.role, "catalog.write") && lowStock > 0 ? <Stat label="Stok di bawah minimum" value={lowStock} href={can(user.role, "stock.read") ? "/admin/stok" : "/admin/katalog?tab=produk"} tone="attention" /> : null}
         {summary ? <Stat label="Pelanggan" value={summary.customers} /> : null}
         {summary && !remind ? <Stat label="Kendaraan" value={summary.vehicles} /> : null}
       </div>

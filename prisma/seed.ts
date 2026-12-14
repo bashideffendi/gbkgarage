@@ -134,6 +134,20 @@ async function main() {
   }
   console.log(`Produk contoh: ${sampleProducts.length} (baru ${createdProducts})`);
 
+  // Supplier contoh (F4). Nama fiktif; pembelian dicatat sendiri dari /admin/pembelian.
+  const sampleSuppliers = [
+    { slug: "sumber-part", name: "Sumber Part Solo (contoh)", phone: "6281200000101", address: "Jl. Contoh No. 1, Surakarta" },
+    { slug: "mitra-oli", name: "Mitra Oli Kartasura (contoh)", phone: "6281200000102", address: "Kartasura, Sukoharjo" },
+    { slug: "daihatsu-parts", name: "Distributor Part Daihatsu (contoh)", phone: "6281200000103", address: "Semarang" },
+    { slug: "aki-jaya", name: "Aki Jaya (contoh)", phone: "6281200000104", address: "Klaten" },
+    { slug: "online", name: "Toko Online Part (contoh)", phone: null, address: null },
+  ];
+  for (const sup of sampleSuppliers) {
+    const { slug, ...data } = sup;
+    await db.supplier.upsert({ where: { id: `smp_sup_${slug}` }, update: {}, create: { id: `smp_sup_${slug}`, ...data } });
+  }
+  console.log(`Supplier contoh: ${sampleSuppliers.length}`);
+
   const customers = buildSampleCustomers();
   for (const c of customers) {
     await db.customer.upsert({

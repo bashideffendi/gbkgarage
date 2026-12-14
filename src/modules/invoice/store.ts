@@ -3,7 +3,7 @@ import type { Tx } from "@/lib/db";
 import { nextDocNumber } from "@/lib/doc-number";
 import { UserFacingError } from "@/lib/errors";
 import type { Role } from "@/lib/rbac";
-import { adjustStock } from "@/lib/stock";
+import { adjustStock, commitReservations } from "@/lib/stock";
 import { pointsEarned } from "@/modules/loyalty/service";
 import { checkDiscountLimit, computeTotals, deriveStatus, stockDelta, type PaymentMethod } from "./service";
 
@@ -51,7 +51,7 @@ export async function recalcDraft(tx: Tx, invoiceId: string, role: Role, patch?:
  * - Kasir: semua part keluar sekarang (SALE).
  * - WO: part sudah keluar saat Siap diambil; hanya selisihnya yang dikeluarkan/dikembalikan.
  */
-export async function issueDraft(tx: Tx, invoiceId: string, actor: { id: string; role: Role }, now: Date) {
+export async function issueDraft(tx: Tx, invoiceId: string, actor: { id: string | null; role: Role }, now: Date) {
   const inv = await lockDraft(tx, invoiceId);
   const items = await tx.invoiceItem.findMany({ where: { invoiceId }, select: { id: true, kind: true, productId: true, qty: true } });
   if (items.length === 0) throw new UserFacingError("Nota masih kosong. Tambahkan jasa atau part.");
@@ -105,7 +105,9 @@ export async function issueDraft(tx: Tx, invoiceId: string, actor: { id: string;
 async function awardPoints(tx: Tx, invoiceId: string, now: Date) {
   const inv = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId }, select: { customerId: true, total: true } });
   if (!inv.customerId) return;
-  const earned = pointsEarned(inv.total);
+  // Ongkir tidak dihitung untuk poin (SPEC 6.8).
+  const shipping = await tx.invoiceItem.aggregate({ where: { invoiceId, kind: "SHIPPING" }, _sum: { unitPrice: true } });
+  const earned = pointsEarned(inv.total - (shipping._sum.unitPrice ?? 0));
   if (earned > 0) await tx.pointEntry.create({ data: { customerId: inv.customerId, delta: earned, reason: "EARN", invoiceId, at: now } });
 }
 
@@ -134,13 +136,29 @@ export async function acceptPayment(tx: Tx, input: { paymentId: string; invoiceI
   const inv = await tx.invoice.update({ where: { id: input.invoiceId }, data: { paidTotal: { increment: input.amount } }, select: { total: true, paidTotal: true } });
   const status = deriveStatus({ issued: true, voided: false, total: inv.total, paidTotal: inv.paidTotal });
   await tx.invoice.update({ where: { id: input.invoiceId }, data: { status, paidAt: status === "PAID" ? input.now : null } });
-  if (status === "PAID") await awardPoints(tx, input.invoiceId, input.now);
+  if (status === "PAID") {
+    await awardPoints(tx, input.invoiceId, input.now);
+    await settleOrder(tx, input.invoiceId, input.actorId, input.now);
+  }
   return status;
+}
+
+/** Pesanan toko lunas → stok dikomit (barang keluar) dan status Dikemas (SPEC 6.5, 6.7). */
+async function settleOrder(tx: Tx, invoiceId: string, actorId: string | null, now: Date) {
+  const order = await tx.order.findUnique({ where: { invoiceId }, select: { id: true, code: true, status: true } });
+  if (!order || (order.status !== "AWAITING_PAYMENT" && order.status !== "PAYMENT_REVIEW")) return;
+  // Reservasi yang sempat kedaluwarsa dipesan ulang dulu; kalau stok sudah habis, pembayaran ditolak dengan pesan jelas.
+  const expired = await tx.stockReservation.findMany({ where: { refType: "ORDER", refId: order.id, status: "ACTIVE", expiresAt: { lte: now } }, select: { id: true } });
+  if (expired.length > 0) await tx.stockReservation.updateMany({ where: { id: { in: expired.map((r) => r.id) } }, data: { expiresAt: null } });
+  const committed = await commitReservations(tx, { refType: "ORDER", refId: order.id, movementType: "SALE", actorId, note: order.code });
+  if (committed === 0) throw new UserFacingError(`Stok untuk ${order.code} sudah dilepas. Hubungi pelanggan sebelum menerima pembayaran.`);
+  await tx.order.update({ where: { id: order.id }, data: { status: "PROCESSING", rejectReason: null } });
+  void now;
 }
 
 export async function createDraft(
   tx: Tx,
-  input: { source: "WORKORDER" | "COUNTER"; workOrderId?: string; customerId?: string | null; actorId: string; now: Date },
+  input: { source: "WORKORDER" | "COUNTER" | "ORDER"; workOrderId?: string; customerId?: string | null; actorId: string | null; now: Date },
 ) {
   const code = await nextDocNumber(tx, "N", input.now);
   return tx.invoice.create({
@@ -150,7 +168,7 @@ export async function createDraft(
 }
 
 /** Void nota: poin dibalik, pembayaran diterima dicatat REFUND, bukti tertunda ditolak, part opsional kembali ke stok. */
-export async function voidInvoiceTx(tx: Tx, input: { invoiceId: string; reason: string; returnStock: boolean; actorId: string; now: Date }) {
+export async function voidInvoiceTx(tx: Tx, input: { invoiceId: string; reason: string; returnStock: boolean; actorId: string | null; now: Date }) {
   const { now, actorId, reason } = input;
   const inv = await lockInvoice(tx, input.invoiceId);
   if (inv.status === "VOID") throw new UserFacingError("Nota sudah dibatalkan.");

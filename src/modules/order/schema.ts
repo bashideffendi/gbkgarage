@@ -42,5 +42,33 @@ export const checkoutSchema = z
     /** Honeypot: kolom tersembunyi, harus kosong. */
     website: z.string().max(200).default(""),
     startedAt: z.number().int(),
+    /** Pilihan ongkir dari "Cek ongkir". Tarifnya dicek ulang di server. */
+    courier: z.string().trim().max(20).optional(),
+    courierService: z.string().trim().max(40).optional(),
   })
   .superRefine(requireAddressWhenShipping);
+
+// ── Admin pesanan ──
+
+const orderId = z.string().min(1).max(40);
+
+export const orderIdSchema = z.object({ orderId });
+
+export const setShippingSchema = z.object({
+  orderId,
+  cost: z.coerce.number().int("Ongkir dalam rupiah bulat.").min(0, "Ongkir tidak boleh minus.").max(5_000_000, "Ongkir terlalu besar."),
+  courier: z.string().trim().max(20).default(""),
+  courierService: z.string().trim().max(40).default(""),
+});
+
+export const shipOrderSchema = z.object({
+  orderId,
+  /** Dinormalisasi dulu (huruf besar, tanpa spasi), baru dicek panjangnya. */
+  trackingNumber: z
+    .string()
+    .transform((v) => v.toUpperCase().replace(/\s+/g, ""))
+    .pipe(z.string().min(5, "Nomor resi minimal 5 karakter.").max(40, "Nomor resi terlalu panjang.")),
+  courier: z.string().trim().max(20).default(""),
+});
+
+export const cancelOrderSchema = z.object({ orderId, reason: z.string().trim().min(3, "Tulis alasan pembatalan.").max(200) });

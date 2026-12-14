@@ -50,15 +50,20 @@ export default async function WoDetailPage({ params }: Props) {
     getWoInvoice(user, id),
   ]);
   const canInvoice = can(user.role, "invoice.write");
-  const showBilling = canInvoice && (wo.status === "QC" || wo.status === "READY" || !!invoice);
-  const genLabel = (generations ?? []).find((g) => g.code === wo.vehicle.generation)?.label;
-  const now = new Date();
-
   const waKeys: WaTemplateKey[] = [];
   if (canManage && !closed) {
     waKeys.push("vehicle_received");
     if (wo.estimates.some((e) => e.status === "SENT")) waKeys.push("estimate_ready");
+    if (wo.status === "READY") waKeys.push("ready_for_pickup");
   }
+  if (canManage && invoice) {
+    if (invoice.paidTotal > 0) waKeys.push("payment_received");
+    if (invoice.hasRejected) waKeys.push("payment_rejected");
+  }
+  const showBilling = canInvoice && (wo.status === "QC" || wo.status === "READY" || !!invoice);
+  const genLabel = (generations ?? []).find((g) => g.code === wo.vehicle.generation)?.label;
+  const now = new Date();
+
 
   const estimates: EstimateView[] = wo.estimates.map((e) => ({
     id: e.id,

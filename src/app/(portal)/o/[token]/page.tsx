@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/public/copy-button";
+import { OrderPoll } from "@/components/portal/order-poll";
+import { ProofForm } from "@/components/portal/invoice-payment";
 import { ProductImage } from "@/components/public/store/product-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -47,13 +49,15 @@ export default async function OrderPage({ params }: Props) {
   const closed = order.status === "EXPIRED" || order.status === "CANCELLED";
   const total = order.shippingCost === null ? null : order.itemsTotal + order.shippingCost;
   const awaitingShipping = order.status === "AWAITING_PAYMENT" && order.shippingCost === null;
-  const canPay = order.status === "AWAITING_PAYMENT" && total !== null;
+  const canPay = order.status === "AWAITING_PAYMENT" && total !== null && order.invoice !== null;
+  const toPay = order.invoice ? Math.max(0, order.invoice.total - order.invoice.paidTotal) : 0;
   const sampleBank = site.sampleFlags.includes("bank");
   const hours = site.schedule ? openingHoursRows(site.schedule) : [];
   const breaks = site.schedule ? breakRows(site.schedule) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-12">
+      {!closed && order.status !== "COMPLETED" ? <OrderPoll token={order.token} /> : null}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[13px] text-muted-foreground">Pesanan sparepart · {formatDateTime(order.createdAt)}</p>
@@ -117,6 +121,25 @@ export default async function OrderPage({ params }: Props) {
             </section>
           ) : null}
 
+          {order.status === "PAYMENT_REVIEW" ? (
+            <section aria-labelledby="cek-bukti" className="rounded-md border border-info/30 bg-info-subtle p-5">
+              <h2 id="cek-bukti" className="flex items-center gap-2 font-semibold text-info">
+                <ClockIcon className="size-4" aria-hidden /> Bukti bayar sedang diperiksa
+              </h2>
+              <p className="mt-2 text-sm text-pretty">Stok pesananmu tetap ditahan. Halaman ini diperbarui otomatis begitu bengkel selesai memeriksa.</p>
+            </section>
+          ) : null}
+
+          {canPay && order.rejectReason ? (
+            <Alert variant="destructive">
+              <CircleAlertIcon aria-hidden />
+              <AlertTitle>Bukti bayar sebelumnya belum bisa diterima</AlertTitle>
+              <AlertDescription>
+                {order.rejectReason}. Kirim bukti yang benar sebelum <span className="font-medium tabular">{formatDateTime(order.expiresAt)}</span>.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+
           {canPay ? (
             <section aria-labelledby="cara-bayar" className="rounded-md border bg-card">
               <div className="border-b px-5 py-4">
@@ -131,8 +154,8 @@ export default async function OrderPage({ params }: Props) {
               <div className="px-5 py-4">
                 <p className="text-sm text-muted-foreground">Jumlah transfer</p>
                 <div className="mt-1 flex flex-wrap items-center gap-3">
-                  <p className="text-[28px] font-semibold tracking-[-0.01em] tabular">{formatRupiah(total)}</p>
-                  <CopyButton value={String(total)} label="Salin jumlah" />
+                  <p className="text-[28px] font-semibold tracking-[-0.01em] tabular">{formatRupiah(toPay)}</p>
+                  <CopyButton value={String(toPay)} label="Salin jumlah" />
                 </div>
                 {sampleBank ? (
                   <StatusChip tone="urgent" className="mt-3">
@@ -159,9 +182,17 @@ export default async function OrderPage({ params }: Props) {
                 ) : (
                   <p className="mt-4 text-sm text-muted-foreground">Rekening bengkel belum diatur. Tanyakan cara bayar ke bengkel.</p>
                 )}
-                <p className="mt-4 text-[13px] text-muted-foreground">
-                  Unggah bukti bayar dari halaman ini belum tersedia di versi uji coba. Kalau belum dibayar sampai batas waktu, pesanan kedaluwarsa dan stoknya dilepas.
-                </p>
+                <div className="mt-6">
+                  <h3 className="text-sm font-semibold">Sudah bayar? Kirim buktinya</h3>
+                  <p className="mt-1 text-[13px] text-muted-foreground">Kalau belum dibayar sampai batas waktu, pesanan kedaluwarsa dan stoknya dilepas.</p>
+                  <div className="mt-3">
+                    {order.invoice!.pendingProof ? (
+                      <p className="rounded-md bg-muted px-4 py-3 text-sm">Bukti bayar sudah terkirim dan sedang diperiksa.</p>
+                    ) : (
+                      <ProofForm portal="o" token={order.token} invoiceId={order.invoice!.id} maxAmount={toPay} />
+                    )}
+                  </div>
+                </div>
               </div>
             </section>
           ) : null}
@@ -245,10 +276,18 @@ export default async function OrderPage({ params }: Props) {
                 ) : null}
               </div>
             )}
-            {order.trackingNumber ? (
-              <p className="mt-4 text-sm">
-                Nomor resi: <span className="font-mono font-medium">{order.trackingNumber}</span>
+            {order.courier ? (
+              <p className="mt-4 text-sm text-muted-foreground">
+                Kurir: <span className="font-medium text-foreground uppercase">{[order.courier, order.courierService].filter(Boolean).join(" ")}</span>
               </p>
+            ) : null}
+            {order.trackingNumber ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                <span>
+                  Nomor resi: <span className="font-mono font-medium">{order.trackingNumber}</span>
+                </span>
+                <CopyButton value={order.trackingNumber} label="Salin resi" />
+              </div>
             ) : null}
           </section>
 

@@ -9,6 +9,7 @@ import { isTokenExpired, isTokenShape } from "@/lib/token";
 import { ALLOWED_IMAGE_TYPES, buildMediaKey, isStorageConfigured, MAX_IMAGE_BYTES, presignUpload } from "@/lib/storage";
 import { loadWoForUser } from "@/modules/workorder/store";
 import { UserFacingError } from "@/lib/errors";
+import { effectiveOrderStatus } from "@/modules/order/service";
 
 // Presigned PUT untuk foto (SPEC 10.3 langkah 2). Satu foto = varian FULL + THUMB dengan id dasar yang sama.
 
@@ -17,7 +18,7 @@ const size = { width: z.number().int().positive().max(4000).optional(), height: 
 const bodySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("INSPECTION"), workOrderId: z.string().min(1).max(40), full: fileSchema, thumb: fileSchema, ...size }),
   /** Bukti bayar dari /s/ (publik, tanpa login): dibatasi token WO + rate limit per IP. */
-  z.object({ kind: z.literal("PROOF"), token: z.string().min(10).max(100), full: fileSchema, thumb: fileSchema, ...size }),
+  z.object({ kind: z.literal("PROOF"), portal: z.enum(["s", "o"]).default("s"), token: z.string().min(10).max(100), full: fileSchema, thumb: fileSchema, ...size }),
 ]);
 
 export async function POST(request: Request) {
@@ -25,17 +26,28 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Foto harus WebP/JPEG dan maksimal 200 KB." }, { status: 400 });
   const data = parsed.data;
-  let workOrderId: string;
+  let ownerType: "workorder" | "order" = "workorder";
+  let ownerId: string;
   let createdById: string | null = null;
   if (data.kind === "PROOF") {
     if (!isTokenShape(data.token)) return NextResponse.json({ error: "Link tidak berlaku." }, { status: 404 });
     const ip = await getClientIp();
     if (!(await hitRateLimit("proof-upload", ip, 10, 3600))) return NextResponse.json({ error: "Terlalu banyak unggahan. Coba lagi nanti." }, { status: 429 });
-    const wo = await db.workOrder.findUnique({ where: { token: data.token }, select: { id: true, tokenExpiresAt: true } });
-    if (!wo || isTokenExpired(wo.tokenExpiresAt)) return NextResponse.json({ error: "Link tidak berlaku." }, { status: 404 });
-    const open = await db.invoice.count({ where: { workOrderId: wo.id, status: { in: ["UNPAID", "PARTIAL"] } } });
-    if (open === 0) return NextResponse.json({ error: "Tidak ada tagihan yang perlu dibayar." }, { status: 409 });
-    workOrderId = wo.id;
+    if (data.portal === "o") {
+      const order = await db.order.findUnique({ where: { token: data.token }, select: { id: true, status: true, expiresAt: true, invoiceId: true } });
+      if (!order) return NextResponse.json({ error: "Link tidak berlaku." }, { status: 404 });
+      if (effectiveOrderStatus(order.status, order.expiresAt) !== "AWAITING_PAYMENT" || !order.invoiceId) {
+        return NextResponse.json({ error: "Pesanan ini tidak sedang menunggu pembayaran." }, { status: 409 });
+      }
+      ownerType = "order";
+      ownerId = order.id;
+    } else {
+      const wo = await db.workOrder.findUnique({ where: { token: data.token }, select: { id: true, tokenExpiresAt: true } });
+      if (!wo || isTokenExpired(wo.tokenExpiresAt)) return NextResponse.json({ error: "Link tidak berlaku." }, { status: 404 });
+      const open = await db.invoice.count({ where: { workOrderId: wo.id, status: { in: ["UNPAID", "PARTIAL"] } } });
+      if (open === 0) return NextResponse.json({ error: "Tidak ada tagihan yang perlu dibayar." }, { status: 409 });
+      ownerId = wo.id;
+    }
   } else {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Kamu perlu masuk dulu." }, { status: 401 });
@@ -46,7 +58,7 @@ export async function POST(request: Request) {
       if (error instanceof UserFacingError) return NextResponse.json({ error: error.message }, { status: 403 });
       throw error;
     }
-    workOrderId = data.workOrderId;
+    ownerId = data.workOrderId;
     createdById = user.id;
   }
 
@@ -54,7 +66,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const fullKey = buildMediaKey({ kind: data.kind, variant: "FULL", id: baseId, contentType: data.full.contentType, now });
   const thumbKey = buildMediaKey({ kind: data.kind, variant: "THUMB", id: baseId, contentType: data.thumb.contentType, now });
-  const common = { kind: data.kind, ownerType: "workorder", ownerId: workOrderId, createdById } as const;
+  const common = { kind: data.kind, ownerType, ownerId, createdById } as const;
   await db.media.createMany({
     data: [
       { id: baseId, key: fullKey, variant: "FULL", contentType: data.full.contentType, bytes: data.full.bytes, width: data.width, height: data.height, ...common },

@@ -12,8 +12,10 @@ import { getClientIp } from "@/lib/session";
 import { reserve } from "@/lib/stock";
 import { deliverPush, notifyRoles } from "@/modules/notify/service";
 import { generateToken } from "@/lib/token";
+import { getOngkirQuote, pickOption } from "@/lib/ongkir";
 import { getCartProducts, type StoreProduct } from "@/modules/catalog/store-queries";
 import { checkoutSchema } from "./schema";
+import { ensureOrderInvoice } from "./store";
 import { computeOrderTotals, isHumanFillTime, normalizeCart, paymentDeadline } from "./service";
 
 // Endpoint publik: honeypot + waktu isi + rate limit per IP (CLAUDE.md aturan 8), lalu transaksi + audit.
@@ -59,6 +61,16 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ token: 
     const now = new Date();
     const expiresAt = paymentDeadline(now);
 
+    // Ongkir pilihan pelanggan diverifikasi ulang ke tarif server (dari cache 24 jam). Kalau tidak cocok, admin yang mengisi.
+    let shipping: { cost: number; courier: string; service: string } | null = null;
+    if (data.fulfillment === "SHIP" && data.courier && data.courierService) {
+      const products = await getCartProducts(items.map((i) => i.productId));
+      const weight = items.reduce((sum, i) => sum + i.qty * (products.find((p) => p.id === i.productId)?.weightGram ?? 0), 0);
+      const option = pickOption(await getOngkirQuote(data.city, weight, now), data.courier, data.courierService);
+      if (!option) return { ok: false, error: "Tarif ongkir berubah. Tekan Cek ongkir lagi lalu pilih kurir." };
+      shipping = { cost: option.cost, courier: option.courier, service: option.service };
+    }
+
     const result = await db.$transaction(async (tx) => {
       // Harga dan berat selalu dari DB, bukan dari browser.
       const products = await tx.product.findMany({
@@ -71,7 +83,8 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ token: 
         if (!product) throw new UserFacingError("Ada produk yang sudah tidak dijual. Hapus dari keranjang lalu coba lagi.");
         return { ...item, name: product.name, unitPrice: product.price, weightGram: product.weightGram };
       });
-      const totals = computeOrderTotals(lines, data.fulfillment === "PICKUP" ? 0 : null);
+      const shippingCost = data.fulfillment === "PICKUP" ? 0 : (shipping?.cost ?? null);
+      const totals = computeOrderTotals(lines, shippingCost);
 
       const customer = await tx.customer.upsert({
         where: { phone },
@@ -94,8 +107,10 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ token: 
               : undefined,
           weightGram: totals.weightGram,
           itemsTotal: totals.itemsTotal,
-          // Ambil di bengkel: tanpa ongkir. Kirim: ongkir diisi admin sebelum pelanggan membayar (SPEC 6.7, T5).
-          shippingCost: data.fulfillment === "PICKUP" ? 0 : null,
+          // Ambil di bengkel: tanpa ongkir. Kirim: dari cek ongkir, atau diisi admin sebelum pelanggan membayar (SPEC 6.7, T5).
+          shippingCost,
+          courier: shipping?.courier ?? null,
+          courierService: shipping?.service ?? null,
           expiresAt,
           notes: data.notes || null,
           items: {
@@ -106,6 +121,8 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ token: 
       });
 
       await reserve(tx, { items, refType: "ORDER", refId: order.id, expiresAt }, now);
+      // Total sudah pasti → nota langsung terbit supaya pelanggan bisa bayar dan unggah bukti.
+      await ensureOrderInvoice(tx, order.id, null, now);
 
       const note = await notifyRoles(tx, ["OWNER", "ADMIN"], { title: `Pesanan baru ${code}`, body: `${lines.length} jenis part`, href: `/admin/pesanan` });
 
@@ -114,7 +131,7 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ token: 
         action: "order.create",
         entity: "order",
         entityId: order.id,
-        diff: { code, fulfillment: data.fulfillment, itemsTotal: totals.itemsTotal, lines: lines.length },
+        diff: { code, fulfillment: data.fulfillment, itemsTotal: totals.itemsTotal, shippingCost, lines: lines.length },
         ip,
       });
       return { token, code, note };

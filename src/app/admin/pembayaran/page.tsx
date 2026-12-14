@@ -48,6 +48,11 @@ export default async function PaymentsPage() {
                   {r.invoice.code}
                 </Link>
                 {r.invoice.workOrder ? <PlateChip plate={r.invoice.workOrder.vehicle.plate} /> : null}
+                {r.invoice.order ? (
+                  <Link href={`/admin/pesanan/${r.invoice.order.id}`} className="font-mono text-[13px] hover:underline">
+                    Pesanan {r.invoice.order.code}
+                  </Link>
+                ) : null}
                 <span className="text-sm text-muted-foreground">{r.invoice.customer?.name}</span>
                 <span className="ml-auto text-[13px] text-muted-foreground">{formatDateTime(r.createdAt)}</span>
               </div>

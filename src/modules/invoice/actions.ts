@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { runAction, type ActionResult } from "@/lib/action";
 import { audit } from "@/lib/audit";
-import { db } from "@/lib/db";
+import { db, type Tx } from "@/lib/db";
 import { UserFacingError } from "@/lib/errors";
 import { formatRupiah } from "@/lib/money";
 import { formatPlate } from "@/lib/plate";
@@ -14,6 +14,8 @@ import { getClientIp, getCurrentUser } from "@/lib/session";
 import { isTokenExpired, isTokenShape } from "@/lib/token";
 import { confirmPhoto } from "@/modules/media/store";
 import { deliverPush, notifyRoles } from "@/modules/notify/service";
+import { effectiveOrderStatus, paymentDeadline } from "@/modules/order/service";
+import { renewReservations } from "@/modules/order/store";
 import { addWoEvent } from "@/modules/workorder/store";
 import {
   addItemSchema,
@@ -255,6 +257,7 @@ export async function verifyPayment(input: unknown): Promise<ActionResult<{ stat
         if (inv.workOrderId) {
           await addWoEvent(tx, { workOrderId: inv.workOrderId, type: "NOTE", actorId: user.id, isPublic: true, note: `Bukti bayar belum bisa diterima: ${data.reason}` });
         }
+        await reopenOrderAfterReject(tx, inv.id, data.reason, now);
         return { result: { status: inv.status }, audit: { action: "payment.reject", entity: "payment", entityId: p.id, diff: { reason: data.reason } } };
       }
       if (inv.status === "VOID") throw new UserFacingError("Nota ini sudah dibatalkan.");
@@ -381,25 +384,44 @@ export async function submitPaymentProof(input: unknown): Promise<ActionResult<n
     const ip = await getClientIp();
     if (!(await hitRateLimit("proof", ip, 10, 3600))) return { ok: false, error: "Terlalu banyak percobaan. Coba lagi nanti." };
     const note = await db.$transaction(async (tx) => {
-      const wo = await tx.workOrder.findUnique({ where: { token: data.token }, select: { id: true, tokenExpiresAt: true, vehicle: { select: { plate: true } } } });
-      if (!wo || isTokenExpired(wo.tokenExpiresAt)) throw new UserFacingError("Link tidak berlaku.");
+      // Pemilik link: WO (/s/) atau pesanan toko (/o/). Nota harus milik link itu.
+      let owner: { type: "workorder" | "order"; id: string; label: string };
+      if (data.portal === "o") {
+        const order = await tx.order.findUnique({ where: { token: data.token }, select: { id: true, code: true, status: true, expiresAt: true, invoiceId: true } });
+        if (!order) throw new UserFacingError("Link tidak berlaku.");
+        if (order.invoiceId !== data.invoiceId) throw new UserFacingError("Nota tidak ditemukan.");
+        if (effectiveOrderStatus(order.status, order.expiresAt, new Date()) !== "AWAITING_PAYMENT") throw new UserFacingError("Pesanan ini tidak sedang menunggu pembayaran.");
+        owner = { type: "order", id: order.id, label: order.code };
+      } else {
+        const wo = await tx.workOrder.findUnique({ where: { token: data.token }, select: { id: true, tokenExpiresAt: true, vehicle: { select: { plate: true } } } });
+        if (!wo || isTokenExpired(wo.tokenExpiresAt)) throw new UserFacingError("Link tidak berlaku.");
+        owner = { type: "workorder", id: wo.id, label: formatPlate(wo.vehicle.plate) };
+      }
       const inv = await lockInvoice(tx, data.invoiceId);
-      if (inv.workOrderId !== wo.id) throw new UserFacingError("Nota tidak ditemukan.");
+      if (owner.type === "workorder" && inv.workOrderId !== owner.id) throw new UserFacingError("Nota tidak ditemukan.");
       if (inv.status !== "UNPAID" && inv.status !== "PARTIAL") throw new UserFacingError("Nota ini tidak sedang menunggu pembayaran.");
       const pending = await tx.payment.aggregate({ where: { invoiceId: inv.id, status: "PENDING_REVIEW" }, _sum: { amount: true }, _count: true });
       if (pending._count >= 3) throw new UserFacingError("Sudah ada bukti yang menunggu diperiksa. Tunggu sebentar, ya.");
       const left = remaining(inv.total, inv.paidTotal) - (pending._sum.amount ?? 0);
       if (data.amount <= 0 || data.amount > left) throw new UserFacingError(left > 0 ? `Jumlah maksimal ${formatRupiah(left)}.` : "Sisa tagihan sudah tercakup bukti yang menunggu diperiksa.");
-      await confirmPhoto(tx, { mediaId: data.mediaId, ownerType: "workorder", ownerId: wo.id });
+      // Pesanan toko dibayar penuh sekali (stok baru dikomit saat lunas).
+      if (owner.type === "order" && data.amount !== left) throw new UserFacingError(`Pesanan dibayar penuh: ${formatRupiah(left)}.`);
+      await confirmPhoto(tx, { mediaId: data.mediaId, ownerType: owner.type, ownerId: owner.id });
       const media = await tx.media.findUniqueOrThrow({ where: { id: data.mediaId }, select: { kind: true } });
       if (media.kind !== "PROOF") throw new UserFacingError("Foto tidak dikenal. Coba unggah ulang.");
       const payment = await tx.payment.create({
         data: { invoiceId: inv.id, method: data.method, amount: data.amount, status: "PENDING_REVIEW", proofMediaId: data.mediaId, payerName: data.payerName, submittedBy: "CUSTOMER" },
         select: { id: true },
       });
-      await addWoEvent(tx, { workOrderId: wo.id, type: "NOTE", actorId: null, isPublic: true, note: `Bukti ${PAYMENT_METHOD_LABEL[data.method].toLowerCase()} ${formatRupiah(data.amount)} dikirim, menunggu diperiksa.` });
-      await audit(tx, { actorId: null, action: "payment.proof", entity: "payment", entityId: payment.id, diff: { invoiceId: inv.id, amount: data.amount, method: data.method }, ip });
-      return notifyRoles(tx, ["OWNER", "ADMIN"], { title: "Bukti bayar masuk", body: `${formatPlate(wo.vehicle.plate)}: ${formatRupiah(data.amount)} (${inv.code})`, href: "/admin/pembayaran" });
+      if (owner.type === "workorder") {
+        await addWoEvent(tx, { workOrderId: owner.id, type: "NOTE", actorId: null, isPublic: true, note: `Bukti ${PAYMENT_METHOD_LABEL[data.method].toLowerCase()} ${formatRupiah(data.amount)} dikirim, menunggu diperiksa.` });
+      } else {
+        // Menunggu diperiksa: tidak kedaluwarsa, stok tetap ditahan sampai bukti diputuskan (SPEC 6.7).
+        await tx.order.update({ where: { id: owner.id }, data: { status: "PAYMENT_REVIEW", rejectReason: null } });
+        await tx.stockReservation.updateMany({ where: { refType: "ORDER", refId: owner.id, status: "ACTIVE" }, data: { expiresAt: null } });
+      }
+      await audit(tx, { actorId: null, action: "payment.proof", entity: "payment", entityId: payment.id, diff: { invoiceId: inv.id, amount: data.amount, method: data.method, portal: data.portal }, ip });
+      return notifyRoles(tx, ["OWNER", "ADMIN"], { title: "Bukti bayar masuk", body: `${owner.label}: ${formatRupiah(data.amount)} (${inv.code})`, href: "/admin/pembayaran" });
     });
     await deliverPush(note);
     revalidateInvoice();
@@ -411,7 +433,20 @@ export async function submitPaymentProof(input: unknown): Promise<ActionResult<n
   }
 }
 
+/** Bukti pesanan ditolak: kembali menunggu bayar dengan batas baru 24 jam, stok ditahan ulang. */
+async function reopenOrderAfterReject(tx: Tx, invoiceId: string, reason: string, now: Date) {
+  const order = await tx.order.findUnique({ where: { invoiceId }, select: { id: true, status: true } });
+  if (!order || order.status !== "PAYMENT_REVIEW") return;
+  const stillPending = await tx.payment.count({ where: { invoiceId, status: "PENDING_REVIEW" } });
+  if (stillPending > 0) return;
+  const expiresAt = paymentDeadline(now);
+  await tx.order.update({ where: { id: order.id }, data: { status: "AWAITING_PAYMENT", expiresAt, rejectReason: reason } });
+  await renewReservations(tx, order.id, expiresAt, now);
+}
+
 function revalidateInvoice() {
+  revalidatePath("/admin/pesanan");
+  revalidatePath("/admin/pesanan/[id]", "page");
   revalidatePath("/admin/nota");
   revalidatePath("/admin/nota/[id]", "page");
   revalidatePath("/admin/pembayaran");
