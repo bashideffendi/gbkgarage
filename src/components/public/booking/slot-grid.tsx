@@ -35,7 +35,7 @@ export function SlotGrid({
               disabled
                 ? "cursor-not-allowed bg-muted/50 text-muted-foreground"
                 : checked
-                  ? "cursor-pointer border-primary bg-primary text-primary-foreground"
+                  ? "cursor-pointer border-foreground bg-foreground text-background"
                   : "cursor-pointer hover:border-foreground/30 hover:bg-muted/60",
             )}
           >

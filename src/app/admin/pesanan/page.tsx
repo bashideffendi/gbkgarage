@@ -46,7 +46,7 @@ export default async function OrdersPage({ searchParams }: Props) {
               key={f.key}
               href={href(f.key)}
               aria-current={filter === f.key ? "page" : undefined}
-              className={cn("rounded-full border px-3 py-1 text-sm", filter === f.key ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}
+              className={cn("rounded-full border px-3 py-1 text-sm", filter === f.key ? "border-foreground bg-foreground text-background" : "hover:bg-muted")}
             >
               {f.label}
             </Link>

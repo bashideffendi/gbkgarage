@@ -49,7 +49,7 @@ export default async function PurchasesPage({ searchParams }: Props) {
               key={f.key}
               href={f.key ? `/admin/pembelian?f=${f.key}` : "/admin/pembelian"}
               aria-current={(params.f ?? "") === f.key ? "page" : undefined}
-              className={cn("rounded-full border px-3 py-1 text-sm", (params.f ?? "") === f.key ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}
+              className={cn("rounded-full border px-3 py-1 text-sm", (params.f ?? "") === f.key ? "border-foreground bg-foreground text-background" : "hover:bg-muted")}
             >
               {f.label}
             </Link>

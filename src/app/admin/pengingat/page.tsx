@@ -112,5 +112,5 @@ function tab(active: boolean) {
   return cn("rounded px-3 py-1", active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground");
 }
 function chip(active: boolean) {
-  return cn("rounded-md border px-2.5 py-1 text-[13px]", active ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground");
+  return cn("rounded-md border px-2.5 py-1 text-[13px]", active ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground");
 }

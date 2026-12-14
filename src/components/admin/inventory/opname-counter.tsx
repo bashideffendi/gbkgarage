@@ -94,7 +94,7 @@ export function OpnameCounter({ opnameId, items: initial, editable }: { opnameId
               type="button"
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
-              className={cn("rounded-full border px-3 py-1 text-sm", filter === f ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}
+              className={cn("rounded-full border px-3 py-1 text-sm", filter === f ? "border-foreground bg-foreground text-background" : "hover:bg-muted")}
             >
               {f === "belum" ? "Belum dihitung" : f === "sudah" ? "Sudah" : "Semua"}
             </button>

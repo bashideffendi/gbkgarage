@@ -9,9 +9,11 @@ export function SampleDataBanner({ flags }: { flags: SampleFlag[] }) {
   return (
     <div role="status" data-admin-chrome className="flex items-center gap-2 border-b border-attention/15 bg-attention-subtle/70 px-4 py-1.5 text-[12px] text-attention sm:px-6">
       <FlaskConicalIcon className="size-3.5 shrink-0" aria-hidden />
-      <p className="min-w-0 flex-1 sm:truncate" title={`Masih data contoh: ${list}`}>
+      <p className="min-w-0 flex-1 truncate" title={`Masih data contoh: ${list}`}>
         <span className="font-semibold">Mode prototipe</span>
-        <span className="opacity-60"> · </span>Masih data contoh: {list}.
+        <span className="hidden sm:inline">
+          <span className="opacity-60"> · </span>Masih data contoh: {list}.
+        </span>
       </p>
       <Link href="/admin/pengaturan" className="shrink-0 font-medium underline-offset-2 hover:underline">
         Ganti di Pengaturan

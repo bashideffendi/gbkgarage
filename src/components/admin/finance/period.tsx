@@ -23,7 +23,7 @@ export function PeriodPicker({ base, period, extra = {} }: { base: string; perio
             aria-current={period.key === p.key ? "page" : undefined}
             className={cn(
               "rounded-md border px-2.5 py-1 text-[13px]",
-              period.key === p.key ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground",
+              period.key === p.key ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground",
             )}
           >
             {p.label}
@@ -31,7 +31,7 @@ export function PeriodPicker({ base, period, extra = {} }: { base: string; perio
         ))}
       </nav>
       <details className="group relative" open={period.key === "custom"}>
-        <summary className={cn("cursor-pointer list-none rounded-md border px-2.5 py-1 text-[13px]", period.key === "custom" ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground")}>
+        <summary className={cn("cursor-pointer list-none rounded-md border px-2.5 py-1 text-[13px]", period.key === "custom" ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground")}>
           {period.key === "custom" ? period.label : "Pilih tanggal"}
         </summary>
         <form method="get" action={base} className="mt-2 flex flex-wrap items-end gap-2 rounded-md border bg-card p-2 sm:absolute sm:right-0 sm:z-10 sm:shadow-md">
