@@ -7,6 +7,8 @@ import { can, type Permission, type Role } from "@/lib/rbac";
 export type NavItem = {
   href: string;
   label: string;
+  /** Label pendek untuk tab bar dan menu di HP. */
+  shortLabel?: string;
   icon: LucideIcon;
   permission: Permission;
   /** Kata kunci tambahan untuk command palette. */
@@ -27,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Hari Ini", icon: LayoutDashboardIcon, permission: "dashboard.view", keywords: ["beranda", "dashboard"] },
   { href: "/admin/booking", label: "Booking", icon: CalendarDaysIcon, permission: "booking.read", keywords: ["jadwal", "slot", "konfirmasi"] },
   { href: "/admin/bengkel", label: "Bengkel", icon: WrenchIcon, permission: "wo.read", keywords: ["wo", "work order", "kanban", "papan", "check-in"] },
-  { href: "/admin/mekanik", label: "Mode Mekanik", icon: HardHatIcon, permission: "wo.work", keywords: ["tugas", "scan", "inspeksi"] },
+  { href: "/admin/mekanik", label: "Mode Mekanik", shortLabel: "Mekanik", icon: HardHatIcon, permission: "wo.work", keywords: ["tugas", "scan", "inspeksi"] },
   { href: "/admin/kasir", label: "Kasir", icon: ShoppingCartIcon, permission: "counter.sell", keywords: ["jual", "pos", "barcode", "penjualan"] },
   { href: "/admin/nota", label: "Nota", icon: ReceiptIcon, permission: "invoice.read", keywords: ["invoice", "tagihan", "piutang", "cetak"] },
   { href: "/admin/pembayaran", label: "Pembayaran", icon: BadgeCheckIcon, permission: "payment.write", keywords: ["bukti bayar", "transfer", "qris", "verifikasi"] },
@@ -46,6 +48,22 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/pengaturan", label: "Pengaturan", icon: SettingsIcon, permission: "settings.business", keywords: ["profil", "jam buka", "jadwal", "rekening", "qris", "template wa", "pengguna", "akun", "kata sandi", "generasi", "loyalti"] },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollTextIcon, permission: "audit.read", keywords: ["riwayat", "aktivitas"] },
 ];
+
+/** Tab bar bawah di HP (D119): maksimal 4 halaman utama per peran, sisanya lewat tab "Menu". */
+const MOBILE_TABS: Record<Role, readonly string[]> = {
+  OWNER: ["/admin", "/admin/booking", "/admin/bengkel", "/admin/nota"],
+  ADMIN: ["/admin", "/admin/booking", "/admin/bengkel", "/admin/nota"],
+  MEKANIK: ["/admin", "/admin/mekanik", "/admin/bengkel", "/admin/tim"],
+};
+
+export function isNavActive(pathname: string, href: string): boolean {
+  return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function mobileTabsForRole(role: Role): NavItem[] {
+  const items = navForRole(role);
+  return MOBILE_TABS[role].map((h) => items.find((i) => i.href === h)).filter((i): i is NavItem => Boolean(i));
+}
 
 export function navForRole(role: Role): NavItem[] {
   return NAV_ITEMS.filter((item) => can(role, item.permission));

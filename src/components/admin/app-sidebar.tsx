@@ -17,11 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { siteConfig } from "@/config/site";
 import type { Role } from "@/lib/rbac";
-import { navGroupsForRole } from "./nav";
-
-function isActive(pathname: string, href: string) {
-  return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
-}
+import { isNavActive, navGroupsForRole } from "./nav";
 
 export function AppSidebar({ role }: { role: Role }) {
   const pathname = usePathname();
@@ -41,7 +37,7 @@ export function AppSidebar({ role }: { role: Role }) {
             <SidebarGroupContent>
               <SidebarMenu className="gap-px">
                 {group.items.map((item) => {
-                  const active = isActive(pathname, item.href);
+                  const active = isNavActive(pathname, item.href);
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton

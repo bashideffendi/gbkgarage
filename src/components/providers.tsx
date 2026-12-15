@@ -19,7 +19,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       forcedTheme={isDashboard ? undefined : "light"}
     >
       {children}
-      <Toaster position="bottom-right" />
+      {/* Di HP, toast dashboard muncul di atas tab bar bawah (D119). */}
+      <Toaster position="bottom-right" mobileOffset={isDashboard ? { bottom: "calc(4.75rem + env(safe-area-inset-bottom))" } : undefined} />
     </ThemeProvider>
   );
 }
