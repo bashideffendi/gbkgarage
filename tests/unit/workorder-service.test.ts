@@ -3,14 +3,21 @@ import { checkWoTransition, nextStatuses, sinceLabel, woTokenExpiry } from "@/mo
 import { approvalSentence, decide, estimateTotals, itemsFromTemplate, DEFAULT_INSPECTION_TEMPLATE, sendBlocker, summarizeInspection } from "@/modules/inspection/service";
 
 describe("transisi WO", () => {
-  it("alur normal oleh mekanik yang ditugaskan", () => {
-    expect(checkWoTransition("QUEUED", "INSPECTING", "MEKANIK", { assigned: true }).ok).toBe(true);
-    expect(checkWoTransition("IN_PROGRESS", "QC", "MEKANIK", { assigned: true }).ok).toBe(true);
+  it("alur ringkas oleh mekanik yang ditugaskan: Antre → Dikerjakan → Siap Diambil (D121)", () => {
+    expect(checkWoTransition("QUEUED", "IN_PROGRESS", "MEKANIK", { assigned: true }).ok).toBe(true);
+    expect(checkWoTransition("IN_PROGRESS", "READY", "MEKANIK", { assigned: true }).ok).toBe(true);
     expect(checkWoTransition("IN_PROGRESS", "WAITING_PARTS", "MEKANIK", { assigned: true }).ok).toBe(true);
+    // Periksa dulu tetap bisa dipilih.
+    expect(checkWoTransition("QUEUED", "INSPECTING", "MEKANIK", { assigned: true }).ok).toBe(true);
+    expect(checkWoTransition("INSPECTING", "IN_PROGRESS", "MEKANIK", { assigned: true }).ok).toBe(true);
   });
-  it("mekanik tidak boleh WO orang lain, QC→READY, atau batal", () => {
-    expect(checkWoTransition("QUEUED", "INSPECTING", "MEKANIK", { assigned: false }).ok).toBe(false);
-    expect(checkWoTransition("QC", "READY", "MEKANIK", { assigned: true }).ok).toBe(false);
+  it("tahap cek akhir tidak dipakai lagi, tapi WO lama di QC tetap bisa diteruskan", () => {
+    expect(checkWoTransition("IN_PROGRESS", "QC", "OWNER", { assigned: false }).ok).toBe(false);
+    expect(nextStatuses("QC", "MEKANIK", true)).toEqual(["READY", "IN_PROGRESS"]);
+  });
+  it("mekanik tidak boleh WO orang lain, menutup WO, atau batal", () => {
+    expect(checkWoTransition("QUEUED", "IN_PROGRESS", "MEKANIK", { assigned: false }).ok).toBe(false);
+    expect(checkWoTransition("READY", "DONE", "MEKANIK", { assigned: true }).ok).toBe(false);
     expect(checkWoTransition("QUEUED", "CANCELLED", "MEKANIK", { assigned: true }).ok).toBe(false);
   });
   it("lompatan tidak sah ditolak untuk semua peran", () => {
@@ -18,8 +25,9 @@ describe("transisi WO", () => {
     expect(checkWoTransition("DONE", "CANCELLED", "OWNER", { assigned: false }).ok).toBe(false);
     expect(checkWoTransition("READY", "CANCELLED", "ADMIN", { assigned: false }).ok).toBe(false);
   });
-  it("admin boleh QC→READY dan batal", () => {
-    expect(nextStatuses("QC", "ADMIN", false)).toEqual(["IN_PROGRESS", "READY", "CANCELLED"]);
+  it("pemilik: pilihan dari Antre dan Dikerjakan", () => {
+    expect(nextStatuses("QUEUED", "OWNER", false)).toEqual(["IN_PROGRESS", "INSPECTING", "CANCELLED"]);
+    expect(nextStatuses("IN_PROGRESS", "OWNER", false)).toEqual(["READY", "WAITING_PARTS", "CANCELLED"]);
   });
   it("token berlaku 90 hari setelah selesai, label sejak", () => {
     expect(woTokenExpiry(new Date("2026-01-01T00:00:00Z")).toISOString()).toBe("2026-04-01T00:00:00.000Z");

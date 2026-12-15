@@ -17,33 +17,39 @@ export type WoStatus = (typeof WO_STATUSES)[number];
 
 export const ACTIVE_WO_STATUSES: WoStatus[] = ["QUEUED", "INSPECTING", "AWAITING_APPROVAL", "IN_PROGRESS", "WAITING_PARTS", "QC", "READY"];
 
-/** Kolom papan Kanban. WAITING_PARTS tampil di kolom Dikerjakan dengan badge. */
+/**
+ * Kolom papan Kanban (D121): bengkel rumahan, pemilik + 1–2 mekanik, jadi cukup tiga kolom.
+ * Diperiksa, Menunggu persetujuan, Menunggu part, dan Cek akhir (data lama) tampil sebagai label di kolom Dikerjakan.
+ */
 export const KANBAN_COLUMNS: Array<{ status: WoStatus; label: string; includes: WoStatus[] }> = [
   { status: "QUEUED", label: "Antre", includes: ["QUEUED"] },
-  { status: "INSPECTING", label: "Diperiksa", includes: ["INSPECTING"] },
-  { status: "AWAITING_APPROVAL", label: "Menunggu persetujuan", includes: ["AWAITING_APPROVAL"] },
-  { status: "IN_PROGRESS", label: "Dikerjakan", includes: ["IN_PROGRESS", "WAITING_PARTS"] },
-  { status: "QC", label: "Cek akhir", includes: ["QC"] },
-  { status: "READY", label: "Siap diambil", includes: ["READY"] },
+  { status: "IN_PROGRESS", label: "Dikerjakan", includes: ["INSPECTING", "AWAITING_APPROVAL", "IN_PROGRESS", "WAITING_PARTS", "QC"] },
+  { status: "READY", label: "Siap Diambil", includes: ["READY"] },
 ];
 
 type Rule = { to: WoStatus; roles: "ALL" | "STAFF" };
 
+// Alur ringkas (D121): Antre → Dikerjakan → Siap Diambil → Selesai. Periksa dulu (inspeksi + estimasi) itu pilihan,
+// dan tidak ada tahap cek akhir terpisah: mekanik yang selesai langsung menandai Siap Diambil.
 const RULES: Record<WoStatus, Rule[]> = {
-  QUEUED: [{ to: "INSPECTING", roles: "ALL" }],
-  INSPECTING: [
-    { to: "AWAITING_APPROVAL", roles: "ALL" },
+  QUEUED: [
     { to: "IN_PROGRESS", roles: "ALL" },
+    { to: "INSPECTING", roles: "ALL" },
+  ],
+  INSPECTING: [
+    { to: "IN_PROGRESS", roles: "ALL" },
+    { to: "AWAITING_APPROVAL", roles: "ALL" },
   ],
   AWAITING_APPROVAL: [{ to: "IN_PROGRESS", roles: "STAFF" }],
   IN_PROGRESS: [
+    { to: "READY", roles: "ALL" },
     { to: "WAITING_PARTS", roles: "ALL" },
-    { to: "QC", roles: "ALL" },
   ],
   WAITING_PARTS: [{ to: "IN_PROGRESS", roles: "ALL" }],
+  // QC tidak dipakai lagi; WO lama yang masih di sini tetap bisa diteruskan.
   QC: [
-    { to: "IN_PROGRESS", roles: "STAFF" },
-    { to: "READY", roles: "STAFF" },
+    { to: "READY", roles: "ALL" },
+    { to: "IN_PROGRESS", roles: "ALL" },
   ],
   READY: [{ to: "DONE", roles: "STAFF" }],
   DONE: [],
@@ -112,13 +118,12 @@ export const WO_PUBLIC_SENTENCE: Record<WoStatus, string> = {
 
 /** Label tombol aksi untuk mode mekanik dan detail WO. */
 export const WO_ACTION_LABEL: Partial<Record<WoStatus, string>> = {
-  INSPECTING: "Mulai periksa",
-  AWAITING_APPROVAL: "Minta persetujuan",
-  IN_PROGRESS: "Mulai kerja",
-  WAITING_PARTS: "Menunggu part",
-  QC: "Selesai dikerjakan",
-  READY: "Siap diambil",
-  DONE: "Selesai, sudah diambil",
+  INSPECTING: "Periksa Dulu",
+  AWAITING_APPROVAL: "Minta Persetujuan",
+  IN_PROGRESS: "Mulai Kerja",
+  WAITING_PARTS: "Menunggu Part",
+  READY: "Selesai, Siap Diambil",
+  DONE: "Selesai, Sudah Diambil",
   CANCELLED: "Batalkan WO",
 };
 

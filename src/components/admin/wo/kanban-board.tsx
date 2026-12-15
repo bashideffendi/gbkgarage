@@ -74,7 +74,7 @@ export function KanbanBoard({ cards, role, userId, now }: { cards: KanbanCard[];
     const card = optimistic.find((c) => c.id === event.active.id);
     const target = event.over?.id as WoStatus | undefined;
     if (!card || !target || columnOf(card.status) === target) return;
-    // Kolom Dikerjakan menampung Menunggu part; drop ke kolom berarti status kolom itu.
+    // Kolom Dikerjakan menampung status turunannya; drop ke kolom berarti status kolom itu.
     requestMove(card, target);
   }
 
@@ -182,6 +182,9 @@ function Card({ card, now, onOpen }: { card: KanbanCard; now: Date; onOpen: () =
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: card.id });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
   const est = ESTIMATE_CHIP[card.estimate];
+  // Status turunan di kolom Dikerjakan (Diperiksa, Menunggu persetujuan, Menunggu part) tampil sebagai label.
+  const sub = columnOf(card.status) !== card.status ? card.status : null;
+  const showEst = est && !(sub === "AWAITING_APPROVAL" && card.estimate === "WAITING");
   return (
     <article
       ref={setNodeRef}
@@ -211,10 +214,8 @@ function Card({ card, now, onOpen }: { card: KanbanCard; now: Date; onOpen: () =
         {card.generationLabel} · <span className="font-mono">{card.code}</span>
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {card.status === "WAITING_PARTS" ? (
-          <StatusChip tone="attention">Menunggu part</StatusChip>
-        ) : null}
-        {est ? <StatusChip tone={est.tone}>{est.label}</StatusChip> : null}
+        {sub ? <StatusChip tone={WO_STATUS_TONE[sub]}>{WO_STATUS_LABEL[sub]}</StatusChip> : null}
+        {showEst ? <StatusChip tone={est.tone}>{est.label}</StatusChip> : null}
       </div>
       <p className="mt-2 truncate text-[12px] text-muted-foreground">{card.mechanics.length > 0 ? card.mechanics.map((m) => m.name).join(", ") : "Belum ada mekanik"}</p>
     </article>

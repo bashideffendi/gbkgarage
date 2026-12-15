@@ -15,15 +15,24 @@ export type NavItem = {
   keywords?: string[];
 };
 
-/** Kelompok menu di sidebar, urut seperti alur kerja bengkel. */
+/**
+ * Kelompok menu di sidebar, urut seperti kerja harian bengkel rumahan (D121: pemilik + 1–2 mekanik).
+ * Kampanye, Supplier, dan Audit Log tidak tampil di sidebar; dibuka dari halaman induknya atau command palette.
+ */
 export const NAV_GROUPS = [
-  { id: "ops", label: "Operasional", hrefs: ["/admin", "/admin/booking", "/admin/bengkel", "/admin/mekanik", "/admin/kasir"] },
+  { id: "ops", label: "Harian", hrefs: ["/admin", "/admin/booking", "/admin/bengkel", "/admin/mekanik", "/admin/kasir"] },
   { id: "sales", label: "Penjualan", hrefs: ["/admin/nota", "/admin/pembayaran", "/admin/pesanan"] },
-  { id: "crm", label: "Pelanggan", hrefs: ["/admin/pelanggan", "/admin/pengingat", "/admin/kampanye", "/admin/ulasan"] },
-  { id: "inv", label: "Inventori", hrefs: ["/admin/katalog", "/admin/stok", "/admin/pembelian", "/admin/supplier"] },
-  { id: "biz", label: "Bisnis", hrefs: ["/admin/keuangan", "/admin/analitik", "/admin/tim"] },
-  { id: "sys", label: "Sistem", hrefs: ["/admin/pengaturan", "/admin/audit"] },
+  { id: "crm", label: "Pelanggan", hrefs: ["/admin/pelanggan", "/admin/pengingat", "/admin/ulasan"] },
+  { id: "inv", label: "Barang", hrefs: ["/admin/katalog", "/admin/stok", "/admin/pembelian"] },
+  { id: "biz", label: "Usaha", hrefs: ["/admin/keuangan", "/admin/analitik", "/admin/tim", "/admin/pengaturan"] },
 ] as const;
+
+/** Halaman tanpa menu sendiri: menu induknya yang ditandai aktif. */
+export const NAV_PARENT: Record<string, string> = {
+  "/admin/kampanye": "/admin/pengingat",
+  "/admin/supplier": "/admin/pembelian",
+  "/admin/audit": "/admin/pengaturan",
+};
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Hari Ini", icon: LayoutDashboardIcon, permission: "dashboard.view", keywords: ["beranda", "dashboard"] },
@@ -56,8 +65,13 @@ const MOBILE_TABS: Record<Role, readonly string[]> = {
   MEKANIK: ["/admin", "/admin/mekanik", "/admin/bengkel", "/admin/tim"],
 };
 
-export function isNavActive(pathname: string, href: string): boolean {
+function matches(pathname: string, href: string): boolean {
   return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function isNavActive(pathname: string, href: string): boolean {
+  if (matches(pathname, href)) return true;
+  return Object.entries(NAV_PARENT).some(([child, parent]) => parent === href && matches(pathname, child));
 }
 
 export function mobileTabsForRole(role: Role): NavItem[] {

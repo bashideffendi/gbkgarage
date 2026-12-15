@@ -201,9 +201,10 @@ export async function changeWoStatus(input: unknown): Promise<ActionResult<{ sta
         const current = await tx.workOrder.findUnique({ where: { id: wo.id }, select: { startedAt: true } });
         if (!current?.startedAt) patch.startedAt = now;
       }
-      if (data.to === "QC") notes.push(await notifyRoles(tx, ["ADMIN"], { title: "Siap dicek akhir", body: `${plate} siap dicek akhir`, href: `/admin/wo/${wo.id}` }));
       if (data.to === "READY") {
         patch.readyAt = now;
+        // Mekanik yang menandai selesai: pemilik (dan admin, kalau ada) diberi tahu untuk cek mobil dan buat nota.
+        if (user.role === "MEKANIK") notes.push(await notifyRoles(tx, ["OWNER", "ADMIN"], { title: "Siap diambil", body: `${plate} selesai dikerjakan`, href: `/admin/wo/${wo.id}` }));
         // Titik komit stok WO (SPEC 6.5): part keluar fisik saat mobil siap diambil.
         await commitReservations(tx, { refType: "WORKORDER", refId: wo.id, movementType: "WORKORDER", actorId: user.id, note: wo.code });
       }

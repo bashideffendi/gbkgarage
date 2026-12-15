@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ReminderActions, ReminderRequeue } from "@/components/admin/crm/crm-actions";
 import { Forbidden } from "@/components/admin/forbidden";
 import { PageHeader } from "@/components/admin/page-header";
+import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -36,7 +37,15 @@ export default async function RemindersPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Pengingat Servis" description="Dibuat otomatis tiap pagi. Kirim lewat WA, lalu tandai hasilnya." />
+      <PageHeader
+        title="Pengingat Servis"
+        description="Dibuat otomatis tiap pagi. Kirim lewat WA, lalu tandai hasilnya."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/admin/kampanye">Kampanye WA</Link>
+          </Button>
+        }
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Tab" className="flex gap-1 rounded-md border bg-card p-0.5 text-sm">
           <Link href={href({ tab: undefined })} aria-current={!history ? "page" : undefined} className={tab(!history)}>

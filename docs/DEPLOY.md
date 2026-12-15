@@ -41,6 +41,7 @@ Susunan service:
 | Variabel | Nilai |
 |---|---|
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+| `DATABASE_PUBLIC_URL` | `${{Postgres.DATABASE_PUBLIC_URL}}`. Hanya dipakai saat build, supaya beranda dan toko hasil build sudah berisi part dan ulasan (D122). Tanpa variabel ini, bagian itu kosong setiap kali service bangun dari tidur sampai halaman diperbarui. |
 | `BETTER_AUTH_SECRET` | acak, minimal 32 karakter (perintah ada di `.env.example`) |
 | `BETTER_AUTH_URL` | `https://<domain>.up.railway.app` |
 | `NEXT_PUBLIC_SITE_URL` | sama dengan `BETTER_AUTH_URL` |

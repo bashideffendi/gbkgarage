@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 
 // Ilustrasi halaman lacak servis (/s/[token]) untuk beranda. Isinya statis dan diberi keterangan "contoh".
 
-const STAGES = ["Diterima", "Inspeksi", "Dikerjakan", "Siap diambil"];
+const STAGES = ["Diterima", "Inspeksi", "Dikerjakan", "Siap Diambil"];
 const DONE_UNTIL = 1;
 
 const FINDINGS: Array<{ item: string; note: string; tone: StatusTone; label: string }> = [
   { item: "Oli Mesin", note: "Level dan warna normal", tone: "ok", label: "Baik" },
   { item: "Kampas Rem Depan", note: "Mulai tipis", tone: "attention", label: "Perlu perhatian" },
-  { item: "Karet Support Shock Depan", note: "Aus, bunyi gluduk di jalan rusak", tone: "urgent", label: "Segera ditangani" },
+  { item: "Karet Support Shock Depan", note: "Aus, berbunyi saat melewati jalan rusak", tone: "urgent", label: "Segera ditangani" },
   { item: "Aki", note: "Tegangan normal", tone: "ok", label: "Baik" },
 ];
 

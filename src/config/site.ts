@@ -9,7 +9,7 @@ export const siteConfig = {
   mapsUrl: "https://maps.app.goo.gl/71eNYp4RgA6BxH8dA",
   waNumber: "6281351686832",
   description:
-    "Bengkel spesialis Daihatsu Sirion di Kartasura, Sukoharjo (Solo Raya). Servis berkala, kaki-kaki, matic dan CVT, serta sparepart Sirion 2007 sampai sekarang.",
+    "Bengkel spesialis Daihatsu Sirion di Kartasura, Sukoharjo (Solo Raya). Servis berkala, kaki-kaki, transmisi otomatis dan CVT, serta sparepart Sirion 2007 hingga model terbaru.",
 } as const;
 
 /** URL absolut untuk link di pesan WA dan file kalender. */

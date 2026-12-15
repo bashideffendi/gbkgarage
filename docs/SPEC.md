@@ -362,13 +362,13 @@ Pelanggan bisa membatalkan dari `/b/` sampai H-1 pukul 18.00 [asumsi]. Jadwal ul
 
 | Enum | Label (kolom Kanban) | Ke | Siapa |
 |---|---|---|---|
-| `QUEUED` | Antre | `INSPECTING` | semua |
-| `INSPECTING` | Diperiksa | `AWAITING_APPROVAL`, `IN_PROGRESS` | semua |
-| `AWAITING_APPROVAL` | Menunggu persetujuan | `IN_PROGRESS` (otomatis saat estimasi direspons) | sistem, OWNER/ADMIN |
-| `IN_PROGRESS` | Dikerjakan | `WAITING_PARTS`, `QC` | semua |
-| `WAITING_PARTS` | Menunggu part (badge di kolom Dikerjakan) | `IN_PROGRESS` | semua |
-| `QC` | Cek akhir | `IN_PROGRESS`, `READY` | OWNER/ADMIN |
-| `READY` | Siap diambil | `DONE` | OWNER/ADMIN |
+| `QUEUED` | Antre | `IN_PROGRESS`, `INSPECTING` (pilihan "Periksa Dulu") | semua |
+| `INSPECTING` | Diperiksa (label di kolom Dikerjakan) | `IN_PROGRESS`, `AWAITING_APPROVAL` | semua |
+| `AWAITING_APPROVAL` | Menunggu persetujuan (label di kolom Dikerjakan) | `IN_PROGRESS` (otomatis saat estimasi direspons) | sistem, OWNER/ADMIN |
+| `IN_PROGRESS` | Dikerjakan | `READY`, `WAITING_PARTS` | semua |
+| `WAITING_PARTS` | Menunggu part (label di kolom Dikerjakan) | `IN_PROGRESS` | semua |
+| `QC` | Cek akhir (tidak dipakai lagi sejak D121; WO lama tetap bisa diteruskan) | `READY`, `IN_PROGRESS` | semua |
+| `READY` | Siap Diambil | `DONE` | OWNER/ADMIN |
 | `DONE` | Selesai (keluar dari papan) | — | — |
 | `CANCELLED` | Dibatalkan | — | OWNER/ADMIN |
 
@@ -504,14 +504,14 @@ Hasilnya halaman `/b/[token]` dengan status "Menunggu konfirmasi". Ada tombol "K
 - **Inspeksi:** satu item per layar, tombol status besar (Baik / Perlu perhatian / Segera ditangani), kamera langsung, catatan suara-ke-teks dari keyboard HP. Navigasi geser/next.
 - **Usulkan pekerjaan** dari item kuning/merah.
 - **Ambil part:** scan barcode part. Part yang tidak ada di estimasi yang disetujui ditolak dengan pesan "Part ini belum ada di estimasi yang disetujui. Minta admin menambahkannya."
-- **Ubah status:** Mulai kerja, Menunggu part, Selesai dikerjakan (ke Cek akhir).
+- **Ubah status:** Mulai Kerja, Menunggu Part, Selesai, Siap Diambil (langsung ke Siap Diambil; pemilik mendapat notifikasi, D121).
 - **Absen** masuk/pulang.
 - Target sentuh ≥ 44 px, bisa dipakai satu tangan, tidak ada tabel lebar.
 - Upload foto punya antrean ulang di sisi browser kalau sinyal putus.
 
 ### 7.5 Papan Kanban (`/admin/bengkel`)
 
-Kolom sesuai 6.3. Filter mekanik dan generasi. Polling 15 detik. Klik kartu membuka panel samping detail WO. Kartu WO berQR bisa dicetak (ukuran kartu nama) untuk digantung di spion atau dikaitkan ke kunci.
+Tiga kolom (D121): Antre, Dikerjakan, Siap Diambil. Diperiksa, Menunggu persetujuan, dan Menunggu part tampil sebagai label di kartu kolom Dikerjakan. Filter mekanik dan generasi. Polling 15 detik. Klik kartu membuka panel samping detail WO. Kartu WO berQR bisa dicetak (ukuran kartu nama) untuk digantung di spion atau dikaitkan ke kunci.
 
 ### 7.6 Kasir dan nota
 

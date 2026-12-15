@@ -44,9 +44,9 @@ const heroImage = (
 
 // Alur servis sesuai prinsip SPEC bagian 0: pelanggan selalu tahu dan memutuskan.
 const STEPS = [
-  { title: "Booking", body: "Pilih jadwal di website atau lewat WhatsApp." },
-  { title: "Pengecekan", body: "Mekanik memeriksa mobil dan mengirim hasilnya beserta foto." },
-  { title: "Perbaikan", body: "Pengerjaan dimulai setelah kamu menyetujui estimasi." },
+  { title: "Booking", body: "Pilih jadwal melalui website atau WhatsApp." },
+  { title: "Pengecekan", body: "Mekanik memeriksa kendaraan dan mengirimkan hasilnya beserta foto." },
+  { title: "Perbaikan", body: "Pengerjaan dimulai setelah estimasi biaya disetujui." },
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -105,7 +105,7 @@ export default async function HomePage() {
                 Sirion Solo Raya
               </h1>
               <p className="mt-4 max-w-[26rem] text-[15px] leading-relaxed text-pretty text-white/90 sm:text-base">
-                Servis, perbaikan, dan sparepart Sirion 2007 sampai sekarang.
+                Servis berkala, perbaikan, dan sparepart untuk Sirion 2007 hingga model terbaru.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
                 <Button
@@ -163,7 +163,7 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
               <div>
                 <h2 id="pilih-generasi" className={SECTION_TITLE}>Sirion per Generasi</h2>
-                <p className={SECTION_LEAD}>Part dan perawatannya beda tiap kelompok tahun.</p>
+                <p className={SECTION_LEAD}>Setiap generasi memakai part dan jadwal perawatan yang berbeda.</p>
               </div>
               <Link href="/toko" className={SECTION_LINK}>
                 Semua Sparepart <ArrowRightIcon className="size-4" aria-hidden />

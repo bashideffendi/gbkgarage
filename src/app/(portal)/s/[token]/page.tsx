@@ -34,7 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: wo ? `Servis ${formatPlate(wo.vehicle.plate)}` : "Lacak servis", robots: { index: false, follow: false } };
 }
 
-const STEPS = ["QUEUED", "INSPECTING", "AWAITING_APPROVAL", "IN_PROGRESS", "QC", "READY", "DONE"] as const;
+const STEPS = ["QUEUED", "IN_PROGRESS", "READY", "DONE"] as const;
+/** Periksa, persetujuan, menunggu part, dan cek akhir (data lama) masuk tahap Dikerjakan (D121). */
+const STEP_OF: Partial<Record<string, (typeof STEPS)[number]>> = { INSPECTING: "IN_PROGRESS", AWAITING_APPROVAL: "IN_PROGRESS", WAITING_PARTS: "IN_PROGRESS", QC: "IN_PROGRESS" };
 
 export default async function ServiceTrackerPage({ params }: Props) {
   const { token } = await params;
@@ -44,7 +46,7 @@ export default async function ServiceTrackerPage({ params }: Props) {
   const bankIsSample = site.sampleFlags.includes("bank");
   const waNumber = site.business?.waNumber ?? null;
   const waLink = waNumber ? buildWaLink(waNumber, `Halo GBK Garage, saya mau tanya servis ${formatPlate(wo.vehicle.plate)} (${wo.code}). ${absoluteUrl(`/s/${token}`)}`) : null;
-  const stepIndex = STEPS.indexOf((wo.status === "WAITING_PARTS" ? "IN_PROGRESS" : wo.status) as (typeof STEPS)[number]);
+  const stepIndex = STEPS.indexOf((STEP_OF[wo.status] ?? wo.status) as (typeof STEPS)[number]);
   const pendingEstimate = wo.estimates.find((e) => e.status === "SENT") ?? null;
   const answered = wo.estimates.filter((e) => e.status === "RESPONDED");
   const flagged = wo.inspection?.items.filter((i) => i.status === "URGENT" || i.status === "ATTENTION") ?? [];

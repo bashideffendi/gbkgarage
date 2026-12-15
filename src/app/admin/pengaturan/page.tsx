@@ -92,7 +92,7 @@ export default async function SettingsPage({ searchParams }: Props) {
       {tab === "pembayaran" && sensitive ? <PaymentTab sample={flags.includes("bank")} /> : null}
       {tab === "template" ? <TemplateTab /> : null}
       {tab === "pengguna" && manageUsers ? <UsersTab user={user} /> : null}
-      {tab === "lainnya" ? <OtherTab flags={flags} canMark={sensitive} /> : null}
+      {tab === "lainnya" ? <OtherTab flags={flags} canMark={sensitive} canAudit={can(user.role, "audit.read")} /> : null}
     </div>
   );
 }
@@ -179,10 +179,17 @@ async function UsersTab({ user }: { user: Awaited<ReturnType<typeof requireUser>
   );
 }
 
-async function OtherTab({ flags, canMark }: { flags: string[]; canMark: boolean }) {
+async function OtherTab({ flags, canMark, canAudit }: { flags: string[]; canMark: boolean; canAudit: boolean }) {
   const pending = MANUAL_FLAGS.filter((f) => flags.includes(f));
   return (
     <div className="space-y-5">
+      {canAudit ? (
+        <Section title="Audit Log" description="Riwayat siapa mengubah apa dan kapan.">
+          <Link href="/admin/audit" className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+            Buka Audit Log
+          </Link>
+        </Section>
+      ) : null}
       <Section title="Poin Loyalti" description="Aturan poin yang berlaku saat ini.">
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="rounded-md border p-3">

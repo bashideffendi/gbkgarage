@@ -66,7 +66,7 @@ export const sampleServices: SampleService[] = [
   },
   {
     slug: "kuras-oli-matic",
-    name: "Kuras Oli Matic dan CVT",
+    name: "Kuras Oli Transmisi Otomatis dan CVT",
     category: "Mesin",
     kind: "SERVICE",
     price: 350_000,
@@ -102,7 +102,7 @@ export const sampleServices: SampleService[] = [
     price: 100_000,
     priceIsFrom: true,
     durationMin: 60,
-    description: "Cari sumber bunyi dan oblak di shock, tie rod, ball joint, dan bearing roda. Bunyi gluduk di kaki depan Sirion 2007–2017 paling sering berasal dari karet support shockbreaker.",
+    description: "Pemeriksaan sumber bunyi dan oblak pada shock, tie rod, ball joint, dan bearing roda. Pada Sirion 2007–2017, bunyi di kaki-kaki depan paling sering berasal dari karet support shockbreaker yang aus.",
   },
   {
     slug: "ganti-support-shock",
@@ -112,7 +112,7 @@ export const sampleServices: SampleService[] = [
     price: 250_000,
     priceIsFrom: true,
     durationMin: 90,
-    description: "Penyebab paling umum bunyi gluduk di kaki depan Sirion 2007–2017 saat melewati polisi tidur atau jalan rusak. Harga tergantung merek part.",
+    description: "Penanganan bunyi di kaki-kaki depan Sirion 2007–2017 saat melewati polisi tidur atau jalan rusak, yang paling sering disebabkan karet support shock yang aus. Harga bergantung pada merek part.",
   },
   {
     slug: "servis-ac",

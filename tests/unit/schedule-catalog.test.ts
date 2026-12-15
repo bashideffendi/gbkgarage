@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatDuration } from "@/lib/date";
-import { isDbUnreachableAtBuild } from "@/lib/db";
+import { databaseUrl, isDbUnreachableAtBuild } from "@/lib/db";
 import { groupByCategory } from "@/modules/catalog/queries";
 import { breakRows, dayListLabel, openingHoursRows } from "@/modules/settings/schedule-format";
 import { schedule } from "../../prisma/seed/sample/settings";
@@ -49,5 +49,10 @@ describe("katalog dan durasi", () => {
     expect(isDbUnreachableAtBuild({ NEXT_PHASE: build, DATABASE_URL: "postgresql://u:p@postgres.railway.internal:5432/railway" })).toBe(true);
     expect(isDbUnreachableAtBuild({ NEXT_PHASE: build, DATABASE_URL: "postgresql://u:p@localhost:5432/gbk_test" })).toBe(false);
     expect(isDbUnreachableAtBuild({ DATABASE_URL: "postgresql://u:p@postgres.railway.internal:5432/railway" })).toBe(false);
+    // Dengan URL publik, build membaca DB sungguhan (D122); di runtime tetap jaringan privat.
+    const railway = { DATABASE_URL: "postgresql://u:p@postgres.railway.internal:5432/railway", DATABASE_PUBLIC_URL: "postgresql://u:p@x.proxy.rlwy.net:12345/railway" };
+    expect(isDbUnreachableAtBuild({ ...railway, NEXT_PHASE: build })).toBe(false);
+    expect(databaseUrl({ ...railway, NEXT_PHASE: build })).toBe(railway.DATABASE_PUBLIC_URL);
+    expect(databaseUrl(railway)).toBe(railway.DATABASE_URL);
   });
 });

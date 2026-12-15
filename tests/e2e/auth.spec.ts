@@ -34,7 +34,9 @@ test("OWNER masuk, melihat banner prototipe, dan membuka audit log", async ({ pa
   await expect(page.getByText("Mode prototipe", { exact: true })).toBeVisible();
   await expect(page.getByRole("main").getByText("Pelanggan", { exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Audit log" }).click();
+  // Audit Log tidak punya menu sendiri (D121); dibuka dari Pengaturan → Lainnya.
+  await page.goto("/admin/pengaturan?t=lainnya");
+  await page.getByRole("link", { name: "Buka Audit Log" }).click();
   await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();
   await expect(page.getByText("auth.login").first()).toBeVisible();
 });

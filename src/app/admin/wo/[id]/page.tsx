@@ -161,7 +161,7 @@ export default async function WoDetailPage({ params }: Props) {
               />
             ) : (
               <p className="rounded-md border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                Daftar inspeksi muncul saat status dipindah ke <strong>Diperiksa</strong>.
+                Inspeksi itu pilihan. Kalau mobil perlu dicek menyeluruh dulu, pilih <strong>Periksa Dulu</strong> saat mobil masih antre.
               </p>
             )}
           </section>

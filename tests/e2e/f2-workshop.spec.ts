@@ -42,7 +42,7 @@ test("admin check-in walk-in dan mulai periksa", async ({ page }) => {
   woUrl = new URL(page.url()).pathname;
   await expect(page.getByText("Antre").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Mulai periksa" }).click();
+  await page.getByRole("button", { name: "Periksa Dulu" }).click();
   await expect(page.getByText("Diperiksa").first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Rem" }).or(page.getByRole("heading", { name: "Inspeksi" }))).toBeVisible();
 });
@@ -163,4 +163,31 @@ test("harga modal tidak terkirim ke ADMIN, tetap ada untuk OWNER", async ({ brow
     expect(/\\?"costAvg\\?":\d/.test(html)).toBe(visible);
     await context.close();
   }
+});
+
+test("alur ringkas bengkel rumahan: Antre → Dikerjakan → Siap Diambil tanpa inspeksi (D121)", async ({ page }) => {
+  await login(page, "OWNER");
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/bengkel?checkin=1");
+  const sheet = page.getByRole("dialog", { name: "Check-in mobil" });
+  await sheet.getByLabel("Nama").fill("Pelanggan Alur Ringkas");
+  await sheet.getByLabel("Nomor HP").fill("0812 3456 0098");
+  await sheet.getByLabel("Plat").fill(`AD ${1000 + Math.floor(Math.random() * 8999)} GR`);
+  await sheet.getByLabel("Generasi").selectOption({ index: 1 });
+  await sheet.getByLabel("Odometer (km)").fill("54321");
+  await sheet.getByLabel("Keluhan dan pekerjaan diminta").fill("Ganti oli mesin");
+  await sheet.getByRole("button", { name: "Buat WO" }).click();
+  await expect(page).toHaveURL(/\/admin\/wo\/[^/]+$/);
+
+  await page.getByRole("button", { name: "Mulai Kerja" }).click();
+  await expect(page.getByRole("button", { name: "Selesai, Siap Diambil" })).toBeVisible();
+  await page.getByRole("button", { name: "Selesai, Siap Diambil" }).click();
+  await expect(page.getByText("Siap diambil").first()).toBeVisible();
+
+  // Papan bengkel hanya tiga kolom.
+  await page.goto("/admin/bengkel");
+  for (const name of [/^Antre, \d+ WO$/, /^Dikerjakan, \d+ WO$/, /^Siap Diambil, \d+ WO$/]) {
+    await expect(page.getByRole("region", { name })).toBeVisible();
+  }
+  await expect(page.getByRole("region", { name: /^Cek akhir/ })).toHaveCount(0);
 });

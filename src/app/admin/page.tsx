@@ -104,14 +104,14 @@ export default async function TodayPage() {
                   : null}
               </div>
             </div>
-            <ul className="grid grid-cols-3 sm:grid-cols-6">
+            <ul className="grid grid-cols-3">
               {woColumns.map((c) => (
                 <li key={c.status}>
                   <Link href={boardHref} className="group block px-4 py-3 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/60">
                     <span className={cn("block text-xl font-semibold tracking-tight tabular", c.count === 0 && "text-muted-foreground/60")}>{c.count}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
                       <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", STAGE_TONE[c.status])} />
-                      <span className="truncate">{STAGE_SHORT[c.status] ?? c.label}</span>
+                      <span className="truncate">{c.label}</span>
                     </span>
                   </Link>
                 </li>
@@ -213,16 +213,11 @@ export default async function TodayPage() {
 
 type ActionItem = { label: string; count: number; href: string; icon: LucideIcon };
 
-/** Label ringkas di strip alur supaya tidak terpotong di 6 kolom. */
-const STAGE_SHORT: Record<string, string> = { AWAITING_APPROVAL: "Persetujuan" };
 
 /** Warna tahap WO di strip alur bengkel: urut dari menunggu → siap. */
 const STAGE_TONE: Record<string, string> = {
   QUEUED: "bg-muted-foreground/40",
-  INSPECTING: "bg-info",
-  AWAITING_APPROVAL: "bg-attention",
   IN_PROGRESS: "bg-primary",
-  QC: "bg-info/60",
   READY: "bg-ok",
 };
 

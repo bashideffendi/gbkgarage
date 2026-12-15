@@ -25,7 +25,7 @@ export const PERMISSIONS = {
   "customer.anonymize": OWNER_ONLY,
   /** WO: lihat (MEKANIK hanya yang ditugaskan, difilter di query). */
   "wo.read": ALL,
-  /** WO: check-in, tugaskan mekanik, batalkan, Cek akhir → Siap diambil. */
+  /** WO: check-in, tugaskan mekanik, batalkan, Siap Diambil → Selesai. */
   "wo.manage": OWNER_ADMIN,
   /** WO: ubah status, catatan, foto, inspeksi (MEKANIK hanya WO yang ditugaskan). */
   "wo.work": ALL,
