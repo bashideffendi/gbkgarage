@@ -170,6 +170,8 @@ export async function seedHistory(db: PrismaClient, now = new Date()) {
         for (let k = 0; k < count; k++) {
           const isPart = chance(0.6);
           const ref = isPart ? parts[between(0, parts.length - 1)]! : weighted(serviceTable);
+          // Usulan tidak boleh mengulang pekerjaan yang sudah ada (nota tidak menagih dua kali).
+          if (lines.some((l) => l.ref.id === ref.id)) continue;
           const qty = isPart ? between(1, 2) : 1;
           const approved = chance(0.72);
           estimateItems.push({
