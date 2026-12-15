@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { averageRating, kmPerDay, nextServiceDue, normalizeTags, shortName, shouldQueuePeriodic } from "@/modules/crm/service";
+import { averageRating, kmPerDay, nextServiceDue, normalizeTags, serviceIntervalText, shortName, shouldQueuePeriodic } from "@/modules/crm/service";
 
 describe("perkiraan servis berikutnya", () => {
   it("tanpa riwayat odometer memakai waktu saja (6 bulan, tanggal dipertahankan)", () => {
-    expect(nextServiceDue({ lastServiceDate: "2026-06-15", lastKm: 80_000, history: [] })).toEqual({ dueDate: "2026-12-15", basis: "time", estimatedKm: 85_000 });
+    expect(nextServiceDue({ lastServiceDate: "2026-06-15", lastKm: 80_000, history: [] })).toEqual({ dueDate: "2026-12-15", basis: "time", estimatedKm: 90_000 });
+    expect(serviceIntervalText()).toBe("6 bulan atau 10.000 km");
   });
 
   it("tanggal 31 dibatasi akhir bulan", () => {
@@ -11,13 +12,13 @@ describe("perkiraan servis berikutnya", () => {
   });
 
   it("pemakaian tinggi → batas km tercapai lebih dulu", () => {
-    // 100 km/hari → 5.000 km dalam 50 hari.
+    // 100 km/hari → 10.000 km dalam 100 hari, lebih cepat dari 6 bulan.
     const history = [
       { date: "2026-01-01", km: 60_000 },
       { date: "2026-04-11", km: 70_000 },
     ];
     expect(kmPerDay(history)).toBe(100);
-    expect(nextServiceDue({ lastServiceDate: "2026-04-11", lastKm: 70_000, history })).toEqual({ dueDate: "2026-05-31", basis: "km", estimatedKm: 75_000 });
+    expect(nextServiceDue({ lastServiceDate: "2026-04-11", lastKm: 70_000, history })).toEqual({ dueDate: "2026-07-20", basis: "km", estimatedKm: 80_000 });
   });
 
   it("pemakaian rendah → tetap 6 bulan, km diperkirakan", () => {

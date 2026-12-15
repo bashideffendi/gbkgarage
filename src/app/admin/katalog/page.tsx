@@ -10,6 +10,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Input } from "@/components/ui/input";
 import { StatusChip } from "@/components/ui/status-chip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SIRION_GENERATIONS } from "@/config/sirion";
 import { formatDuration } from "@/lib/date";
 import { formatRupiah } from "@/lib/money";
 import { can } from "@/lib/rbac";
@@ -17,8 +18,6 @@ import { requireUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { shortGenerationLabel } from "@/modules/catalog/compat";
 import { listAdminProducts, listAdminServices, listProductCategories } from "@/modules/catalog/queries";
-import { getSetting } from "@/modules/settings/queries";
-import { SETTING_KEYS, generationsSchema } from "@/modules/settings/schema";
 
 export const metadata: Metadata = { title: "Katalog" };
 
@@ -119,8 +118,8 @@ async function ServicesTab({ user }: { user: Awaited<ReturnType<typeof requireUs
 }
 
 async function ProductsTab({ user, q, canCost, canAdjust }: { user: Awaited<ReturnType<typeof requireUser>>; q?: string; canCost: boolean; canAdjust: boolean }) {
-  const [products, categories, generations] = await Promise.all([listAdminProducts(user, q), listProductCategories(), getSetting(SETTING_KEYS.generations, generationsSchema)]);
-  const gens = (generations ?? []).map((g) => ({ code: g.code, label: shortGenerationLabel(g.label) }));
+  const [products, categories] = await Promise.all([listAdminProducts(user, q), listProductCategories()]);
+  const gens = SIRION_GENERATIONS.map((g) => ({ code: g.code, label: shortGenerationLabel(g.label) }));
   const catName = new Map(categories.map((c) => [c.id, c.name]));
   return (
     <div className="space-y-3">

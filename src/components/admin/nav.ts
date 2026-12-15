@@ -45,7 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/keuangan", label: "Keuangan", icon: LandmarkIcon, permission: "finance.read", keywords: ["laba rugi", "kas", "pengeluaran", "piutang", "transfer", "akun", "ekspor"] },
   { href: "/admin/analitik", label: "Analitik", icon: ChartNoAxesColumnIcon, permission: "analytics.read", keywords: ["grafik", "statistik", "laporan", "kpi"] },
   { href: "/admin/tim", label: "Tim", icon: ContactIcon, permission: "hr.self", keywords: ["absensi", "absen", "karyawan", "gaji", "kasbon", "slip", "sdm"] },
-  { href: "/admin/pengaturan", label: "Pengaturan", icon: SettingsIcon, permission: "settings.business", keywords: ["profil", "jam buka", "jadwal", "rekening", "qris", "template wa", "pengguna", "akun", "kata sandi", "generasi", "loyalti"] },
+  { href: "/admin/pengaturan", label: "Pengaturan", icon: SettingsIcon, permission: "settings.business", keywords: ["profil", "jam buka", "jadwal", "rekening", "qris", "template wa", "pengguna", "akun", "kata sandi", "loyalti"] },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollTextIcon, permission: "audit.read", keywords: ["riwayat", "aktivitas"] },
 ];
 

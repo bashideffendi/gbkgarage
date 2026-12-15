@@ -6,7 +6,7 @@ import { login } from "./helpers";
 test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, browser }) => {
   await page.goto("/booking?layanan=ganti-oli-filter");
   await expect(page.getByRole("heading", { name: "Booking servis" })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: /Ganti oli/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Ganti Oli/ })).toBeChecked();
 
   // Kosong → pesan di kolom yang perlu diperbaiki.
   await page.getByRole("button", { name: "Kirim booking" }).click();
@@ -17,7 +17,7 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
   await page.getByLabel("Nama").fill("Pelanggan E2E Booking");
   await page.getByLabel("Nomor HP (WhatsApp)").fill("0857-1111-2222");
   await page.getByLabel("Plat nomor").fill("ad 9876 zz");
-  await page.getByLabel("Generasi Sirion").selectOption({ label: "Sirion 2011–2015" });
+  await page.getByLabel("Generasi Sirion").selectOption({ label: "Sirion 2011–2017" });
   await page.getByLabel("Keluhan atau catatan").fill("Rem bunyi saat pagi");
   await page.waitForTimeout(3_100); // waktu isi minimal (anti bot)
   await page.getByRole("button", { name: "Kirim booking" }).click();
@@ -68,7 +68,7 @@ test("pelanggan booking, admin mengonfirmasi dan menyiapkan WA", async ({ page, 
 
 test("pelanggan membatalkan booking dari link", async ({ page }) => {
   await page.goto("/booking");
-  await page.getByRole("checkbox", { name: /Tune up/ }).check({ force: true });
+  await page.getByRole("checkbox", { name: /Tune Up/ }).check({ force: true });
   // Pilih tanggal terakhir yang buka supaya masih jauh dari batas pembatalan H-1.
   const dates = page.getByRole("radiogroup", { name: "Pilih tanggal" }).locator("label:not(:has(input[disabled]))");
   await dates.last().click();

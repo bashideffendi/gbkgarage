@@ -10,6 +10,7 @@ import { absoluteUrl } from "@/config/site";
 import { formatDate, formatDateShort, wibDateKey } from "@/lib/date";
 import { formatRupiah } from "@/lib/money";
 import { getCardByToken } from "@/modules/crm/portal";
+import { serviceIntervalText } from "@/modules/crm/service";
 import { WO_STATUS_LABEL, WO_STATUS_TONE } from "@/modules/workorder/service";
 
 // Halaman bertoken: selalu dinamis dan tidak diindeks (CLAUDE.md aturan 7).
@@ -67,7 +68,7 @@ export default async function CustomerCardPage({ params }: Props) {
                   </dd>
                   {v.next ? (
                     <dd className="text-[12px] text-muted-foreground">
-                      {v.next.basis === "km" ? "Berdasarkan jarak tempuh harianmu" : "Tiap 6 bulan atau 5.000 km, mana yang lebih dulu"}
+                      {v.next.basis === "km" ? "Berdasarkan jarak tempuh harianmu" : `Tiap ${serviceIntervalText()}, mana yang lebih dulu`}
                       {v.next.estimatedKm ? ` · sekitar ${v.next.estimatedKm.toLocaleString("id-ID")} km` : ""}
                     </dd>
                   ) : null}

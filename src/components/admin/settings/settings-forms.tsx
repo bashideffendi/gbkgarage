@@ -21,12 +21,11 @@ import {
   resetUserPassword,
   saveBank,
   saveBusiness,
-  saveGenerations,
   saveSchedule,
   saveWaTemplate,
   updateUser,
 } from "@/modules/settings/actions";
-import type { BankSettings, BusinessProfile, Generation, Schedule } from "@/modules/settings/schema";
+import type { BankSettings, BusinessProfile, Schedule } from "@/modules/settings/schema";
 
 const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -261,47 +260,6 @@ export function BankForm({ initial, qrisUrl }: { initial: BankSettings | null; q
           </div>
         </div>
         <SaveBar pending={pending || uploading} />
-      </FieldGroup>
-    </form>
-  );
-}
-
-// ── Generasi Sirion ──
-
-export function GenerationsForm({ initial }: { initial: Generation[] }) {
-  const [items, setItems] = useState(initial.map((g) => ({ ...g, fromYear: String(g.fromYear), toYear: g.toYear === null ? "" : String(g.toYear) })));
-  const { pending, errors, run } = useSubmit(() => undefined);
-  const set = (i: number, patch: Partial<(typeof items)[number]>) => setItems(items.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        run(
-          () => saveGenerations({ items: items.map((g) => ({ ...g, fromYear: Number(g.fromYear), toYear: g.toYear.trim() === "" ? null : Number(g.toYear) })) }),
-          "Daftar generasi tersimpan.",
-        );
-      }}
-    >
-      <FieldGroup>
-        <div className="space-y-3">
-          {items.map((g, i) => (
-            <div key={i} className="grid grid-cols-2 gap-3 rounded-md border p-3 sm:grid-cols-[0.8fr_2fr_0.8fr_0.8fr_auto] sm:items-end">
-              <TextField id={`gen-code-${i}`} label="Kode" value={g.code} onChange={(v) => set(i, { code: v })} error={errors[`items.${i}.code`]} />
-              <TextField id={`gen-label-${i}`} label="Nama" value={g.label} onChange={(v) => set(i, { label: v })} error={errors[`items.${i}.label`]} />
-              <TextField id={`gen-from-${i}`} label="Dari tahun" inputMode="numeric" value={g.fromYear} onChange={(v) => set(i, { fromYear: v })} error={errors[`items.${i}.fromYear`]} />
-              <TextField id={`gen-to-${i}`} label="Sampai" inputMode="numeric" placeholder="sekarang" value={g.toYear} onChange={(v) => set(i, { toYear: v })} error={errors[`items.${i}.toYear`]} />
-              <Button type="button" variant="ghost" size="icon" aria-label={`Hapus generasi ${g.code || i + 1}`} onClick={() => setItems(items.filter((_, j) => j !== i))}>
-                <Trash2Icon aria-hidden />
-              </Button>
-            </div>
-          ))}
-          <Button type="button" variant="outline" size="sm" onClick={() => setItems([...items, { code: "", label: "", fromYear: String(new Date().getFullYear()), toYear: "" }])}>
-            <PlusIcon aria-hidden /> Tambah Generasi
-          </Button>
-          <Err msg={errors.items} />
-        </div>
-        <SaveBar pending={pending} />
       </FieldGroup>
     </form>
   );

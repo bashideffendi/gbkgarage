@@ -8,6 +8,7 @@ import { InspectionPanel } from "@/components/admin/wo/inspection-panel";
 import { MechanicEditor, NoteForm, PromisedEditor, WoPoll, WoShareActions, WoStatusActions } from "@/components/admin/wo/wo-detail-actions";
 import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
+import { SIRION_GENERATIONS } from "@/config/sirion";
 import { formatDateTime, wibDateTimeInput } from "@/lib/date";
 import { formatPhone } from "@/lib/phone";
 import { can } from "@/lib/rbac";
@@ -15,8 +16,6 @@ import { requireUser } from "@/lib/session";
 import { shortGenerationLabel } from "@/modules/catalog/compat";
 import { listCatalogPicks } from "@/modules/catalog/queries";
 import type { WaTemplateKey } from "@/modules/notify/templates";
-import { getSetting } from "@/modules/settings/queries";
-import { SETTING_KEYS, generationsSchema } from "@/modules/settings/schema";
 import { getWoInvoice } from "@/modules/invoice/queries";
 import { INVOICE_STATUS_LABEL, INVOICE_STATUS_TONE, remaining } from "@/modules/invoice/service";
 import { formatRupiah } from "@/lib/money";
@@ -43,10 +42,9 @@ export default async function WoDetailPage({ params }: Props) {
   const canManage = can(user.role, "wo.manage");
   const assigned = wo.mechanics.some((m) => m.id === user.id);
   const closed = wo.status === "DONE" || wo.status === "CANCELLED";
-  const [picks, mechanics, generations, invoice] = await Promise.all([
+  const [picks, mechanics, invoice] = await Promise.all([
     closed ? Promise.resolve([]) : listCatalogPicks(user),
     canManage ? listMechanics() : Promise.resolve([]),
-    getSetting(SETTING_KEYS.generations, generationsSchema),
     getWoInvoice(user, id),
   ]);
   const canInvoice = can(user.role, "invoice.write");
@@ -61,7 +59,7 @@ export default async function WoDetailPage({ params }: Props) {
     if (invoice.hasRejected) waKeys.push("payment_rejected");
   }
   const showBilling = canInvoice && (wo.status === "QC" || wo.status === "READY" || !!invoice);
-  const genLabel = (generations ?? []).find((g) => g.code === wo.vehicle.generation)?.label;
+  const genLabel = SIRION_GENERATIONS.find((g) => g.code === wo.vehicle.generation)?.label;
   const now = new Date();
 
 

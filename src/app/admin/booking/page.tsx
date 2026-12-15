@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
+import { SIRION_GENERATIONS } from "@/config/sirion";
 import { formatDate, formatTime, wibDateKey } from "@/lib/date";
 import { BOOKING_STATUS_LABEL, BOOKING_STATUS_TONE } from "@/lib/labels";
 import { formatPhone } from "@/lib/phone";
@@ -19,9 +20,7 @@ import { cn } from "@/lib/utils";
 import { getAdminScheduleView, listBookings, listPendingBookings, type AdminBooking } from "@/modules/booking/queries";
 import { addDays, isDateKey, weekdayOf, type BookingDay } from "@/modules/booking/service";
 import { listActiveServices } from "@/modules/catalog/queries";
-import { getSetting } from "@/modules/settings/queries";
 import { listMechanics } from "@/modules/workorder/queries";
-import { SETTING_KEYS, generationsSchema } from "@/modules/settings/schema";
 
 export const metadata: Metadata = { title: "Booking" };
 
@@ -46,15 +45,14 @@ export default async function BookingAdminPage({ searchParams }: Props) {
   const to = week ? addDays(weekStart, 6) : date;
 
   const canCheckIn = can(user.role, "wo.manage");
-  const [view, bookings, pending, services, generations, mechanics] = await Promise.all([
+  const [view, bookings, pending, services, mechanics] = await Promise.all([
     getAdminScheduleView(user, from, to, now),
     listBookings(user, from, to),
     listPendingBookings(user, now),
     listActiveServices(user),
-    getSetting(SETTING_KEYS.generations, generationsSchema),
     canCheckIn ? listMechanics() : Promise.resolve(undefined),
   ]);
-  const genLabel = new Map((generations ?? []).map((g) => [g.code, g.label]));
+  const genLabel = new Map(SIRION_GENERATIONS.map((g) => [g.code, g.label]));
   const step = week ? 7 : 1;
   const viewHref = (d: string, w = week) => `/admin/booking?tanggal=${d}${w ? "&tampilan=minggu" : ""}`;
   const canWrite = can(user.role, "booking.write");
@@ -75,7 +73,7 @@ export default async function BookingAdminPage({ searchParams }: Props) {
             <NewBookingSheet
               key={params.baru === "1" ? "baru" : "tombol"}
               services={services}
-              generations={(generations ?? []).map((g) => ({ code: g.code, label: g.label }))}
+              generations={SIRION_GENERATIONS.map((g) => ({ code: g.code, label: g.label }))}
               defaultDate={date < today ? today : date}
               openInitially={params.baru === "1"}
             />

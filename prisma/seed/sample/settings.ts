@@ -1,4 +1,4 @@
-import type { BankSettings, BrandSettings, BusinessProfile, Generation, Schedule } from "@/modules/settings/schema";
+import type { BankSettings, BrandSettings, BusinessProfile, Schedule } from "@/modules/settings/schema";
 import type { SampleFlag } from "@/lib/labels";
 
 // Nilai contoh untuk pertanyaan terbuka di SPEC bagian 16 (lihat 12.1). Diganti lewat Pengaturan.
@@ -43,10 +43,3 @@ export const brand: BrandSettings = {
   primaryColor: "#C8102E",
 };
 
-// Rentang tahun perkiraan; wajib dicek pemilik bengkel (T2).
-export const generations: Generation[] = [
-  { code: "SIRION-07", label: "Sirion 2007–2011", fromYear: 2007, toYear: 2011 },
-  { code: "SIRION-11", label: "Sirion 2011–2015", fromYear: 2011, toYear: 2015 },
-  { code: "SIRION-15", label: "Sirion 2015–2018", fromYear: 2015, toYear: 2018 },
-  { code: "SIRION-18", label: "Sirion 2018–sekarang", fromYear: 2018, toYear: null },
-];

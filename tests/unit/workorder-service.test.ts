@@ -33,7 +33,8 @@ describe("transisi WO", () => {
 describe("inspeksi & estimasi", () => {
   it("template menghasilkan item berurutan", () => {
     const items = itemsFromTemplate(DEFAULT_INSPECTION_TEMPLATE);
-    expect(items[0]).toEqual({ group: "Mesin & oli", label: "Oli mesin", sortOrder: 0 });
+    expect(items[0]).toEqual({ group: "Mesin & Oli", label: "Oli Mesin", sortOrder: 0 });
+    expect(items.map((i) => i.label)).toEqual(expect.arrayContaining(["Karet Support Shock Depan", "Engine Mounting"]));
     expect(new Set(items.map((i) => i.sortOrder)).size).toBe(items.length);
   });
   it("ringkasan hijau/kuning/merah", () => {

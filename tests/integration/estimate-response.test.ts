@@ -47,7 +47,7 @@ describe.skipIf(!usable)("respons estimasi", () => {
     db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url, max: 4 }) });
     await cleanup();
     await db.customer.create({ data: { id: ids.customer, name: "Uji Estimasi", phone: "6281200009997", cardToken: `${P}_${Date.now()}` } });
-    await db.vehicle.create({ data: { id: ids.vehicle, customerId: ids.customer, plate: "ZZ9997ZZ", generation: "SIRION-15" } });
+    await db.vehicle.create({ data: { id: ids.vehicle, customerId: ids.customer, plate: "ZZ9997ZZ", generation: "SIRION-11" } });
     await db.productCategory.create({ data: { id: ids.category, name: "Uji", slug: `${P}-cat` } });
     await db.product.create({ data: { id: ids.partA, sku: "ITEST-PA", name: "Kampas uji", slug: `${P}-pa`, categoryId: ids.category, price: 150_000, onHand: 3 } });
     await db.product.create({ data: { id: ids.partB, sku: "ITEST-PB", name: "Filter uji", slug: `${P}-pb`, categoryId: ids.category, price: 50_000, onHand: 0 } });

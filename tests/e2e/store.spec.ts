@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test";
 // Alur kritis toko (SPEC 15, F4): produk → keranjang → checkout → halaman pesanan bertoken.
 
 test("pelanggan membeli part lalu melihat halaman pesanan", async ({ page }) => {
-  await page.goto("/toko?generasi=SIRION-15");
+  await page.goto("/toko?generasi=SIRION-18");
   await expect(page.getByRole("heading", { name: "Sparepart Daihatsu Sirion" })).toBeVisible();
-  await expect(page.getByText(/part cocok untuk Sirion 2015–2018/)).toBeVisible();
+  await expect(page.getByText(/part cocok untuk Sirion 2018–2022/)).toBeVisible();
 
-  await page.getByRole("link", { name: /Kampas rem depan/ }).first().click();
-  await expect(page.getByRole("heading", { name: "Kampas rem depan, 1 set" })).toBeVisible();
+  await page.getByRole("link", { name: /Kampas Rem Depan/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Kampas Rem Depan, 1 Set" })).toBeVisible();
   await page.getByRole("button", { name: "Tambah jumlah" }).click();
   await page.getByRole("button", { name: "Tambah ke keranjang" }).click();
   await expect(page.getByRole("link", { name: "Keranjang, 2 barang" })).toBeVisible();

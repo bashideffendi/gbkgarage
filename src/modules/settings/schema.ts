@@ -9,7 +9,6 @@ export const SETTING_KEYS = {
   schedule: "booking.schedule",
   bank: "payment.accounts",
   brand: "brand",
-  generations: "vehicle.generations",
   waTemplates: "wa.templates",
   inspectionTemplate: "inspection.template",
 } as const;
@@ -56,15 +55,10 @@ export const brandSchema = z.object({
   primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
 });
 
-export const generationsSchema = z.array(
-  z.object({ code: z.string().min(1), label: z.string().min(1), fromYear: z.number().int(), toYear: z.number().int().nullable() }),
-);
-
 export type BusinessProfile = z.infer<typeof businessProfileSchema>;
 export type Schedule = z.infer<typeof scheduleSchema>;
 export type BankSettings = z.infer<typeof bankSchema>;
 export type BrandSettings = z.infer<typeof brandSchema>;
-export type Generation = z.infer<typeof generationsSchema>[number];
 
 // ── Form Pengaturan (F7, D63) ──
 
@@ -121,19 +115,6 @@ export const bankFormSchema = z.object({
   qris: z.union([z.literal("keep"), z.literal("remove"), z.string().min(10).max(40)]),
 });
 
-export const generationFormSchema = z.object({
-  items: z
-    .array(
-      z.object({
-        code: z.string().trim().regex(/^[A-Za-z0-9_-]{1,20}$/, "Kode huruf/angka tanpa spasi."),
-        label: z.string().trim().min(2).max(60),
-        fromYear: z.number().int().min(1990).max(2100),
-        toYear: z.number().int().min(1990).max(2100).nullable(),
-      }),
-    )
-    .min(1, "Minimal satu generasi.")
-    .max(20),
-});
 
 export const waTemplateFormSchema = z.object({
   key: z.string().min(1).max(60),

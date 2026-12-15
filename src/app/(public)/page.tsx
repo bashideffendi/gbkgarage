@@ -1,4 +1,4 @@
-import { ArrowRightIcon, StarIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, ChevronDownIcon, StarIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { waLinkFor } from "@/components/public/public-shell";
@@ -10,7 +10,8 @@ import { LocationBlock } from "@/components/public/sections";
 import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/status-chip";
 import { siteConfig } from "@/config/site";
-import { autoRepairJsonLd } from "@/lib/seo";
+import { COMMON_ISSUES, GENERATION_FACTS, SIRION_FAQ } from "@/config/sirion";
+import { autoRepairJsonLd, faqJsonLd } from "@/lib/seo";
 import { listPublishedReviews } from "@/modules/crm/portal";
 import { filterProducts, shortGenerationLabel } from "@/modules/catalog/compat";
 import { listStoreCatalog, type StoreProduct } from "@/modules/catalog/store-queries";
@@ -25,6 +26,7 @@ const WA_MESSAGE = "Halo GBK Garage, saya mau tanya servis Sirion. (Dari halaman
 
 const SECTION_CONTAINER = "mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24";
 const SECTION_TITLE = "text-[28px] leading-tight font-semibold tracking-[-0.035em] sm:text-[32px]";
+const SECTION_LEAD = "mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty text-muted-foreground";
 const SECTION_LINK = "inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground";
 
 const heroImage = (
@@ -50,7 +52,7 @@ const STEPS = [
 export async function generateMetadata(): Promise<Metadata> {
   const { isPrototype } = await getPublicSiteState();
   return {
-    title: { absolute: `${siteConfig.fullName} · Bengkel Daihatsu Sirion Kartasura` },
+    title: { absolute: `${siteConfig.fullName} · Bengkel Spesialis Sirion Solo Raya` },
     description: siteConfig.description,
     robots: isPrototype ? { index: false, follow: false } : undefined,
   };
@@ -78,6 +80,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={autoRepairJsonLd(site)} />
+      <JsonLd data={faqJsonLd(SIRION_FAQ)} />
       <section
         aria-labelledby="judul"
         className="relative isolate flex flex-col bg-foreground text-white md:min-h-[calc(100svh-4rem)]"
@@ -96,13 +99,13 @@ export default async function HomePage() {
             <div>
               <h1
                 id="judul"
-                className="text-[clamp(2.25rem,9.5vw,3.5rem)] leading-[1.04] font-bold tracking-[-0.05em] md:text-[clamp(3.25rem,6vw,5rem)]"
+                className="text-[clamp(2.125rem,9vw,3.5rem)] leading-[1.04] font-bold tracking-[-0.05em] md:text-[clamp(3.25rem,5.6vw,4.75rem)]"
               >
-                Bengkel <br />
-                Spesialis Sirion
+                Bengkel Spesialis <br />
+                Sirion Solo Raya
               </h1>
-              <p className="mt-4 max-w-[24rem] text-[15px] leading-relaxed text-pretty text-white/90 sm:text-base">
-                Servis, perbaikan, dan sparepart untuk semua generasi Sirion.
+              <p className="mt-4 max-w-[26rem] text-[15px] leading-relaxed text-pretty text-white/90 sm:text-base">
+                Servis, perbaikan, dan sparepart Sirion 2007 sampai sekarang.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
                 <Button
@@ -126,58 +129,76 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-        {/* Fakta singkat hanya tampil kalau datanya ada (rating, jam buka). */}
-        {rating || mainHours ? (
-          <div className="bg-foreground md:bg-transparent">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <dl className="flex flex-wrap gap-x-8 gap-y-4 border-t border-white/25 py-5 text-sm sm:gap-x-12 md:py-6">
-                {rating ? (
-                  <div>
-                    <dt className="text-xs text-white/75">Rating Pelanggan</dt>
-                    <dd className="mt-1 flex items-center gap-1.5 font-semibold tabular">
-                      <StarIcon className="size-3.5 fill-current" aria-hidden />
-                      {rating} dari 5
-                    </dd>
-                  </div>
-                ) : null}
-                {mainHours ? (
-                  <div>
-                    <dt className="text-xs text-white/75">{mainHours.label}</dt>
-                    <dd className="mt-1 font-semibold tabular">{mainHours.value}</dd>
-                  </div>
-                ) : null}
-              </dl>
-            </div>
+        {/* Fakta singkat: lokasi selalu ada; rating dan jam buka hanya kalau datanya ada. */}
+        <div className="bg-foreground md:bg-transparent">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <dl className="flex flex-wrap gap-x-8 gap-y-4 border-t border-white/25 py-5 text-sm sm:gap-x-12 md:py-6">
+              <div>
+                <dt className="text-xs text-white/75">Lokasi</dt>
+                <dd className="mt-1 font-semibold">{site.business?.city ?? siteConfig.city}</dd>
+              </div>
+              {rating ? (
+                <div>
+                  <dt className="text-xs text-white/75">Rating Pelanggan</dt>
+                  <dd className="mt-1 flex items-center gap-1.5 font-semibold tabular">
+                    <StarIcon className="size-3.5 fill-current" aria-hidden />
+                    {rating} dari 5
+                  </dd>
+                </div>
+              ) : null}
+              {mainHours ? (
+                <div>
+                  <dt className="text-xs text-white/75">{mainHours.label}</dt>
+                  <dd className="mt-1 font-semibold tabular">{mainHours.value}</dd>
+                </div>
+              ) : null}
+            </dl>
           </div>
-        ) : null}
+        </div>
       </section>
 
       {gens.length > 0 ? (
         <section aria-labelledby="pilih-generasi" className="border-b bg-background">
           <div className={SECTION_CONTAINER}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 id="pilih-generasi" className={SECTION_TITLE}>Sparepart per Generasi</h2>
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+              <div>
+                <h2 id="pilih-generasi" className={SECTION_TITLE}>Sirion per Generasi</h2>
+                <p className={SECTION_LEAD}>Part dan perawatannya beda tiap kelompok tahun.</p>
+              </div>
               <Link href="/toko" className={SECTION_LINK}>
                 Semua Sparepart <ArrowRightIcon className="size-4" aria-hidden />
               </Link>
             </div>
-            <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border lg:grid-cols-4">
+            <ul className="mt-6 grid gap-px overflow-hidden rounded-md border bg-border sm:mt-8 sm:grid-cols-2 lg:grid-cols-4">
               {generations.map((generation) => {
                 const count = filterProducts(catalog.products, null, generation.code).length;
+                const facts = GENERATION_FACTS[generation.code];
                 return (
-                  <li key={generation.code} className="min-w-0">
+                  <li key={generation.code} className="flex min-w-0 flex-col bg-card p-5 sm:p-6">
+                    <span className="text-xs font-medium text-muted-foreground">Sirion</span>
+                    <h3 className="mt-1 text-[22px] font-semibold tracking-tight tabular">{shortGenerationLabel(generation.label)}</h3>
+                    {facts ? (
+                      <dl className="mt-4 grid gap-3 text-[13px] leading-snug">
+                        <div>
+                          <dt className="text-xs text-muted-foreground">Mesin</dt>
+                          <dd className="mt-0.5">{facts.engine}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-muted-foreground">Transmisi</dt>
+                          <dd className="mt-0.5">{facts.transmission}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-muted-foreground">Ciri</dt>
+                          <dd className="mt-0.5 text-pretty">{facts.looks}</dd>
+                        </div>
+                      </dl>
+                    ) : null}
                     <Link
                       href={`/toko?generasi=${generation.code}`}
-                      className="group relative flex h-full flex-col bg-card p-4 transition-colors hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground sm:p-6"
+                      className="group mt-5 inline-flex min-h-11 items-center justify-between gap-2 border-t pt-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground sm:mt-auto"
                     >
-                      <span className="text-xs font-medium text-muted-foreground">Sirion</span>
-                      <span className="mt-1 text-lg font-semibold tracking-tight tabular sm:text-[22px]">
-                        {shortGenerationLabel(generation.label)}
-                      </span>
-                      <span className="mt-5 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
-                        {count > 0 ? `${count} part cocok` : "Lihat Part"}
-                        <ArrowRightIcon className="size-4 shrink-0 text-foreground transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
-                      </span>
+                      {count > 0 ? `${count} Part Cocok` : "Lihat Part"}
+                      <ArrowRightIcon className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
                     </Link>
                   </li>
                 );
@@ -186,6 +207,32 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+
+      <section aria-labelledby="masalah-judul" className="border-b bg-card">
+        <div className={SECTION_CONTAINER}>
+          <h2 id="masalah-judul" className={SECTION_TITLE}>Keluhan Umum Sirion</h2>
+          <ul className="mt-6 grid gap-px overflow-hidden rounded-md border bg-border sm:mt-8 md:grid-cols-2">
+            {COMMON_ISSUES.map((issue) => (
+              <li key={issue.title} className="flex min-w-0 flex-col bg-background p-5 sm:p-6">
+                <span className="text-xs font-medium text-muted-foreground">{issue.applies}</span>
+                <h3 className="mt-1 text-lg font-semibold tracking-tight">{issue.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">{issue.body}</p>
+                {issue.link ? (
+                  <a
+                    href={issue.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${SECTION_LINK} mt-2 self-start`}
+                  >
+                    {issue.link.label} <ArrowUpRightIcon className="size-4" aria-hidden />
+                    <span className="sr-only">(situs resmi Daihatsu, tab baru)</span>
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="scroll-mt-16 border-b bg-card">
         <div className={`${SECTION_CONTAINER} grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16`}>
@@ -255,6 +302,33 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+
+      <section id="tanya-jawab" aria-labelledby="faq-judul" className="scroll-mt-16 border-b bg-background">
+        <div className={`${SECTION_CONTAINER} grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16`}>
+          <div>
+            <h2 id="faq-judul" className={SECTION_TITLE}>Tanya Jawab Seputar Sirion</h2>
+            {waLink ? (
+              <p className={SECTION_LEAD}>
+                Pertanyaan lain?{" "}
+                <a href={waLink} className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
+                  Tanya lewat WhatsApp
+                </a>
+              </p>
+            ) : null}
+          </div>
+          <div className="border-y divide-y">
+            {SIRION_FAQ.map((item) => (
+              <details key={item.question} className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <p className="pb-5 text-sm leading-relaxed text-pretty text-muted-foreground">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section id="lokasi" aria-labelledby="lokasi-judul" className="scroll-mt-16 bg-muted">
         <div className={SECTION_CONTAINER}>

@@ -6,6 +6,7 @@ import { AnonymizeButton, CustomerEditDialog, RotateCardButton, WaButton } from 
 import { Forbidden } from "@/components/admin/forbidden";
 import { PlateChip } from "@/components/ui/plate-chip";
 import { StatusChip } from "@/components/ui/status-chip";
+import { generationLabel } from "@/config/sirion";
 import { formatDateShort, formatDateTime } from "@/lib/date";
 import { CUSTOMER_SOURCE_LABEL, TRANSMISSION_LABEL } from "@/lib/labels";
 import { formatRupiah } from "@/lib/money";
@@ -13,8 +14,6 @@ import { formatPhone } from "@/lib/phone";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
 import { getCustomerProfile } from "@/modules/crm/queries";
-import { getSetting } from "@/modules/settings/queries";
-import { SETTING_KEYS, generationsSchema } from "@/modules/settings/schema";
 import { REMINDER_KIND_LABEL, REVIEW_STATUS_LABEL } from "@/modules/crm/service";
 import { INVOICE_STATUS_LABEL } from "@/modules/invoice/service";
 import { WA_TEMPLATES, type WaTemplateKey } from "@/modules/notify/templates";
@@ -30,9 +29,8 @@ export default async function CustomerProfilePage({ params }: Props) {
   const { id } = await params;
   const user = await requireUser(`/admin/pelanggan/${id}`);
   if (!can(user.role, "customer.read")) return <Forbidden description="Data pelanggan untuk Pemilik dan Admin." />;
-  const [c, generations] = await Promise.all([getCustomerProfile(user, id), getSetting(SETTING_KEYS.generations, generationsSchema)]);
+  const c = await getCustomerProfile(user, id);
   if (!c) notFound();
-  const genLabel = (code: string | null) => (code ? (generations?.find((g) => g.code === code)?.label ?? code) : null);
   const canWrite = can(user.role, "customer.write");
 
   return (
@@ -82,7 +80,7 @@ export default async function CustomerProfilePage({ params }: Props) {
                 <li key={v.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
                   <PlateChip plate={v.plate} />
                   <span className="min-w-0 flex-1 text-muted-foreground">
-                    {[genLabel(v.generation), v.year, v.transmission ? TRANSMISSION_LABEL[v.transmission] : null, v.color].filter(Boolean).join(" · ")}
+                    {[generationLabel(v.generation), v.year, v.transmission ? TRANSMISSION_LABEL[v.transmission] : null, v.color].filter(Boolean).join(" · ")}
                   </span>
                   <span className="text-[12px] text-muted-foreground tabular">
                     {v.lastOdometer ? `${v.lastOdometer.toLocaleString("id-ID")} km` : "—"} · {v.lastServiceAt ? `servis ${formatDateShort(v.lastServiceAt)}` : "belum servis"}

@@ -4,7 +4,13 @@
 import { addDays, addMonths, daysBetween, type DateKey } from "@/modules/finance/service";
 
 export type ServiceInterval = { months: number; km: number };
-export const DEFAULT_SERVICE_INTERVAL: ServiceInterval = { months: 6, km: 5_000 };
+/** Anjuran resmi Daihatsu untuk Sirion: setiap 10.000 km atau 6 bulan, mana yang lebih dulu (D120). */
+export const DEFAULT_SERVICE_INTERVAL: ServiceInterval = { months: 6, km: 10_000 };
+
+/** "6 bulan atau 10.000 km" untuk teks di portal pelanggan. */
+export function serviceIntervalText(interval: ServiceInterval = DEFAULT_SERVICE_INTERVAL): string {
+  return `${interval.months} bulan atau ${interval.km.toLocaleString("id-ID")} km`;
+}
 
 export type OdometerPoint = { date: DateKey; km: number };
 

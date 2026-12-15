@@ -76,7 +76,6 @@ async function main() {
   await ensureSetting(SETTING_KEYS.schedule, sample.schedule);
   await ensureSetting(SETTING_KEYS.bank, sample.bank);
   await ensureSetting(SETTING_KEYS.brand, sample.brand);
-  await ensureSetting(SETTING_KEYS.generations, sample.generations);
 
   if (mode === "owner-only") return;
 

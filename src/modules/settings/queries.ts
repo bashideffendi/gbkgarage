@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { SIRION_GENERATIONS, type Generation } from "@/config/sirion";
 import { cache } from "react";
 import type { z } from "zod";
 import { db, isDbUnreachableAtBuild } from "@/lib/db";
@@ -7,11 +8,9 @@ import { assertCan, type AuthUser } from "@/lib/rbac";
 import {
   SETTING_KEYS,
   businessProfileSchema,
-  generationsSchema,
   sampleFlagsSchema,
   scheduleSchema,
   type BusinessProfile,
-  type Generation,
   type Schedule,
 } from "./schema";
 
@@ -48,7 +47,7 @@ const PUBLIC_FALLBACK: PublicSiteState = {
     waNumber: siteConfig.waNumber,
   },
   schedule: null,
-  generations: [],
+  generations: SIRION_GENERATIONS,
 };
 
 /**
@@ -59,13 +58,12 @@ const PUBLIC_FALLBACK: PublicSiteState = {
 export const getPublicSiteState = cache(async (): Promise<PublicSiteState> => {
   if (isDbUnreachableAtBuild()) return PUBLIC_FALLBACK;
   try {
-    const [sampleFlags, business, schedule, generations] = await Promise.all([
+    const [sampleFlags, business, schedule] = await Promise.all([
       getSampleFlags(),
       getSetting(SETTING_KEYS.business, businessProfileSchema),
       getSetting(SETTING_KEYS.schedule, scheduleSchema),
-      getSetting(SETTING_KEYS.generations, generationsSchema),
     ]);
-    return { isPrototype: sampleFlags.length > 0, sampleFlags, business, schedule, generations: generations ?? [] };
+    return { isPrototype: sampleFlags.length > 0, sampleFlags, business, schedule, generations: SIRION_GENERATIONS };
   } catch (error) {
     console.error("[settings] gagal membaca Setting publik", error);
     return PUBLIC_FALLBACK;

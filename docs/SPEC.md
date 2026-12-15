@@ -63,7 +63,7 @@
 | Penjualan langsung (kasir) | Pembelian part di bengkel tanpa WO |
 | Pesanan toko | Pembelian lewat toko online |
 | Bukti bayar | Foto/screenshot transfer atau QRIS yang diunggah pelanggan |
-| Generasi | Generasi/model Sirion (daftar diatur di Pengaturan) [T2] |
+| Generasi | Generasi/model Sirion (daftar tetap di kode, `src/config/sirion.ts`, D120) |
 | Kartu pelanggan | Halaman `/k/…` berisi kendaraan, riwayat servis, dan poin |
 | Pekerjaan tertunda | Item estimasi yang ditolak pelanggan, untuk ditawarkan lagi nanti |
 | Tindak lanjut | Pesan beberapa hari setelah servis: menanyakan kondisi mobil dan meminta ulasan |
@@ -446,7 +446,7 @@ Seluruh angka di bawah adalah [asumsi] sampai T8 terjawab.
 
 ### 6.9 Pengingat servis
 
-- Interval servis berkala dari Setting (default 6 bulan atau 5.000 km, mana yang lebih dulu) [asumsi].
+- Interval servis berkala default 6 bulan atau 10.000 km, mana yang lebih dulu (anjuran resmi Daihatsu untuk Sirion, D120).
 - Perkiraan km memakai rata-rata km per hari dari riwayat odometer kendaraan itu (minimal 2 catatan). Tanpa riwayat itu, perkiraan memakai waktu saja.
 - Cron harian membuat `ServiceReminder` 7 hari sebelum jatuh tempo, `FOLLOW_UP` 3 hari setelah mobil diambil, dan `DECLINED_WORK` (6.4).
 - Pelanggan dengan `waOptOut` dilewati.
@@ -791,7 +791,7 @@ Keputusan 13 Des 2026: aplikasi dibangun dulu sebagai prototipe dengan data cont
 | # | Nilai contoh |
 |---|---|
 | T1 | Sen–Sab 08.00–16.00, istirahat 12.00–13.00 (Jumat 11.30–13.00), Minggu tutup, slot 60 menit, kapasitas 2 mobil |
-| T2 | Sekitar 12 jasa/paket contoh (mis. ganti oli + filter, servis berkala, tune up, servis rem, servis AC, kaki-kaki, kelistrikan, scan ECU) dengan harga contoh. Generasi: "Sirion 2007–2011", "Sirion 2011–2015", "Sirion 2015–2018", "Sirion 2018–sekarang". Rentang tahun ini perkiraan dan wajib dicek |
+| T2 | Sekitar 12 jasa/paket contoh (mis. ganti oli + filter, servis berkala, tune up, servis rem, servis AC, kaki-kaki, kelistrikan, scan ECU) dengan harga contoh. Generasi (diganti D120, sesuai riset): "Sirion 2007–2011", "Sirion 2011–2017", "Sirion 2018–2022", "Sirion 2022–Sekarang" |
 | T3 | Wordmark teks "GBK Garage" (Plus Jakarta Sans semibold) + ikon lucide `wrench`; warna biru petrol `#0B5C8A` |
 | T5 | Tanpa API key: cek ongkir langsung ke fallback "Tanya ongkir via WA". Test memakai penyedia tiruan (mock) |
 | T6 | Akun "Kas Tunai" + rekening "Bank Contoh 0000000000 a.n. GBK Garage"; gambar QRIS placeholder bertuliskan CONTOH |
@@ -855,7 +855,7 @@ Tidak ada yang menahan pengerjaan prototipe; sampai terjawab, berlaku nilai cont
 | # | Pertanyaan | Dipakai di |
 |---|---|---|
 | T1 ★ | Jam buka per hari, jam istirahat, jumlah lift/mekanik (kapasitas per slot), dan lama slot yang wajar | 6.2 |
-| T2 ★ | Daftar jasa & paket servis beserta harga; daftar generasi Sirion yang dilayani (nama + rentang tahun) | 5, 7.1, toko |
+| T2 ★ | Daftar jasa & paket servis beserta harga; daftar generasi Sirion yang dilayani (nama + rentang tahun; terjawab oleh riset, D120) | 5, 7.1, toko |
 | T3 ★ | Logo dan warna GBK Garage: ada file vektor (SVG/AI/PDF)? Warna merek? | 11.2 |
 | T4 ✓ | Sapaan ke pelanggan di website, portal & WA. **Dijawab 13 Des 2026: "kamu"**, bukan "Anda" | 8.2, 11.7 |
 | T5 | Penyedia API ongkir yang mau dipakai, kurir yang dilayani, dan apakah ada opsi ambil di bengkel | 6.7 |

@@ -22,7 +22,6 @@ import {
   businessFormSchema,
   changePasswordSchema,
   createUserSchema,
-  generationFormSchema,
   sampleFlagFormSchema,
   sampleFlagsSchema,
   scheduleFormSchema,
@@ -108,29 +107,6 @@ export async function saveBank(input: unknown) {
       await writeJson(tx, SETTING_KEYS.bank, value);
       await dropFlag(tx, "bank");
       return { result: null, audit: { action: "settings.bank", entity: "setting", entityId: SETTING_KEYS.bank, diff: { before, after: value } as object } };
-    },
-  });
-  if (res.ok) revalidateSite();
-  return res;
-}
-
-export async function saveGenerations(input: unknown) {
-  const res = await runAction({
-    input,
-    schema: generationFormSchema,
-    permission: "settings.business",
-    run: async ({ tx, data }) => {
-      const codes = data.items.map((i) => i.code.toUpperCase());
-      if (new Set(codes).size !== codes.length) throw new UserFacingError("Kode generasi tidak boleh sama.");
-      if (data.items.some((i) => i.toYear !== null && i.toYear < i.fromYear)) throw new UserFacingError("Tahun akhir harus setelah tahun awal.");
-      // Kode yang dipakai kendaraan tidak boleh hilang (data lama tetap terbaca).
-      const used = await tx.vehicle.findMany({ where: { generation: { notIn: codes } }, select: { generation: true }, distinct: ["generation"] });
-      const orphan = used.map((u) => u.generation).filter(Boolean);
-      if (orphan.length > 0) throw new UserFacingError(`Generasi ${orphan.join(", ")} masih dipakai kendaraan, jadi tidak bisa dihapus.`);
-      const before = await readJson(tx, SETTING_KEYS.generations);
-      const value = data.items.map((i) => ({ ...i, code: i.code.toUpperCase() }));
-      await writeJson(tx, SETTING_KEYS.generations, value);
-      return { result: null, audit: { action: "settings.generations", entity: "setting", entityId: SETTING_KEYS.generations, diff: { before, after: value } as object } };
     },
   });
   if (res.ok) revalidateSite();

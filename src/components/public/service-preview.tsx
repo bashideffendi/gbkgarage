@@ -9,15 +9,15 @@ const STAGES = ["Diterima", "Inspeksi", "Dikerjakan", "Siap diambil"];
 const DONE_UNTIL = 1;
 
 const FINDINGS: Array<{ item: string; note: string; tone: StatusTone; label: string }> = [
-  { item: "Oli mesin", note: "Level dan warna normal", tone: "ok", label: "Baik" },
-  { item: "Kampas rem depan", note: "Mulai tipis", tone: "attention", label: "Perlu perhatian" },
-  { item: "Karet stabilizer depan", note: "Sobek, bunyi saat belok", tone: "urgent", label: "Segera ditangani" },
+  { item: "Oli Mesin", note: "Level dan warna normal", tone: "ok", label: "Baik" },
+  { item: "Kampas Rem Depan", note: "Mulai tipis", tone: "attention", label: "Perlu perhatian" },
+  { item: "Karet Support Shock Depan", note: "Aus, bunyi gluduk di jalan rusak", tone: "urgent", label: "Segera ditangani" },
   { item: "Aki", note: "Tegangan normal", tone: "ok", label: "Baik" },
 ];
 
 const ESTIMATE = [
-  { job: "Ganti karet stabilizer depan", advice: "Disarankan sekarang" },
-  { job: "Ganti kampas rem depan", advice: "Bisa ditunda" },
+  { job: "Ganti Karet Support Shock Depan", advice: "Disarankan sekarang" },
+  { job: "Ganti Kampas Rem Depan", advice: "Bisa ditunda" },
 ];
 
 export function ServicePreview() {
@@ -27,7 +27,7 @@ export function ServicePreview() {
         <div className="flex items-center justify-between gap-3 border-b bg-muted/65 px-3 py-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <PlateChip plate="AD1234GB" />
-            <span className="truncate text-[13px] text-muted-foreground">Sirion 2015–2018 · AT</span>
+            <span className="truncate text-[13px] text-muted-foreground">Sirion 2011–2017 · AT</span>
           </div>
           <span className="shrink-0 font-mono text-xs text-muted-foreground">W2612-0041</span>
         </div>

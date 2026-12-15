@@ -35,7 +35,7 @@ describe.skipIf(!usable)("konkurensi slot booking", () => {
     db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url, max: 10 }) });
     await cleanup();
     await db.customer.create({ data: { id: ids.customer, name: "Uji Konkurensi", phone: "6281200009998", cardToken: `itest_${Date.now()}` } });
-    await db.vehicle.create({ data: { id: ids.vehicle, customerId: ids.customer, plate: "ZZ9998ZZ", generation: "SIRION-15" } });
+    await db.vehicle.create({ data: { id: ids.vehicle, customerId: ids.customer, plate: "ZZ9998ZZ", generation: "SIRION-11" } });
   }, 60_000);
 
   afterAll(async () => {

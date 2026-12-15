@@ -1,8 +1,9 @@
 import { absoluteUrl, siteConfig } from "@/config/site";
+import { SOLO_RAYA, type FaqItem } from "@/config/sirion";
 import type { PublicSiteState } from "@/modules/settings/queries";
 import type { StoreProductDetail } from "@/modules/catalog/store-queries";
 
-// JSON-LD untuk SEO (SPEC 4.1): AutoRepair (bengkel) dan Product (halaman part).
+// JSON-LD untuk SEO (SPEC 4.1): AutoRepair (bengkel), Product (halaman part), dan FAQPage (beranda).
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 
@@ -17,7 +18,7 @@ export function autoRepairJsonLd(site: PublicSiteState): Record<string, unknown>
     image: absoluteUrl("/images/sirion.webp"),
     priceRange: "Rp",
     paymentAccepted: "Cash, Bank transfer, QRIS",
-    areaServed: b?.city ?? siteConfig.city,
+    areaServed: SOLO_RAYA.map((name) => ({ "@type": "City", name })),
     address: {
       "@type": "PostalAddress",
       streetAddress: b?.address,
@@ -58,6 +59,18 @@ export function productJsonLd(product: StoreProductDetail): Record<string, unkno
       availability: AVAILABILITY[product.stock],
       url: absoluteUrl(`/toko/p/${product.slug}`),
     },
+  };
+}
+
+export function faqJsonLd(items: FaqItem[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 }
 

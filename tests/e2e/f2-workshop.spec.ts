@@ -94,8 +94,8 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
   await expect(page.getByText("Ada item belum berharga")).toBeHidden();
 
   // Tambah part dari katalog.
-  await page.getByLabel("Cari atau tulis item").fill("Filter oli");
-  await page.getByRole("list", { name: "Saran dari katalog" }).getByRole("button", { name: /Filter oli/ }).first().click();
+  await page.getByLabel("Cari atau tulis item").fill("Filter Oli");
+  await page.getByRole("list", { name: "Saran dari katalog" }).getByRole("button", { name: /Filter Oli 15601-BZ010/ }).first().click();
   await expect(draft.getByLabel("Nama item")).toHaveCount(2);
   await page.getByRole("button", { name: "Kirim estimasi" }).click();
   await expect(page.getByText(/Estimasi ronde 1 dikirim/).first()).toBeVisible();
@@ -111,10 +111,10 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
   await expect(cp.getByRole("heading", { level: 1, name: "Menunggu persetujuanmu" })).toBeVisible();
   await expect(cp.getByText("Kampas tipis, tinggal 2 mm", { exact: true })).toBeVisible();
   await expect(cp.getByRole("button", { name: /Perbesar foto 1/i })).toBeVisible();
-  // Default: item "Segera" tercentang. Setujui hanya Filter oli (sebagian): hapus centang jasa, centang filter.
+  // Default: item "Segera" tercentang. Setujui hanya Filter Oli (sebagian): hapus centang jasa, centang filter.
   const urgentBox = cp.getByRole("checkbox").first();
   await urgentBox.uncheck();
-  await cp.getByRole("checkbox", { name: /Filter oli/ }).check();
+  await cp.getByRole("checkbox", { name: /Filter Oli 15601-BZ010/ }).check();
   await cp.getByRole("button", { name: "Kirim jawaban" }).click();
   const dialog = cp.getByRole("dialog");
   await expect(dialog).toContainText("Setujui 1 pekerjaan senilai");
@@ -128,7 +128,7 @@ test("admin melengkapi estimasi, pelanggan setuju sebagian di /s/", async ({ pag
   await page.reload();
   await expect(page.getByText("Dikerjakan").first()).toBeVisible();
   const parts = page.getByRole("region", { name: "Part dipesan" }).or(page.locator("section[aria-labelledby=part]"));
-  await expect(parts).toContainText("Filter oli");
+  await expect(parts).toContainText("Filter Oli");
   await expect(parts).toContainText("Dipesan");
   await expect(page.getByRole("region", { name: /Estimasi ronde 1/i })).toContainText("Ditolak");
 });
@@ -146,7 +146,7 @@ test("mekanik mengambil part: hanya yang disetujui", async ({ browser }) => {
   await expect(sheet.getByRole("status")).toContainText("belum ada di estimasi yang disetujui");
   await sheet.getByLabel("Kode part").fill("FLT-OLI-01");
   await sheet.getByRole("button", { name: "Catat" }).click();
-  await expect(sheet.getByRole("status")).toContainText("Filter oli dicatat diambil");
+  await expect(sheet.getByRole("status")).toContainText("Filter Oli 15601-BZ010 dicatat diambil");
   await context.close();
 });
 

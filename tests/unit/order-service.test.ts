@@ -128,22 +128,25 @@ describe("checkoutSchema", () => {
 
 describe("kecocokan generasi", async () => {
   const { compatibilityText, filterProducts } = await import("@/modules/catalog/compat");
-  const gens = [
-    { code: "SIRION-15", label: "Sirion 2015–2018" },
-    { code: "SIRION-18", label: "Sirion 2018–sekarang" },
-  ];
+  const { SIRION_GENERATIONS: gens, generationLabel } = await import("@/config/sirion");
   it("label ringkas", () => {
     expect(compatibilityText([], gens)).toBe("Cocok semua generasi Sirion");
-    expect(compatibilityText(["SIRION-15", "SIRION-18"], gens)).toBe("Cocok Sirion 2015–2018, 2018–sekarang");
+    expect(compatibilityText(["SIRION-11", "SIRION-18"], gens)).toBe("Cocok Sirion 2011–2017, 2018–2022");
   });
   it("filter generasi menyertakan part universal", () => {
     const items = [
       { id: "a", categorySlug: "rem", compatibleGenerations: ["SIRION-18"] },
       { id: "b", categorySlug: "rem", compatibleGenerations: [] },
-      { id: "c", categorySlug: "filter", compatibleGenerations: ["SIRION-15"] },
+      { id: "c", categorySlug: "filter", compatibleGenerations: ["SIRION-11"] },
     ];
-    expect(filterProducts(items, null, "SIRION-15").map((p) => p.id)).toEqual(["b", "c"]);
+    expect(filterProducts(items, null, "SIRION-11").map((p) => p.id)).toEqual(["b", "c"]);
     expect(filterProducts(items, "rem", "SIRION-18").map((p) => p.id)).toEqual(["a", "b"]);
     expect(filterProducts(items, null, null)).toHaveLength(3);
+  });
+  it("rentang generasi sesuai riset dan tidak tumpang tindih kecuali tahun peralihan", () => {
+    expect(gens.map((g) => g.label)).toEqual(["Sirion 2007–2011", "Sirion 2011–2017", "Sirion 2018–2022", "Sirion 2022–Sekarang"]);
+    expect(generationLabel("SIRION-11")).toBe("Sirion 2011–2017");
+    expect(generationLabel("KODE-LAMA")).toBe("KODE-LAMA");
+    expect(generationLabel(null)).toBeNull();
   });
 });

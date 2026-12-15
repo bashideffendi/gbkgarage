@@ -6,7 +6,6 @@ import {
   BankForm,
   BusinessForm,
   CreateUserDialog,
-  GenerationsForm,
   SampleDoneButton,
   ScheduleForm,
   UserRowActions,
@@ -24,7 +23,7 @@ import { DEFAULT_LOYALTY } from "@/modules/loyalty/service";
 import { mediaUrl } from "@/modules/media/service";
 import { WA_TEMPLATE_KEYS, WA_TEMPLATES, waTemplateOverridesSchema } from "@/modules/notify/templates";
 import { getSampleFlags, getSetting, listUsers } from "@/modules/settings/queries";
-import { SETTING_KEYS, bankSchema, businessProfileSchema, generationsSchema, scheduleSchema, type Schedule } from "@/modules/settings/schema";
+import { SETTING_KEYS, bankSchema, businessProfileSchema, scheduleSchema, type Schedule } from "@/modules/settings/schema";
 
 export const metadata: Metadata = { title: "Pengaturan" };
 
@@ -181,13 +180,9 @@ async function UsersTab({ user }: { user: Awaited<ReturnType<typeof requireUser>
 }
 
 async function OtherTab({ flags, canMark }: { flags: string[]; canMark: boolean }) {
-  const generations = await getSetting(SETTING_KEYS.generations, generationsSchema);
   const pending = MANUAL_FLAGS.filter((f) => flags.includes(f));
   return (
     <div className="space-y-5">
-      <Section title="Generasi Sirion" description="Dipakai di kendaraan, booking, dan kecocokan part. Kode yang terpakai tidak bisa dihapus.">
-        <GenerationsForm initial={generations ?? []} />
-      </Section>
       <Section title="Poin Loyalti" description="Aturan poin yang berlaku saat ini.">
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="rounded-md border p-3">

@@ -1,7 +1,7 @@
 // Generator pelanggan & kendaraan contoh. Seeded, jadi hasilnya selalu sama.
 // Nomor HP hanya pola dummy 0812-0000-xxxx (SPEC 12).
 
-import { generations } from "./settings";
+import { SIRION_GENERATIONS as generations } from "@/config/sirion";
 
 export function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -92,7 +92,8 @@ export function buildSampleCustomers(count = 300, seed = 20261213): SampleCustom
           plate: plate(),
           generation: gen.code,
           year: gen.fromYear + Math.floor(rand() * (toYear - gen.fromYear + 1)),
-          transmission: rand() < 0.65 ? "MT" : "AT",
+          // Sirion 2022 ke atas hanya D-CVT (otomatis). rand() tetap dipanggil supaya urutan acak (plat, dll.) tidak bergeser.
+          transmission: rand() < 0.65 && gen.code !== "SIRION-22" ? "MT" : "AT",
           color: pick(COLORS),
           lastOdometer: 20_000 + Math.floor(rand() * 160_000),
         };

@@ -28,26 +28,44 @@ export const inspectionTemplateSchema = z.object({
 });
 export type InspectionTemplate = z.infer<typeof inspectionTemplateSchema>;
 
-/** Isi awal template [asumsi SPEC 6.4]. Bisa diganti OWNER lewat Setting `inspection.template`. */
+/**
+ * Isi awal template [asumsi SPEC 6.4]. Bisa diganti OWNER lewat Setting `inspection.template`.
+ * Versi 2 (D120): item khas Sirion dari riset (karet support shock, engine mounting, oli transmisi, recall
+ * pompa bensin 2018–2019) dan nama item dalam Title Case.
+ */
 export const DEFAULT_INSPECTION_TEMPLATE: InspectionTemplate = {
-  version: 1,
+  version: 2,
   groups: [
-    { name: "Mesin & oli", items: [{ label: "Oli mesin" }, { label: "Kebocoran oli" }, { label: "Belt & tensioner" }, { label: "Filter udara" }] },
-    { name: "Pendinginan", items: [{ label: "Air radiator" }, { label: "Selang radiator" }, { label: "Kipas radiator" }] },
-    { name: "Rem", items: [{ label: "Kampas rem depan", measurement: "mm" }, { label: "Kampas rem belakang", measurement: "mm" }, { label: "Minyak rem" }] },
-    { name: "Kaki-kaki & suspensi", items: [{ label: "Shock absorber" }, { label: "Tie rod & ball joint" }, { label: "Karet boot as roda" }] },
+    {
+      name: "Mesin & Oli",
+      items: [
+        { label: "Oli Mesin" },
+        { label: "Kebocoran Oli" },
+        { label: "Belt & Tensioner" },
+        { label: "Filter Udara" },
+        { label: "Engine Mounting" },
+        { label: "Oli Transmisi (Manual, AT, atau CVT)" },
+      ],
+    },
+    { name: "Pendinginan", items: [{ label: "Air Radiator" }, { label: "Selang Radiator" }, { label: "Kipas Radiator" }] },
+    { name: "Rem", items: [{ label: "Kampas Rem Depan", measurement: "mm" }, { label: "Kampas Rem Belakang", measurement: "mm" }, { label: "Minyak Rem" }] },
+    {
+      name: "Kaki-Kaki & Suspensi",
+      items: [{ label: "Karet Support Shock Depan" }, { label: "Shock Absorber" }, { label: "Tie Rod & Ball Joint" }, { label: "Karet Boot As Roda" }],
+    },
     {
       name: "Ban",
       items: [
-        { label: "Ban depan kiri", measurement: "mm alur" },
-        { label: "Ban depan kanan", measurement: "mm alur" },
-        { label: "Ban belakang kiri", measurement: "mm alur" },
-        { label: "Ban belakang kanan", measurement: "mm alur" },
+        { label: "Ban Depan Kiri", measurement: "mm alur" },
+        { label: "Ban Depan Kanan", measurement: "mm alur" },
+        { label: "Ban Belakang Kiri", measurement: "mm alur" },
+        { label: "Ban Belakang Kanan", measurement: "mm alur" },
       ],
     },
-    { name: "Kelistrikan & aki", items: [{ label: "Aki", measurement: "volt" }, { label: "Lampu depan & belakang" }, { label: "Klakson & wiper" }] },
-    { name: "AC", items: [{ label: "Suhu udara keluar", measurement: "°C" }, { label: "Filter kabin" }] },
-    { name: "Body & lampu", items: [{ label: "Lampu sein & rem" }, { label: "Kaca & spion" }] },
+    { name: "Kelistrikan & Aki", items: [{ label: "Aki", measurement: "volt" }, { label: "Lampu Depan & Belakang" }, { label: "Klakson & Wiper" }] },
+    { name: "AC", items: [{ label: "Suhu Udara Keluar", measurement: "°C" }, { label: "Filter Kabin" }] },
+    { name: "Bodi & Lampu", items: [{ label: "Lampu Sein & Rem" }, { label: "Kaca & Spion" }] },
+    { name: "Recall", items: [{ label: "Recall Pompa Bensin (Produksi Jan 2018–Sep 2019)" }] },
   ],
 };
 

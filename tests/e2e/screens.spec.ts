@@ -45,7 +45,7 @@ for (const size of SIZES) {
     await page.getByLabel("Nama").fill("Budi Santoso");
     await page.getByLabel("Nomor HP (WhatsApp)").fill(`0857-2222-${size.width}`);
     await page.getByLabel("Plat nomor").fill(`AD ${size.width} SC`);
-    await page.getByLabel("Generasi Sirion").selectOption({ label: "Sirion 2015–2018" });
+    await page.getByLabel("Generasi Sirion").selectOption({ label: "Sirion 2011–2017" });
     await page.getByLabel("Keluhan atau catatan").fill("AC kurang dingin, bunyi di kaki-kaki depan");
     await page.waitForTimeout(3_100);
     await page.getByRole("button", { name: "Kirim booking" }).click();
@@ -199,7 +199,7 @@ for (const size of SIZES) {
         items: {
           create: [
             { kind: "LABOR", description: "Servis berkala 40.000 km", qty: 1, unitPrice: 250_000, sortOrder: 0, unitCostSnapshot: 0 },
-            { kind: "PART", description: "Oli mesin 0W-20, 1 liter", qty: 3, unitPrice: 95_000, sortOrder: 1, unitCostSnapshot: 72_000 },
+            { kind: "PART", description: "Oli Mesin 0W-20 Full Sintetis, 1 Liter", qty: 3, unitPrice: 95_000, sortOrder: 1, unitCostSnapshot: 72_000 },
           ],
         },
         payments: { create: [{ method: "CASH", amount: 200_000, status: "ACCEPTED", submittedBy: "STAFF", accountId: "smp_acc_kas" }] },
@@ -308,7 +308,7 @@ for (const size of SIZES) {
     await expect(page).toHaveURL(/\/admin\/stok\/opname\//);
     await noHScroll();
     await shot("admin-opname");
-    await page.getByRole("button", { name: /Filter oli/ }).first().click();
+    await page.getByRole("button", { name: /Filter Oli/ }).first().click();
     await shot("admin-opname-hitung");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Batalkan opname" }).click();
@@ -418,7 +418,7 @@ for (const size of [
       ["/admin/pengaturan?t=pembayaran", "pengaturan-pembayaran", "QRIS statis"],
       ["/admin/pengaturan?t=template", "pengaturan-template", "Mobil diterima"],
       ["/admin/pengaturan?t=pengguna", "pengaturan-pengguna", "Tambah akun"],
-      ["/admin/pengaturan?t=lainnya", "pengaturan-lainnya", "Generasi Sirion"],
+      ["/admin/pengaturan?t=lainnya", "pengaturan-lainnya", "Poin Loyalti"],
       ["/ganti-sandi", "ganti-sandi", "Kata sandi lama"],
     ] as const) {
       await page.goto(path);

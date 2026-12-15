@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 
@@ -27,6 +28,11 @@ const tables = await db.$queryRaw<Array<{ tablename: string }>>`
 if (tables.length > 0) {
   const list = tables.map((t) => `"public"."${t.tablename.replace(/"/g, '""')}"`).join(", ");
   await db.$executeRawUnsafe(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`);
+}
+// TRUNCATE ikut menghapus akun demo yang dibuat migrasi (D117); buat ulang dari SQL migrasinya supaya sama dengan produksi.
+const demoSql = readFileSync("prisma/migrations/20261215080000_username_login/migration.sql", "utf8");
+for (const stmt of demoSql.slice(demoSql.indexOf("INSERT INTO")).split(/;\s*(?:\n|$)/)) {
+  if (stmt.trim()) await db.$executeRawUnsafe(stmt);
 }
 await db.$disconnect();
 

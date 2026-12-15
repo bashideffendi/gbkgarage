@@ -38,7 +38,7 @@ test.beforeAll(async () => {
   // WO yang sudah Siap diambil: 1 jasa + 2 coolant disetujui, part sudah keluar dari stok.
   const db = prisma();
   await db.customer.create({ data: { id: ids.cus, name: "Pelanggan Nota Uji", phone: `62812${Date.now().toString().slice(-7)}`, cardToken: `e2e_card_${run}` } });
-  await db.vehicle.create({ data: { id: ids.veh, customerId: ids.cus, plate: `AD${4000 + Math.floor(Math.random() * 999)}NT`, generation: "SIRION-15" } });
+  await db.vehicle.create({ data: { id: ids.veh, customerId: ids.cus, plate: `AD${4000 + Math.floor(Math.random() * 999)}NT`, generation: "SIRION-11" } });
   await db.workOrder.create({
     data: { id: ids.wo, code: `W-E2E-${run}`.slice(0, 20), token, customerId: ids.cus, vehicleId: ids.veh, odometerIn: 88_000, complaint: "Servis berkala dan ganti coolant", status: "READY", readyAt: new Date() },
   });
@@ -55,7 +55,7 @@ test.beforeAll(async () => {
       items: {
         create: [
           { kind: "LABOR", description: "Jasa servis berkala", qty: 1, unitPrice: 150_000, priority: "RECOMMENDED", decision: "APPROVED" },
-          { kind: "PART", description: "Air radiator (coolant) siap pakai, 1 liter", qty: 2, unitPrice: 45_000, priority: "RECOMMENDED", decision: "APPROVED", productId },
+          { kind: "PART", description: "Air Radiator (Coolant) Siap Pakai, 1 Liter", qty: 2, unitPrice: 45_000, priority: "RECOMMENDED", decision: "APPROVED", productId },
         ],
       },
     },
@@ -160,7 +160,7 @@ test("kasir: jual coolant tunai dengan kembalian", async ({ page }) => {
   await search.press("Enter");
   await search.fill("coolant");
   await search.press("Enter");
-  await expect(page.getByLabel("Jumlah Air radiator (coolant) siap pakai, 1 liter")).toHaveValue("2");
+  await expect(page.getByLabel("Jumlah Air Radiator (Coolant) Siap Pakai, 1 Liter")).toHaveValue("2");
   await page.keyboard.press("F9");
   await page.getByLabel(/Uang diterima/).fill("100000");
   await expect(page.getByText(/Kembalian/)).toContainText("Rp10.000");

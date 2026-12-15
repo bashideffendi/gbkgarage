@@ -5,12 +5,11 @@ import { PageHeader } from "@/components/admin/page-header";
 import { WalkInSheet } from "@/components/admin/wo/check-in-forms";
 import { KanbanBoard } from "@/components/admin/wo/kanban-board";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { SIRION_GENERATIONS } from "@/config/sirion";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { shortGenerationLabel } from "@/modules/catalog/compat";
-import { getSetting } from "@/modules/settings/queries";
-import { SETTING_KEYS, generationsSchema } from "@/modules/settings/schema";
 import { getBoard, listMechanics } from "@/modules/workorder/queries";
 
 export const metadata: Metadata = { title: "Bengkel" };
@@ -21,12 +20,8 @@ export default async function WorkshopPage({ searchParams }: Props) {
   const user = await requireUser("/admin/bengkel");
   const params = await searchParams;
   const canManage = can(user.role, "wo.manage");
-  const [cards, mechanics, generations] = await Promise.all([
-    getBoard(user, { mechanicId: params.mekanik, generation: params.generasi }),
-    listMechanics(),
-    getSetting(SETTING_KEYS.generations, generationsSchema),
-  ]);
-  const gens = generations ?? [];
+  const [cards, mechanics] = await Promise.all([getBoard(user, { mechanicId: params.mekanik, generation: params.generasi }), listMechanics()]);
+  const gens = SIRION_GENERATIONS;
   const genLabel = new Map(gens.map((g) => [g.code, shortGenerationLabel(g.label)]));
   const filtered = !!(params.mekanik || params.generasi);
   const href = (patch: Record<string, string | undefined>) => {

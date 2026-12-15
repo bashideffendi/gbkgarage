@@ -80,7 +80,7 @@ describe.skipIf(!usable)("buku nota: stok, kas, poin", () => {
     db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url, max: 4 }) });
     await cleanup();
     await db.customer.create({ data: { id: ids.customer, name: "Uji Nota", phone: "6281200009996", cardToken: `${P}_${Date.now()}` } });
-    await db.vehicle.create({ data: { id: ids.vehicle, customerId: ids.customer, plate: "ZZ9996ZZ", generation: "SIRION-15" } });
+    await db.vehicle.create({ data: { id: ids.vehicle, customerId: ids.customer, plate: "ZZ9996ZZ", generation: "SIRION-11" } });
     await db.productCategory.create({ data: { id: ids.category, name: "Uji", slug: `${P}-cat` } });
     await db.product.create({ data: { id: ids.part, sku: "ITEST-INV", name: "Kampas uji", slug: `${P}-part`, categoryId: ids.category, price: 100_000, costAvg: 60_000, onHand: START } });
     await db.cashAccount.create({ data: { id: ids.acc, name: "Kas uji", kind: "CASH", sortOrder: 999 } });
