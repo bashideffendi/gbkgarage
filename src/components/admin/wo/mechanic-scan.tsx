@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { pickPart, resolveWoCode } from "@/modules/workorder/actions";
-import { CameraScanner } from "./camera-scanner";
+import { CameraScanner, SCAN_SHEET_CLASS } from "./camera-scanner";
 
 /** Scan kartu QR WO → buka WO di mode mekanik. */
 export function ScanWoButton() {
@@ -34,7 +34,7 @@ export function ScanWoButton() {
         <ScanLineIcon aria-hidden /> Scan Kartu WO
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[92svh] overflow-y-auto">
+        <SheetContent side="bottom" className={SCAN_SHEET_CLASS}>
           <SheetHeader>
             <SheetTitle>Scan Kartu WO</SheetTitle>
             <SheetDescription>Arahkan kamera ke QR di kartu yang tergantung di mobil.</SheetDescription>
@@ -89,7 +89,7 @@ export function PickPartButton({ workOrderId }: { workOrderId: string }) {
         <ScanLineIcon aria-hidden /> Ambil Part
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[92svh] overflow-y-auto">
+        <SheetContent side="bottom" className={SCAN_SHEET_CLASS}>
           <SheetHeader>
             <SheetTitle>Ambil Part</SheetTitle>
             <SheetDescription>Scan barcode di kemasan part. Hanya part di estimasi yang disetujui.</SheetDescription>

@@ -5,7 +5,7 @@ import { MinusIcon, PlusIcon, ScanLineIcon, SearchIcon, Trash2Icon, UserIcon, XI
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { CameraScanner } from "@/components/admin/wo/camera-scanner";
+import { CameraScanner, SCAN_SHEET_CLASS } from "@/components/admin/wo/camera-scanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
@@ -360,7 +360,7 @@ export function Counter({ items }: { items: CounterItem[] }) {
       </aside>
 
       <Sheet open={scan} onOpenChange={setScan}>
-        <SheetContent side="bottom" className="max-h-[92svh] overflow-y-auto">
+        <SheetContent side="bottom" className={SCAN_SHEET_CLASS}>
           <SheetHeader>
             <SheetTitle>Scan Barcode Part</SheetTitle>
             <SheetDescription>Arahkan kamera ke barcode. Setiap kode yang terbaca langsung masuk keranjang.</SheetDescription>

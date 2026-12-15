@@ -5,6 +5,12 @@ import { CameraOffIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /**
+ * Kelas lembar bawah untuk layar scan: penuh di HP, di layar lebar jadi panel tengah selebar HP
+ * supaya pratinjau kamera tidak memenuhi seluruh layar laptop.
+ */
+export const SCAN_SHEET_CLASS = "max-h-[92svh] overflow-y-auto sm:mx-auto sm:max-w-md sm:rounded-t-xl sm:border-x";
+
+/**
  * Scan QR/barcode dengan kamera belakang HP (@zxing/browser, dimuat saat dibuka saja).
  * Memanggil onResult sekali per kode yang berbeda.
  */
