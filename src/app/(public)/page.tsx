@@ -62,50 +62,57 @@ export default async function HomePage() {
       <JsonLd data={autoRepairJsonLd(site)} />
       {/* Layar pertama: bengkel apa, di mana, dan langkah berikutnya (SPEC 7.1). */}
       <section aria-labelledby="judul" className="relative overflow-hidden border-b bg-card">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-14 pb-12 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6 lg:pt-28 lg:pb-24">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pt-12 pb-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:pt-24 lg:pb-20">
           <div>
-            <h1 id="judul" className="text-[40px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[52px] lg:text-[64px]">
-              Bengkel Spesialis Sirion
+            <h1 id="judul" className="text-[44px] leading-[0.98] font-extrabold tracking-[-0.04em] text-balance sm:text-[60px] lg:text-[72px]">
+              Bengkel Spesialis <span className="text-primary">Sirion</span>
             </h1>
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-pretty text-muted-foreground">
               Servis, perbaikan, dan sparepart Sirion semua generasi.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 px-6 text-[15px]">
                 <Link href="/booking">
                   <CalendarCheckIcon aria-hidden /> Booking Servis
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="ghost" className="h-12 px-4 text-[15px]">
+              <Button asChild size="lg" variant="outline" className="h-12 px-5 text-[15px]">
                 <Link href="/toko">
                   Belanja Sparepart <ArrowRightIcon aria-hidden />
                 </Link>
               </Button>
             </div>
-            <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+            <dl className="mt-10 grid max-w-md grid-cols-3 divide-x border-y text-sm">
               {reviews.average !== null ? (
-                <div>
-                  <dt className="text-[12px] text-muted-foreground">Rating Pelanggan</dt>
-                  <dd className="mt-1 flex items-center gap-2 font-semibold tabular">
+                <div className="py-3 pr-3">
+                  <dt className="text-[12px] text-muted-foreground">Rating</dt>
+                  <dd className="mt-1 flex items-center gap-1.5 font-semibold tabular">
                     {reviews.average.toLocaleString("id-ID", { minimumFractionDigits: 1 })}
                     <Stars rating={Math.round(reviews.average)} />
                   </dd>
                 </div>
               ) : null}
               {mainHours ? (
-                <div>
+                <div className="px-3 py-3">
                   <dt className="text-[12px] text-muted-foreground">{mainHours.label}</dt>
-                  <dd className="mt-1 font-semibold tabular">{mainHours.value}</dd>
+                  <dd className="mt-1 font-semibold whitespace-nowrap tabular">{mainHours.value.replace(" - ", "–")}</dd>
                 </div>
               ) : null}
-              <div>
-                <dt className="text-[12px] text-muted-foreground">Pembayaran</dt>
-                <dd className="mt-1 font-semibold">Tunai · Transfer · QRIS</dd>
+              <div className="py-3 pl-3">
+                <dt className="text-[12px] text-muted-foreground">Bayar</dt>
+                <dd className="mt-1 font-semibold">Tunai · QRIS</dd>
               </div>
             </dl>
           </div>
-          <div className="relative">
-            <div aria-hidden className="absolute inset-x-[6%] bottom-[10%] h-[30%] rounded-[50%] bg-foreground/[0.06] blur-2xl" />
+          {/* Panggung mobil: lantai abu hangat, sorot putih, tulisan SIRION raksasa, garis merah seperti di login. */}
+          <div className="relative isolate overflow-hidden rounded-xl bg-secondary px-4 pt-10 pb-6 sm:px-8 sm:pt-14">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-2 -z-10 text-center text-[22vw] leading-none font-extrabold tracking-[-0.06em] text-foreground/[0.06] select-none sm:text-[150px] lg:text-[170px]"
+            >
+              SIRION
+            </span>
+            <div aria-hidden className="absolute inset-x-[10%] top-[30%] bottom-[8%] -z-10 rounded-[50%] bg-white blur-2xl dark:bg-transparent" />
             <Image
               src="/images/sirion.webp"
               alt="Daihatsu Sirion putih, tampak depan samping"
@@ -115,6 +122,7 @@ export default async function HomePage() {
               unoptimized
               className="relative h-auto w-full mix-blend-multiply dark:mix-blend-normal"
             />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-primary" />
           </div>
         </div>
       </section>

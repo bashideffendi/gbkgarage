@@ -40,12 +40,13 @@ export function FloatingWa({ href }: { href: string | null }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label="Chat WhatsApp"
       className={cn(
-        "fixed right-4 bottom-4 z-40 inline-flex h-12 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md sm:hidden",
+        "fixed right-4 bottom-4 z-40 grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-md sm:hidden",
         "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
       )}
     >
-      <MessageCircleIcon className="size-4" aria-hidden /> Chat WhatsApp
+      <MessageCircleIcon className="size-5" aria-hidden />
     </a>
   );
 }
