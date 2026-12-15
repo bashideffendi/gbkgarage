@@ -20,11 +20,11 @@ const ESTIMATE = [
   { job: "Ganti kampas rem depan", advice: "Bisa ditunda" },
 ];
 
-export function ServicePreview({ captionClassName }: { captionClassName?: string }) {
+export function ServicePreview() {
   return (
-    <figure className="w-full">
+    <figure className="min-w-0 rounded-md border bg-background p-2.5 sm:p-4">
       <div className="overflow-hidden rounded-md border bg-card text-foreground">
-        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b bg-muted/65 px-3 py-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <PlateChip plate="AD1234GB" />
             <span className="truncate text-[13px] text-muted-foreground">Sirion 2015–2018 · AT</span>
@@ -32,14 +32,14 @@ export function ServicePreview({ captionClassName }: { captionClassName?: string
           <span className="shrink-0 font-mono text-xs text-muted-foreground">W2612-0041</span>
         </div>
 
-        <div className="px-4 pt-4">
+        <div className="px-3 pt-4 sm:px-4">
           <ol className="grid grid-cols-4 gap-1.5" aria-label="Tahap servis">
             {STAGES.map((stage, index) => (
               <li key={stage}>
-                <span aria-hidden className={cn("block h-1 rounded-full", index <= DONE_UNTIL ? "bg-primary" : "bg-muted")} />
+                <span aria-hidden className={cn("block h-1 rounded-full", index <= DONE_UNTIL ? "bg-foreground" : "bg-muted")} />
                 <span
                   className={cn(
-                    "mt-1.5 block truncate text-xs",
+                    "mt-1.5 block text-[11px] leading-snug sm:text-xs",
                     index <= DONE_UNTIL ? "font-medium text-foreground" : "text-muted-foreground",
                   )}
                 >
@@ -48,7 +48,7 @@ export function ServicePreview({ captionClassName }: { captionClassName?: string
               </li>
             ))}
           </ol>
-          <div className="mt-5 flex items-center justify-between gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="text-sm font-semibold">Hasil inspeksi</p>
             <StatusChip tone="attention">Menunggu persetujuanmu</StatusChip>
           </div>
@@ -56,32 +56,32 @@ export function ServicePreview({ captionClassName }: { captionClassName?: string
 
         <ul className="mt-3 divide-y border-y">
           {FINDINGS.map((finding) => (
-            <li key={finding.item} className="flex items-center gap-3 px-4 py-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-muted text-muted-foreground">
+            <li key={finding.item} className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4">
+              <span className="hidden size-9 shrink-0 place-items-center rounded-sm bg-muted text-muted-foreground sm:grid">
                 <CameraIcon className="size-4" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{finding.item}</span>
-                <span className="block truncate text-xs text-muted-foreground">{finding.note}</span>
+                <span className="block text-sm font-medium">{finding.item}</span>
+                <span className="block text-xs text-muted-foreground">{finding.note}</span>
               </span>
               <StatusChip tone={finding.tone}>{finding.label}</StatusChip>
             </li>
           ))}
         </ul>
 
-        <div className="px-4 py-3.5">
+        <div className="px-3 py-3.5 sm:px-4">
           <p className="text-sm font-semibold">Estimasi tambahan</p>
           <ul className="mt-2 space-y-1.5">
             {ESTIMATE.map((row) => (
-              <li key={row.job} className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="min-w-0 truncate">{row.job}</span>
+              <li key={row.job} className="flex items-baseline justify-between gap-3 text-[13px] sm:text-sm">
+                <span className="min-w-0">{row.job}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{row.advice}</span>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <figcaption className={cn("mt-3 text-[13px] text-muted-foreground", captionClassName)}>Contoh halaman lacak servis.</figcaption>
+      <figcaption className="px-1 pt-3 text-xs text-muted-foreground">Contoh halaman lacak servis.</figcaption>
     </figure>
   );
 }

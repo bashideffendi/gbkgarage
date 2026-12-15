@@ -7,7 +7,7 @@ Batasan yang dipakai ada di `CLAUDE.md` (Free plan: maksimal 3 service, RAM 0,5 
 | | |
 |---|---|
 | Project | `gbk-garage` (environment `production`) |
-| URL | https://web-production-d6326a23.up.railway.app |
+| URL | https://gbkgarage08.masbash.id (custom domain sejak 15 Des 2026; domain bawaan https://web-production-d6326a23.up.railway.app masih aktif) |
 | Repo | `bashideffendi/gbkgarage`, branch `main` (push = deploy otomatis) |
 | Region | `web` dan `Postgres` di Asia Tenggara (Singapura), bucket `gbk-media` di `sin` |
 | Postgres | versi 18, TCP proxy publik aktif (untuk seed dan backup) |
@@ -50,7 +50,7 @@ Susunan service:
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | dari `pnpm push:keys` (notifikasi push ke tim) |
 | `ONGKIR_PROVIDER`, `ONGKIR_API_KEY`, `ONGKIR_ORIGIN_ID`, `ONGKIR_COURIERS` | opsional, ongkir otomatis (lihat `docs/GO-LIVE.md`) |
 
-`NEXT_PUBLIC_SITE_URL` dibaca saat build. Kalau domain berubah, deploy ulang.
+`NEXT_PUBLIC_SITE_URL` dibaca saat build. Kalau domain berubah, deploy ulang. Setelah ganti domain, samakan juga `BETTER_AUTH_URL` (kalau tidak, login dari domain baru bisa ditolak) dan secret GitHub `APP_URL` untuk cron harian.
 
 ## 3. Isi data awal (sekali saja)
 

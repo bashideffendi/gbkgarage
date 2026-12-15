@@ -1,13 +1,12 @@
-import { ArrowRightIcon, CalendarCheckIcon } from "lucide-react";
+import { ArrowRightIcon, StarIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { waLinkFor } from "@/components/public/public-shell";
 import { ServicePreview } from "@/components/public/service-preview";
 import { ProductGrid } from "@/components/public/store/store-browser";
 import { JsonLd } from "@/components/public/json-ld";
 import { ReviewCard, Stars } from "@/components/public/reviews";
-import { LocationBlock, SectionHeading } from "@/components/public/sections";
+import { LocationBlock } from "@/components/public/sections";
 import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/status-chip";
 import { siteConfig } from "@/config/site";
@@ -24,11 +23,28 @@ export const revalidate = 300;
 
 const WA_MESSAGE = "Halo GBK Garage, saya mau tanya servis Sirion. (Dari halaman Beranda)";
 
+const SECTION_CONTAINER = "mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24";
+const SECTION_TITLE = "text-[28px] leading-tight font-semibold tracking-[-0.035em] sm:text-[32px]";
+const SECTION_LINK = "inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground";
+
+const heroImage = (
+  // eslint-disable-next-line @next/next/no-img-element -- Foto hero dilayani langsung sebagai WebP (D110).
+  <img
+    src="/images/hero-bengkel.webp"
+    alt="Ilustrasi Daihatsu Sirion putih di ruang servis bengkel"
+    width={1536}
+    height={1024}
+    fetchPriority="high"
+    decoding="async"
+    className="size-full object-cover object-[50%_40%] md:object-[65%_55%]"
+  />
+);
+
 // Alur servis sesuai prinsip SPEC bagian 0: pelanggan selalu tahu dan memutuskan.
 const STEPS = [
-  { title: "Booking", body: "Pilih jadwal lewat website atau WhatsApp." },
-  { title: "Pengecekan", body: "Mekanik cek mobil, hasilnya dikirim beserta foto." },
-  { title: "Perbaikan", body: "Dikerjakan setelah biaya kamu setujui." },
+  { title: "Booking", body: "Pilih jadwal di website atau lewat WhatsApp." },
+  { title: "Pengecekan", body: "Mekanik memeriksa mobil dan mengirim hasilnya beserta foto." },
+  { title: "Perbaikan", body: "Pengerjaan dimulai setelah kamu menyetujui estimasi." },
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,104 +72,111 @@ export default async function HomePage() {
   const mainHours = hours.find((row) => row.value !== "Tutup");
   const gens = generations.map((g) => ({ code: g.code, label: g.label }));
   const featured = pickFeatured(catalog.products, 4);
+  const featuredReviews = reviews.items.filter((review) => review.comment).slice(0, 3);
+  const rating = reviews.average?.toLocaleString("id-ID", { minimumFractionDigits: 1 });
 
   return (
     <>
       <JsonLd data={autoRepairJsonLd(site)} />
-      {/* Layar pertama: bengkel apa, di mana, dan langkah berikutnya (SPEC 7.1). */}
-      <section aria-labelledby="judul" className="relative overflow-hidden border-b bg-card">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pt-12 pb-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:pt-24 lg:pb-20">
-          <div>
-            <h1 id="judul" className="text-[44px] leading-[0.98] font-extrabold tracking-[-0.04em] text-balance sm:text-[60px] lg:text-[72px]">
-              Bengkel Spesialis <span className="text-primary">Sirion</span>
-            </h1>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-pretty text-muted-foreground">
-              Servis, perbaikan, dan sparepart Sirion semua generasi.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-12 px-6 text-[15px]">
-                <Link href="/booking">
-                  <CalendarCheckIcon aria-hidden /> Booking Servis
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 px-5 text-[15px]">
-                <Link href="/toko">
-                  Belanja Sparepart <ArrowRightIcon aria-hidden />
-                </Link>
-              </Button>
-            </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 divide-x border-y text-sm">
-              {reviews.average !== null ? (
-                <div className="py-3 pr-3">
-                  <dt className="text-[12px] text-muted-foreground">Rating</dt>
-                  <dd className="mt-1 flex items-center gap-1.5 font-semibold tabular">
-                    {reviews.average.toLocaleString("id-ID", { minimumFractionDigits: 1 })}
-                    <Stars rating={Math.round(reviews.average)} />
-                  </dd>
-                </div>
-              ) : null}
-              {mainHours ? (
-                <div className="px-3 py-3">
-                  <dt className="text-[12px] text-muted-foreground">{mainHours.label}</dt>
-                  <dd className="mt-1 font-semibold whitespace-nowrap tabular">{mainHours.value.replace(" - ", "–")}</dd>
-                </div>
-              ) : null}
-              <div className="py-3 pl-3">
-                <dt className="text-[12px] text-muted-foreground">Bayar</dt>
-                <dd className="mt-1 font-semibold">Tunai · QRIS</dd>
+      <section
+        aria-labelledby="judul"
+        className="relative isolate flex flex-col bg-foreground text-white md:min-h-[calc(100svh-4rem)]"
+      >
+        <div className="relative isolate flex min-h-[calc(100svh-4rem)] flex-1 md:static md:isolation-auto md:min-h-0">
+          {/* Versi potret menjaga Sirion tetap utuh di HP. Ganti dengan foto asli bengkel saat tersedia (D116). */}
+          <picture className="pointer-events-none absolute inset-0 -z-20">
+            <source media="(max-width: 767px)" srcSet="/images/hero-bengkel-hp.webp" width={900} height={1350} />
+            {heroImage}
+          </picture>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,#141212,rgba(20,18,18,.91)_25%,rgba(20,18,18,.64)_46%,transparent_64%)] md:bg-[linear-gradient(90deg,rgba(20,18,18,.94),rgba(20,18,18,.83)_27%,rgba(20,18,18,.55)_53%,transparent_76%),linear-gradient(0deg,rgba(20,18,18,.92),transparent_42%)]"
+          />
+          <div className="mx-auto flex w-full max-w-6xl items-end px-4 pt-56 pb-24 sm:px-6 sm:pb-14 md:items-center md:py-20">
+            <div>
+              <h1
+                id="judul"
+                className="text-[clamp(2.25rem,9.5vw,3.5rem)] leading-[1.04] font-bold tracking-[-0.05em] md:text-[clamp(3.25rem,6vw,5rem)]"
+              >
+                Bengkel <br />
+                Spesialis Sirion
+              </h1>
+              <p className="mt-4 max-w-[24rem] text-[15px] leading-relaxed text-pretty text-white/90 sm:text-base">
+                Servis, perbaikan, dan sparepart untuk semua generasi Sirion.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 gap-2.5 px-4 font-semibold hover:bg-[#ab0e27] focus-visible:border-white focus-visible:ring-white sm:px-5"
+                >
+                  <Link href="/booking">
+                    Booking Servis <ArrowRightIcon aria-hidden />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 border-white/50 bg-transparent px-4 font-semibold text-white hover:border-white hover:bg-white hover:text-foreground focus-visible:border-white focus-visible:ring-white sm:px-5"
+                >
+                  <Link href="/toko">Belanja Sparepart</Link>
+                </Button>
               </div>
-            </dl>
-          </div>
-          {/* Panggung mobil: lantai abu hangat, sorot putih, tulisan SIRION raksasa, garis merah seperti di login. */}
-          <div className="relative isolate overflow-hidden rounded-xl bg-secondary px-4 pt-10 pb-6 sm:px-8 sm:pt-14">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-2 -z-10 text-center text-[22vw] leading-none font-extrabold tracking-[-0.06em] text-foreground/[0.06] select-none sm:text-[150px] lg:text-[170px]"
-            >
-              SIRION
-            </span>
-            <div aria-hidden className="absolute inset-x-[10%] top-[30%] bottom-[8%] -z-10 rounded-[50%] bg-white blur-2xl dark:bg-transparent" />
-            <Image
-              src="/images/sirion.webp"
-              alt="Daihatsu Sirion putih, tampak depan samping"
-              width={900}
-              height={500}
-              priority
-              unoptimized
-              className="relative h-auto w-full mix-blend-multiply dark:mix-blend-normal"
-            />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-primary" />
+            </div>
           </div>
         </div>
+        {/* Fakta singkat hanya tampil kalau datanya ada (rating, jam buka). */}
+        {rating || mainHours ? (
+          <div className="bg-foreground md:bg-transparent">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <dl className="flex flex-wrap gap-x-8 gap-y-4 border-t border-white/25 py-5 text-sm sm:gap-x-12 md:py-6">
+                {rating ? (
+                  <div>
+                    <dt className="text-xs text-white/75">Rating Pelanggan</dt>
+                    <dd className="mt-1 flex items-center gap-1.5 font-semibold tabular">
+                      <StarIcon className="size-3.5 fill-current" aria-hidden />
+                      {rating} dari 5
+                    </dd>
+                  </div>
+                ) : null}
+                {mainHours ? (
+                  <div>
+                    <dt className="text-xs text-white/75">{mainHours.label}</dt>
+                    <dd className="mt-1 font-semibold tabular">{mainHours.value}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       {gens.length > 0 ? (
-        <section aria-labelledby="pilih-generasi" className="border-b">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="pilih-generasi" className="text-[20px] font-semibold tracking-[-0.02em] sm:text-[24px]">
-                Sparepart per Generasi
-              </h2>
-              <Link href="/toko" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-                Semua Sparepart
+        <section aria-labelledby="pilih-generasi" className="border-b bg-background">
+          <div className={SECTION_CONTAINER}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 id="pilih-generasi" className={SECTION_TITLE}>Sparepart per Generasi</h2>
+              <Link href="/toko" className={SECTION_LINK}>
+                Semua Sparepart <ArrowRightIcon className="size-4" aria-hidden />
               </Link>
             </div>
-            <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {generations.map((g) => {
-                const count = filterProducts(catalog.products, null, g.code).length;
+            <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border lg:grid-cols-4">
+              {generations.map((generation) => {
+                const count = filterProducts(catalog.products, null, generation.code).length;
                 return (
-                  <li key={g.code}>
+                  <li key={generation.code} className="min-w-0">
                     <Link
-                      href={`/toko?generasi=${g.code}`}
-                      className="group flex h-full flex-col rounded-md border bg-card p-4 transition-colors outline-none hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5"
+                      href={`/toko?generasi=${generation.code}`}
+                      className="group relative flex h-full flex-col bg-card p-4 transition-colors hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground sm:p-6"
                     >
-                      <span className="text-[13px] text-muted-foreground">Sirion</span>
-                      <span className="mt-0.5 text-[20px] font-semibold tracking-[-0.02em] tabular sm:text-[24px]">
-                        {shortGenerationLabel(g.label)}
+                      <span className="text-xs font-medium text-muted-foreground">Sirion</span>
+                      <span className="mt-1 text-lg font-semibold tracking-tight tabular sm:text-[22px]">
+                        {shortGenerationLabel(generation.label)}
                       </span>
-                      <span className="mt-6 flex items-center gap-1 text-[13px] font-medium text-primary">
-                        {count > 0 ? `${count} part cocok` : "Lihat part"}
-                        <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                      <span className="mt-5 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+                        {count > 0 ? `${count} part cocok` : "Lihat Part"}
+                        <ArrowRightIcon className="size-4 shrink-0 text-foreground transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
                       </span>
                     </Link>
                   </li>
@@ -164,93 +187,77 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="scroll-mt-16 bg-foreground text-background">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16">
+      <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="scroll-mt-16 border-b bg-card">
+        <div className={`${SECTION_CONTAINER} grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16`}>
           <div>
-            <h2 id="cara-kerja-judul" className="text-[28px] leading-tight font-semibold tracking-[-0.025em] sm:text-[40px]">
-              Alur Servis
-            </h2>
-            <ol className="mt-10 space-y-7">
+            <h2 id="cara-kerja-judul" className={SECTION_TITLE}>Alur Servis</h2>
+            <ol className="mt-6 grid border-y divide-y sm:mt-8">
               {STEPS.map((step, index) => (
-                <li key={step.title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3">
-                  <span className="grid size-8 place-items-center rounded-md border border-background/20 text-[13px] font-semibold tabular">
-                    {index + 1}
+                <li key={step.title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-4 sm:gap-x-4 sm:py-5">
+                  <span aria-hidden className="pt-0.5 text-[13px] font-semibold text-muted-foreground tabular">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
                   <div>
                     <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-pretty text-background/65">{step.body}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">{step.body}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
-          <ServicePreview captionClassName="text-background/60" />
+          <ServicePreview />
         </div>
       </section>
 
       {featured.length > 0 ? (
-        <section aria-labelledby="sparepart-judul" className="border-b bg-card">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHeading
-                id="sparepart-judul"
-                title="Sparepart Pilihan"
-              >
-                {sampleFlags.includes("catalog") ? (
-                  <StatusChip tone="attention" className="mt-4">
-                    Produk dan harga masih contoh
-                  </StatusChip>
-                ) : null}
-              </SectionHeading>
-              <Button asChild variant="outline">
-                <Link href="/toko">
-                  Lihat Semua Sparepart <ArrowRightIcon aria-hidden />
-                </Link>
-              </Button>
+        <section aria-labelledby="sparepart-judul" className="border-b bg-background">
+          <div className={SECTION_CONTAINER}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 id="sparepart-judul" className={SECTION_TITLE}>Sparepart Pilihan</h2>
+              <Link href="/toko" className={SECTION_LINK}>
+                Lihat Semua Sparepart <ArrowRightIcon className="size-4" aria-hidden />
+              </Link>
             </div>
-            <div className="mt-10">
+            {sampleFlags.includes("catalog") ? (
+              <StatusChip tone="attention" className="mt-3">
+                Produk dan harga masih contoh
+              </StatusChip>
+            ) : null}
+            <div className="mt-6 sm:mt-8">
               <ProductGrid products={featured} generations={gens} />
             </div>
           </div>
         </section>
       ) : null}
 
-      {/* Ulasan terpilih: hanya yang berkomentar, tiga terbaru. */}
-      {reviews.items.some((r) => r.comment) ? (
-        <section aria-labelledby="ulasan-judul" className="border-b">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHeading id="ulasan-judul" title="Ulasan Pelanggan" />
-              {reviews.average !== null ? (
-                <Link href="/ulasan" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-                  <Stars rating={Math.round(reviews.average)} />
-                  <span className="tabular">
-                    {reviews.average.toLocaleString("id-ID", { minimumFractionDigits: 1 })} dari {reviews.count.toLocaleString("id-ID")} ulasan
-                  </span>
-                </Link>
-              ) : null}
-            </div>
-            <ul className="mt-8 grid gap-4 md:grid-cols-3">
-              {reviews.items
-                .filter((r) => r.comment)
-                .slice(0, 3)
-                .map((r) => (
-                  <li key={r.id}>
-                    <ReviewCard review={r} />
-                  </li>
-                ))}
-            </ul>
-            <Button asChild variant="outline" className="mt-6">
-              <Link href="/ulasan">
-                Semua Ulasan <ArrowRightIcon aria-hidden />
+      {featuredReviews.length > 0 ? (
+        <section aria-labelledby="ulasan-judul" className="border-b bg-card">
+          <div className={SECTION_CONTAINER}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 id="ulasan-judul" className={SECTION_TITLE}>Ulasan Pelanggan</h2>
+              <Link href="/ulasan" className={SECTION_LINK}>
+                Semua Ulasan <ArrowRightIcon className="size-4" aria-hidden />
               </Link>
-            </Button>
+            </div>
+            {reviews.average !== null ? (
+              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                <Stars rating={Math.round(reviews.average)} />
+                <span className="tabular">{rating} dari {reviews.count.toLocaleString("id-ID")} ulasan</span>
+              </p>
+            ) : null}
+            <ul className="mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
+              {featuredReviews.map((review) => (
+                <li key={review.id}>
+                  <ReviewCard review={review} />
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       ) : null}
 
-      <section id="lokasi" aria-labelledby="lokasi-judul" className="scroll-mt-16 bg-card">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      <section id="lokasi" aria-labelledby="lokasi-judul" className="scroll-mt-16 bg-muted">
+        <div className={SECTION_CONTAINER}>
           <LocationBlock site={site} waLink={waLink} headingId="lokasi-judul" />
         </div>
       </section>
