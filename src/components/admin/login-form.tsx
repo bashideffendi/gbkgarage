@@ -13,7 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 
 const schema = z.object({
-  email: z.email("Masukkan email yang valid."),
+  username: z.string().trim().min(1, "Masukkan username."),
   password: z.string().min(1, "Masukkan kata sandi."),
 });
 
@@ -22,17 +22,20 @@ type Values = z.infer<typeof schema>;
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "" } });
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { username: "", password: "" } });
   const { errors, isSubmitting } = form.formState;
 
   async function onSubmit(values: Values) {
     setError(null);
-    const { error: signInError } = await authClient.signIn.email({ email: values.email, password: values.password });
+    // Login utama pakai username (D117). Isian berisi "@" tetap dicoba sebagai email supaya akun lama masih bisa masuk.
+    const { error: signInError } = values.username.includes("@")
+      ? await authClient.signIn.email({ email: values.username, password: values.password })
+      : await authClient.signIn.username({ username: values.username, password: values.password });
     if (signInError) {
       setError(
         signInError.status === 429
           ? "Terlalu banyak percobaan masuk. Coba lagi dalam 1 menit."
-          : "Email atau kata sandi salah.",
+          : "Username atau kata sandi salah.",
       );
       return;
     }
@@ -48,10 +51,20 @@ export function LoginForm({ next }: { next: string }) {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <Field data-invalid={!!errors.email}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input id="email" type="email" autoComplete="username" autoFocus aria-invalid={!!errors.email} {...form.register("email")} />
-          <FieldError errors={[errors.email]} />
+        <Field data-invalid={!!errors.username}>
+          <FieldLabel htmlFor="username">Username</FieldLabel>
+          <Input
+            id="username"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            autoFocus
+            aria-invalid={!!errors.username}
+            {...form.register("username")}
+          />
+          <FieldError errors={[errors.username]} />
         </Field>
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">Kata sandi</FieldLabel>

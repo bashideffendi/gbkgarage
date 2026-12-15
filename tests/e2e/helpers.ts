@@ -23,7 +23,8 @@ export async function login(page: Page, role: RoleKey, path = "/masuk") {
   }
   const { email, password } = credentials(role);
   await page.goto(path);
-  await page.getByLabel("Email").fill(email);
+  // Kolom "Username" juga menerima email untuk akun lama (D117).
+  await page.getByLabel("Username").fill(email);
   await page.getByLabel("Kata sandi").fill(password);
   await page.getByRole("button", { name: "Masuk" }).click();
   try {

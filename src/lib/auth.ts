@@ -1,11 +1,12 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { username } from "better-auth/plugins/username";
 import { audit } from "./audit";
 import { db } from "./db";
 
-// Better Auth: email + password, tanpa pendaftaran publik (SPEC 10.1).
-// Akun tim dibuat OWNER dari Pengaturan; untuk prototipe dibuat oleh seed.
+// Better Auth: username (atau email untuk akun lama) + password, tanpa pendaftaran publik (SPEC 10.1, D117).
+// Akun tim dibuat OWNER dari Pengaturan; untuk prototipe dibuat oleh seed dan migrasi akun demo.
 
 export const auth = betterAuth({
   appName: "GBK Garage",
@@ -36,6 +37,7 @@ export const auth = betterAuth({
     max: 60,
     customRules: {
       "/sign-in/email": { window: 60, max: 10 },
+      "/sign-in/username": { window: 60, max: 10 },
     },
   },
   databaseHooks: {
@@ -61,5 +63,6 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [nextCookies()],
+  // nextCookies harus paling akhir supaya cookie dari plugin lain ikut terpasang.
+  plugins: [username(), nextCookies()],
 });

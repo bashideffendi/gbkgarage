@@ -88,5 +88,6 @@ Setelah secret terisi, jalankan workflow `backup` secara manual satu kali, lalu 
 
 - `https://<domain>/` menampilkan bar "Situs masih uji coba" dan memuat `noindex`.
 - `/admin` tanpa login diarahkan ke `/masuk`.
+- Akun demo prototipe `admin` / `admin` (D117) bisa masuk. Nonaktifkan dari Pengaturan → Pengguna sebelum data asli masuk.
 - Login sebagai OWNER, ADMIN, dan MEKANIK berhasil. Ganti kata sandi hasil seed lewat menu akun → **Ganti kata sandi**. ADMIN dan MEKANIK melihat "Tidak punya akses" di `/admin/audit`.
 - Setelah deploy, lakukan hard refresh (`Ctrl+Shift+R`) kalau tampilan masih versi lama.

@@ -117,7 +117,7 @@ test("OWNER membuat akun; pemilik akun wajib ganti kata sandi; lalu dinonaktifka
   const ctx = await browser.newContext({ locale: "id-ID", timezoneId: "Asia/Jakarta" });
   const p2 = await ctx.newPage();
   await p2.goto("/masuk");
-  await p2.getByLabel("Email").fill(NEW_EMAIL);
+  await p2.getByLabel("Username").fill(NEW_EMAIL);
   await p2.getByLabel("Kata sandi").fill(temp);
   await p2.getByRole("button", { name: "Masuk" }).click();
   await p2.waitForURL(/\/ganti-sandi$/);

@@ -9,11 +9,21 @@ test("tanpa login, /admin diarahkan ke halaman masuk", async ({ page }) => {
 
 test("kata sandi salah ditolak dengan pesan umum", async ({ page }) => {
   await page.goto("/masuk");
-  await page.getByLabel("Email").fill(credentials("OWNER").email);
+  await page.getByLabel("Username").fill(credentials("OWNER").email);
   await page.getByLabel("Kata sandi").fill("bukan-kata-sandi-yang-benar");
   await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Email atau kata sandi salah." })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Username atau kata sandi salah." })).toBeVisible();
   await expect(page).toHaveURL(/\/masuk/);
+});
+
+test("akun demo masuk pakai username admin dan kata sandi admin", async ({ page }) => {
+  // Akun demo prototipe dari migrasi username_login (D117): OWNER, tanpa paksa ganti kata sandi.
+  await page.goto("/masuk");
+  await page.getByLabel("Username").fill("Admin");
+  await page.getByLabel("Kata sandi").fill("admin");
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: "Hari Ini", exact: true })).toBeVisible();
 });
 
 test("OWNER masuk, melihat banner prototipe, dan membuka audit log", async ({ page }) => {
